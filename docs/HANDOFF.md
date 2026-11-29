@@ -6950,3 +6950,36 @@ Data:
   - Rapor (`--report p2e`) vaka sayısını 30 göstermeli. Koşu yokken boş ya da sahte koşuyla dene; gerçek `p2e` cevabı üretilmez.
   - Koşular (Gemini A, A ikinci koşu, B, P1 daraltma; 4B A, B) Eren'e sorularak, sıra ve süre tahminiyle.
 - **Beklenen:** donmuş puanlama kodu ve sha'lar HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e 4. madde: puanlama kodu dondu; koşular Eren'e sorulacak)
+- **Eren onayı ("onaylı"):** plan ve adlar `P2E_RUNS`, `P2E_INTERRUPTED`, `build_p2e`, `render_p2e`, `tests/test_agent_report_p2e.py` (koddan önce).
+- **Kod (`5864e6d`), `tools/agent_report.py --report p2e`** → `results/p2e.json` / `.md`:
+  - `P2E_RUNS` altı anahtar, klasörler `None`; dolmadan rapor üretilmez (çıkış hatası).
+  - Kayıt denetimi (`_p2e_check_run`): `sets == ["p2e"]`. Ajan koşularında: `method` agent, model, `FileStore`, istem sha (A `5e259201…`, B `d237c17e…`), `narrowed_start` kolu. P1 satırında `llm`, Gemini, `narrowed`.
+  - Vaka kümesi her koşuda = `load_labels(("p2e",), final_test=True)` (ana blok, 30). Değilse hata.
+  - **Birincil:** Gemini top-1 B ↔ A, `paired` (DECISIONS 2026-11-14 işaret testi); `passed` = p < 0,05 **ve** yalnız-B > yalnız-A.
+  - **İkincil:** Gemini top-3; 4B top-1, top-3 (B ↔ A).
+  - **Bilgi:** A ↔ A2 ayrışan vaka (top-1, top-3); B ↔ P1 daraltma top-1.
+  - **Teknik:** kesinti, bütçe bitişi, yeniden deneme, taşıma hatasıyla cevapsız; koşu satırları ve sonuç tablosu.
+  - Vaka kimliği listeleri düşüyor; yalnız toplamlar. P2d kodu ve dosyaları değişmedi.
+- **Testler (`tests/test_agent_report_p2e.py`, 14, sahte koşular):**
+  - 30 vaka ve satırlar;
+  - eşik ve yön: 6–0 ve 8–1 geçer; 5–0, 7–1 ve 0–6 geçmez;
+  - kimlik yok;
+  - kayıt denetimi beş durumda (B'de A sha'sı, A'da `narrowed_start`, 4B'de Gemini, fazla set, P1 düzeyi);
+  - vaka kümesi (29 vaka, yabancı kimlik);
+  - boş `P2E_RUNS`.
+  - **Kasıtlı kırmızı (scratch klon):**
+    - yön şartı kaldırılınca 0–6 durumu kırmızı;
+    - sha denetimi kaldırılınca sha testi kırmızı;
+    - vaka kümesi denetimi kaldırılınca küme testi kırmızı.
+    - Klon silindi.
+- **Ölçüm:** `pytest` 915 geçti, 0 kırmızı; beş `--check` 0.
+- **Donma (sha256, `5864e6d`):**
+  - `tools/agent_report.py` `8ce7f5e5c11a019d4de41079b7ee197973cb42e60d82973354293a1ebd1c4498`
+  - `src/aiops_rca/scoring.py` `bcec2d69cbbcba2c47a271638daed1f844e7347d5fb10291ff057334e7f21b95`
+  - `src/aiops_rca/evaluate.py` `1ca6f973b129d43e35c2d711b7ac15c96d1cfd22176e3d1b119d96165d8bad53`
+  - `src/aiops_rca/cases.py` `50bdbeef794aeb89172df0f1608ccfe1576aff9a3415117b33101649e448c2b6`
+  - Koşulardan sonra `agent_report.py`'de yalnız `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED` değişir (diff ile denetlenir; `test_p2e_requires_runs` o commit'te P2d'deki gibi "dolu ve `--check` 0" testine döner).
+- **GLOSSARY:** dört ad ayrı commit'te.
+- **Beklenen:** planlama kontrolü; sonra koşular (sıra ve süre tahmini Eren'e).
