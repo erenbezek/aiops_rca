@@ -19,6 +19,8 @@ INCIDENTS = REPO / "incidents"
 SNAPSHOTS = Path.home() / "cerebrum2" / "snapshots"
 DEFAULT_SETS = ("pilot", "dev")
 KNOWN_SETS = frozenset({"pilot", "dev", "test", "heldout", "p2e"})
+# P2e ana blok (HANDOFF 2026-11-28 liste düzeltmesi, 4. kural): geçerli `p2e` vakalarının üretim sırasıyla ilk 30'u.
+P2E_MAIN_N = 30
 
 
 @dataclass(frozen=True)
@@ -47,7 +49,19 @@ def _labels(sets: tuple[str, ...], incidents: Path) -> list[dict]:
         d = json.loads(p.read_text(encoding="utf-8"))
         if d.get("set") in sets and d.get("valid") is True:
             out.append(d)
+    if "p2e" in sets:
+        keep = _p2e_main_block([d for d in out if d["set"] == "p2e"])
+        out = [d for d in out if d["set"] != "p2e" or d["incident_id"] in keep]
     return out
+
+
+def _p2e_main_block(valid_p2e: list[dict]) -> set[str]:
+    """Geçerli `p2e` etiketlerinden üretim sırasıyla (`run.times.start`) ilk `P2E_MAIN_N`'in kimlikleri. Cevap alanları
+    okunmaz. Geçerli sayısı yetmezse hata: değerlendirme sessizce eksik koşmaz."""
+    if len(valid_p2e) < P2E_MAIN_N:
+        raise ValueError(f"set 'p2e' has {len(valid_p2e)} valid cases, needs {P2E_MAIN_N}")
+    order = sorted(valid_p2e, key=lambda d: datetime.fromisoformat(d["run"]["times"]["start"].replace("Z", "+00:00")))
+    return {d["incident_id"] for d in order[:P2E_MAIN_N]}
 
 
 def alarm_ns(injection_start: str) -> int:
