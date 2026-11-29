@@ -6855,3 +6855,16 @@ Data:
      - disk koruması son vakadan önce ~28,6 GB'ta, tetiklenmemeli.
   3. Gece kaydında pytest sonucu da olsun. Planlamaya yine yalnız toplamlar; günlük satırı kayda girmez.
 - **Beklenen:** test düzeltmesi + 2. gece; planlama ikisini birlikte kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e 2. gece bitti: 17/17 geçerli; vaka üretimi tamam)
+- **Koşu:** `aiops-incidents@p2e_night2`, repo `9166e22`; 06:11 → 15:03 yerel (8 sa 52 dk). `list done` 1, Traceback 0.
+- **Toplamlar (günlükten yalnız `grep -c`):**
+  - geçerli 17, geçersiz 0; `marks []` 17; `symptomatic` 17.
+  - Vaka süresi: ortalama 1.878 sn, en az 1.757, en çok 2.038.
+  - Koruma: `problems` boş 17/17; `leftovers` boş 17/17; kilit (systemd ve gnome) 17/17; şarj 80 ve AC 17/17.
+- **Disk:** snapshot 28,81 GB; son vakadan önce 28,55 GB, yani koruma (30 GB) tetiklenmedi. Boş alan 238 GB.
+- **Etiketler:** 17 yeni `incidents/inc-*.json` açılmadan commit'lendi. Toplam etiket 108 = snapshot 108.
+  - `p2e`: bayrakla 34 vaka geliyor; bayraksız `PermissionError`.
+  - Ana blok 30 vakanın hepsi geçerli, yani yedek (31–34) kullanılmayacak.
+- **Testler:** `pytest` 897 geçti, 0 kırmızı; beş `--check` 0.
+- **Beklenen:** planlama kontrolü; sonra P2e 4. madde (puanlama kodu dondurulur, koşulardan önce).

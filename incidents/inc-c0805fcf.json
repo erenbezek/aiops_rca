@@ -1,0 +1,273 @@
+{
+ "incident_id": "inc-c0805fcf",
+ "set": "p2e",
+ "answer": {
+  "scenario": "paymentFailure",
+  "variant": "50%",
+  "noise_layer": null,
+  "injection_start": "2026-11-29T07:35:50Z",
+  "injection_end": "2026-11-29T07:45:51Z",
+  "root_cause_service": "payment",
+  "fault_type": "error",
+  "propagation_path": [
+   [
+    "payment",
+    "checkout"
+   ],
+   [
+    "checkout",
+    "frontend"
+   ]
+  ],
+  "categories": [
+   "cascading",
+   "noisy"
+  ]
+ },
+ "window": {
+  "start": "2026-11-29T07:22:49Z",
+  "end": "2026-11-29T07:48:42Z"
+ },
+ "checks": {
+  "baseline_health": {
+   "frontend_p95_ms": 25.6,
+   "reference_ms": 25.3,
+   "threshold_ms": 50.6,
+   "pass": true,
+   "measured_at": "2026-11-29T07:35:45Z"
+  },
+  "coverage": {
+   "traces": {
+    "bytes": 168113012,
+    "mb_per_min": 6.5,
+    "oldest_utc": "2026-11-29T06:04:03Z",
+    "covered": true
+   },
+   "metrics": {
+    "bytes": 49474257,
+    "mb_per_min": 1.91,
+    "oldest_utc": "2026-11-28T08:45:47Z",
+    "covered": true
+   },
+   "logs": {
+    "bytes": 55283170,
+    "mb_per_min": 2.14,
+    "oldest_utc": "2026-11-28T08:35:53Z",
+    "covered": true
+   }
+  },
+  "leakage": {
+   "findings": 0,
+   "first": []
+  },
+  "symptom": {
+   "service": "payment",
+   "min_requests": 10,
+   "verdict": "symptomatic",
+   "deciding": {
+    "level": "service",
+    "signal": "error_rate",
+    "strength": 10.0
+   },
+   "service_level": {
+    "level": "service",
+    "signal": "error_rate",
+    "strength": 10.0
+   },
+   "operation_level": {
+    "level": "operation",
+    "operation": "oteldemo.PaymentService/Charge",
+    "signal": "error_rate",
+    "strength": 10.0,
+    "requests": [
+     23,
+     30
+    ],
+    "values": [
+     0.0,
+     0.5
+    ]
+   }
+  },
+  "event": {
+   "applied": true,
+   "pass": true,
+   "requests_after": 30,
+   "basis": "service total",
+   "min_requests": 10
+  },
+  "monitoring_health": {
+   "opensearch": {
+    "sent_series": 1,
+    "sent": 36293.0,
+    "send_failed": 0.0,
+    "enqueue_failed": 0.0
+   },
+   "exporters": {
+    "file/traces": {
+     "sent": 120702.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "file/metrics": {
+     "sent": 107812.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "file/logs": {
+     "sent": 36297.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "debug": {
+     "sent_series": 3,
+     "sent": 264811.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "jaeger_storage_exporter": {
+     "sent_series": 1,
+     "sent": 121829.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "opensearch": {
+     "sent_series": 1,
+     "sent": 36293.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "otlp_grpc/jaeger": {
+     "sent_series": 1,
+     "sent": 120771.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "otlp_http/prometheus": {
+     "sent_series": 1,
+     "sent": 107812.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    }
+   },
+   "receiver_refused": 0.0
+  }
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "marks": [],
+ "run": {
+  "list_entry": {
+   "scenario": "paymentFailure_50pct",
+   "noise_layer": null,
+   "set": "p2e"
+  },
+  "versions": {
+   "repo_commit": "9166e220e3dae2ce9883d3dbef7ad89995851eab",
+   "demo_commit": "dedc0178918e260823323b8d95005a8cb924b007",
+   "demo_env": {
+    "IMAGE_VERSION": "3.0.0",
+    "DEMO_VERSION": "latest",
+    "COLLECTOR_CONTRIB_IMAGE": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.159.0",
+    "COLLECTOR_EBPF_PROFILER_IMAGE": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-ebpf-profiler:0.159.0",
+    "FIREPIT_IMAGE": "ghcr.io/florianl/firepit:v0.1.0",
+    "FLAGD_IMAGE": "ghcr.io/open-feature/flagd:v0.16.0",
+    "GRAFANA_IMAGE": "grafana/grafana:13.1.0",
+    "JAEGERTRACING_IMAGE": "quay.io/jaegertracing/jaeger:2.19.0",
+    "POSTGRES_IMAGE": "postgres:18.4",
+    "PROMETHEUS_IMAGE": "quay.io/prometheus/prometheus:v3.13.1",
+    "VALKEY_IMAGE": "ghcr.io/valkey-io/valkey:9.0.4-alpine3.23"
+   }
+  },
+  "guards": {
+   "ac_online": "1",
+   "charge_limit": "80",
+   "battery_pct": "79",
+   "pkg_temp_c": 60.0,
+   "free_disk_gb": 242.7,
+   "monitoring_gb": 8.6,
+   "snapshot_gb": 26.42,
+   "swap_free_gb": 2.35,
+   "power_profile": "balanced",
+   "inhibited": true,
+   "gnome_inhibited": true,
+   "leftovers": [],
+   "problems": []
+  },
+  "times": {
+   "start": "2026-11-29T07:19:18Z",
+   "demo_up": "2026-11-29T07:19:49Z",
+   "collector_restarted": "2026-11-29T07:19:53Z",
+   "normal_start": "2026-11-29T07:24:49Z",
+   "flag_on_write_paymentFailure": "2026-11-29T07:35:50Z",
+   "flag_on_verified_paymentFailure": "2026-11-29T07:35:51Z",
+   "flag_off_write_paymentFailure": "2026-11-29T07:45:51Z",
+   "flag_off_verified_paymentFailure": "2026-11-29T07:45:52Z",
+   "tail_end": "2026-11-29T07:48:42Z",
+   "demo_down": "2026-11-29T07:49:16Z",
+   "snapshot_cut": "2026-11-29T07:49:26Z"
+  },
+  "containers": {
+   "after_collector_restart": 23,
+   "at_flag_on": 23,
+   "at_flag_off": 23
+  },
+  "collector_restarted": true,
+  "restarts_in_window": [],
+  "expected_restarts": [],
+  "suspended_s": -0.0,
+  "max_pkg_temp_c": 79.0,
+  "memory": {
+   "jaeger": {
+    "peak_mib": 2500.0,
+    "current_mib": 2355.0,
+    "anon_mib": 1281.2,
+    "file_mib": 1015.2,
+    "swap_mib": 212.4,
+    "swap_peak_mib": 461.4,
+    "max": 10980,
+    "oom": 0,
+    "oom_kill": 0
+   },
+   "otel-collector": {
+    "peak_mib": 400.0,
+    "current_mib": 389.3,
+    "anon_mib": 91.9,
+    "file_mib": 283.9,
+    "swap_mib": 0.0,
+    "swap_peak_mib": 0.0,
+    "max": 32,
+    "oom": 0,
+    "oom_kill": 0
+   },
+   "jaeger_heap_peak_mib": 1925.5,
+   "jaeger_cpu_avg_cores": 0.125,
+   "collector_sampled_peak_mib": 118.7,
+   "jaeger_anon_peak_mib": 1449.8,
+   "jaeger_swap_peak_mib": 310.8
+  },
+  "anonymous_volumes_removed": {
+   "b9cb49b14acc518c4861e86d641e9940ca64e3915318abe09cfd3e7d5bd6a1a3": 0
+  },
+  "duration_s": 1891,
+  "snapshot_bytes": 272870504,
+  "overheat": false,
+  "baseline_failed": false,
+  "coverage_short": false,
+  "leakage_found": false,
+  "fault_state": null,
+  "target_ips": null,
+  "min_swap_free_gb": 1.95,
+  "export_failures": {
+   "otlp_grpc_jaeger": 0.0,
+   "jaeger_storage_exporter": 0.0,
+   "collector_refused": 0.0
+  },
+  "schedule": {
+   "seed": 2422840096,
+   "normal_s": 656,
+   "tail_s": 171
+  },
+  "scheduler": "stopped"
+ }
+}
