@@ -6888,3 +6888,23 @@ Data:
   2. Yeni ad gerekiyorsa (işlev, bayrak) koddan önce HANDOFF'ta öner; Eren onaylayınca yaz.
   3. Sonra 4. madde aynen: puanlama kodu koşulardan önce donar; rapor vaka sayısını 30 göstermeli.
 - **Beklenen:** ana blok seçimi önerisi (ve gerekiyorsa ad önerisi) HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e ana blok seçimi önerisi; iki ad onay bekliyor)
+- **Durum:** etiketlerin 34/34'ünde `run.times.start` var (yalnız anahtarlara bakıldı, değer okunmadı).
+- **Öneri (`src/aiops_rca/cases.py`):**
+  - `_labels` geçerli etiketleri süzdükten sonra, istenen setlerde `p2e` varsa, `p2e` etiketlerini `run.times.start`'a (zaman olarak ayrıştırılmış) göre sıralar ve ilk `P2E_MAIN_N` tanesini tutar. Öteki setler değişmez.
+  - `load_cases` (`run`) ve `load_labels` (`score`) ikisi de `_labels`'ı kullanıyor, yani seçim tek yerde ve ikisinde aynı. Seçim cevap alanlarını okumaz; yalnız `set`, `valid` ve `run.times.start`.
+  - Geçerli `p2e` sayısı 30'dan azsa `ValueError` verilir; sessizce eksik koşulmaz.
+  - Dönüş sırası bugünkü gibi kimliğe göre.
+- **Testler (`tests/test_cases.py`, sahte etiketler):**
+  - 34 sahte `p2e` → 30 dönüyor ve bunlar en erken 30 başlangıç; `run` ve `score` aynı 30 kimliği veriyor.
+  - Dosya adları ile başlangıç sırası ters verilince sonuç yine en erken 30.
+  - Ana bloktan bir vaka `valid: false` olunca yerine ilk yedek (31.) giriyor.
+  - 29 geçerli → `ValueError`.
+  - `pilot` / `dev` / `test` seçimleri aynı.
+  - **Kasıtlı kırmızı (scratch klon):** seçim kaldırılınca ilk test kırmızı olmalı; başlangıç yerine kimlik sırası kullanılınca ikinci test kırmızı olmalı.
+- **Yeni adlar (Eren onayı bekliyor):**
+  - `P2E_MAIN_N` → P2e'de değerlendirilen ana blok vaka sayısı (30);
+  - `_p2e_main_block` → `p2e` etiketlerinden üretim sırasına göre ilk `P2E_MAIN_N` geçerliyi seçen iç işlev.
+- **Sonra:** 4. madde; rapor vaka sayısını 30 gösterir. Kimlikler kayda yazılmaz.
+- **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
