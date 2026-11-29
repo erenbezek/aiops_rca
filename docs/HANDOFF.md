@@ -6923,3 +6923,14 @@ Data:
   3. `pytest` tümü yeşil, beş `--check` 0; tek commit, push.
   4. Sonra 4. madde: puanlama kodu donar (sha kayda), rapor vaka sayısını 30 gösterir.
 - **Beklenen:** seçim kodu + testler + sayılar HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e ana blok seçimi kodda: geçti)
+- **Kod (`8d0b8a4`):** `cases.py` `P2E_MAIN_N = 30` ve `_p2e_main_block`; `_labels` geçerli süzmeden sonra, istenen setlerde `p2e` varsa, `p2e` etiketlerini `run.times.start`'a göre sıralayıp ilk 30'u tutuyor. 30'dan az geçerlide `ValueError`. Cevap alanları okunmuyor.
+- **Testler (`tests/test_cases.py`):**
+  - Mevcut koruma testi 30 sahte `p2e` ile; amacı aynı (bayraksız `PermissionError`, bayrakla okuma, varsayılan setler aynı).
+  - Yeni: `test_p2e_main_block_is_first_30_by_production_order` (34 → ilk 30; `run` = `score`; `test` seçimi aynı), `..._follows_start_time_not_file_name` (dosya adı sırası ters), `test_p2e_invalid_main_case_replaced_by_first_spare`, `test_p2e_fewer_than_30_valid_is_an_error` (`run` ve `score`).
+  - Kasıtlı kırmızı (scratch klon): seçim kapatılınca 4 yeni test kırmızı; başlangıç yerine kimlik sırası kullanılınca `..._follows_start_time_not_file_name` kırmızı. Klon silindi.
+- **Gerçek veri (yalnız sayı):** bayrakla `run` 30, `score` 30, kesişim 30; seçilmeyen 4'ün hepsi üretim sırasında son 4.
+- **Ölçüm:** `pytest` 901 geçti, 0 kırmızı; beş `--check` 0.
+- **GLOSSARY:** iki ad ayrı commit'te eklendi.
+- **Beklenen:** planlama kontrolü; sonra 4. madde (puanlama kodu donar, sha kayda; rapor 30 vaka).

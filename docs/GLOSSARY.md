@@ -394,3 +394,5 @@ Sadece Eren'in onayladığı isimler.
 | `NARROWED_START` | `methods/agent.py`: B kolunda görev mesajının sonuna eklenen blok kalıbı (P1'in daraltma açıklaması + "Data:" + P1'in daraltma girdisinin metni, birebir) (Eren onaylı 2026-11-28) |
 | `DEMO_EXCLUDED` | `tools/live_demo.py`: kabul listesinden bilerek çıkarılan flag senaryoları → gerekçe (şimdi yalnız `paymentFailure_10pct`); vaka hattı değişmez (Eren onaylı 2026-11-27) |
 | `--live`, `OTEL_COLLECTOR_CONFIG_LIVE` | `tools/otel_demo.sh up`/`config` seçeneği: canlı demo katmanını yükle (varsayılan kapalı, `--raw` ile birlikte olmaz; `live_demo` korumaları katmansız yığında durur) / `otel_demo.sh`'in katman dosyasının yolunu compose'a geçirdiği değişken (Eren onaylı 2026-11-25) |
+| `P2E_MAIN_N` | `cases.py`: P2e'de değerlendirilen ana blok vaka sayısı (30); geçerli `p2e` bundan azsa `run` ve `score` hata verir (Eren onaylı 2026-11-29) |
+| `_p2e_main_block` | `cases.py` iç işlevi: geçerli `p2e` etiketlerinden üretim sırasıyla (`run.times.start`) ilk `P2E_MAIN_N`'in kimlikleri; `_labels` üzerinden `run`, `score`, rapor aynı seçimi görür (Eren onaylı 2026-11-29) |
