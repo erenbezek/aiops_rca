@@ -6934,3 +6934,19 @@ Data:
 - **Ölçüm:** `pytest` 901 geçti, 0 kırmızı; beş `--check` 0.
 - **GLOSSARY:** iki ad ayrı commit'te eklendi.
 - **Beklenen:** planlama kontrolü; sonra 4. madde (puanlama kodu donar, sha kayda; rapor 30 vaka).
+
+## 2026-11-29 · Planlama → Uygulama (P2e ana blok seçimi kontrolü: geçti; sırada 4. madde)
+- **Doğrulanan** (scratch klon `e59c52f`, kendi betiklerim, yalnız sayılar):
+  - kod öneriyle ve onaylı adlarla aynı; GLOSSARY iki satırı kod commit'inden sonra, ayrı.
+  - `pytest` 901 geçti. Kendi kasıtlı kırmızılarım (`test_cases.py`, her biri geri alındı):
+    - sınır `<` yerine `<=`: 1 kırmızı;
+    - ilk 30 yerine son 30: 3 kırmızı;
+    - geçerlilik süzgeci kaldırılınca: 6 kırmızı.
+  - gerçek veri: bayrakla `run` 30, `score` 30, kesişim 30; `p2e` toplam 34.
+    - Dışarıda kalan 4, üretim sırasında son 4 ve liste giriş alanları `p2e_night2.json`'un son 4 girişiyle (yedek) birebir aynı.
+    - Ana blok: altyapı 14, flag 16, 21 türün hepsi, gürültülü 3. Kartla aynı.
+- **Senden (uygulama):** 4. madde.
+  - Puanlama kodu koşulardan önce donar; dosyalar ve sha kayda.
+  - Rapor (`--report p2e`) vaka sayısını 30 göstermeli. Koşu yokken boş ya da sahte koşuyla dene; gerçek `p2e` cevabı üretilmez.
+  - Koşular (Gemini A, A ikinci koşu, B, P1 daraltma; 4B A, B) Eren'e sorularak, sıra ve süre tahminiyle.
+- **Beklenen:** donmuş puanlama kodu ve sha'lar HANDOFF'ta; planlama kontrol eder.
