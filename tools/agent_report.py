@@ -1,7 +1,7 @@
 """P2b pilot dumanı raporu (HANDOFF 2026-11-13, 5. madde; Eren onaylı ad), P2c-0 pilot tasarım turu raporu ve P2c
 dev raporu; P2d test raporu.
 
-    python tools/agent_report.py [--report p2b|p2c0|p2c_dev|p2d] [--check]
+    python tools/agent_report.py [--report p2b|p2c0|p2c_dev|p2d|p2e] [--check]
 
 `REPORTS` rapor adını çıktıya, koşulara ve 4B kuralının koşusuna bağlar; `--report` verilmezse `p2b`.
 - `p2b`: `eval_responses/`'teki üç pilot koşusu (`RUNS`; `responses.jsonl`, `turns.jsonl`, `scores.json`). Çıktı
@@ -19,6 +19,10 @@ dev raporu; P2d test raporu.
   (HANDOFF 2026-11-16 P2d kartı; planlama kontrolü 2026-11-17 şart 3): vaka tablosu yok; vaka kimliği listeleri
   (açıklanamayan çağrılar, "model ayrıştı", "oynatılamadı", işaret testinin `only_*_cases`'i, koşu özetinin vaka
   satırları) testte sayıya iner ya da düşer. `TEST_RUNS` dolmadan rapor üretilmez (çıkış hatası).
+- `p2e`: P2e koşuları (`P2E_RUNS`: Gemini A, A 2. koşu, B, P1 daraltma; 4B A, B), set `p2e`'nin ana bloğunda
+  (HANDOFF 2026-11-28 P2e kartı). Birincil ölçüt Gemini top-1 B ↔ A; ikincil ve bilgi satırları ayrı. Koşu kayıtları
+  karta göre denetlenir (set, model, istem sha'sı, kol; vaka kümesi = ana blok). Yalnız toplamlar. Çıktı
+  `results/p2e.json` ve `.md`. `P2E_RUNS` dolmadan rapor üretilmez.
 `--check`: yeniden üretir ve repodakiyle bayt aynı mı bakar (CI; snapshot gerekmez).
 
 İçerik: koşu başına bitiş nedenleri, araç / istek / token / süre, kırpma, tekrarlanan çağrı, araç hatası, kesilen
@@ -604,6 +608,152 @@ def render_p2d(rep: dict) -> str:
     return "\n".join(L)
 
 
+# --- P2e ---------------------------------------------------------------------------------------------------------
+# HANDOFF 2026-11-28 P2e kartı: aynı 30 yeni vakada (set `p2e`, ana blok `cases.P2E_MAIN_N`) A ↔ B. Ölçüt koşudan önce
+# yazıldı ve bu kodla dondu (4. madde); koşulardan sonra yalnız `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED` yazılır.
+
+P2E_GEMINI, P2E_QWEN = "gemini-3.5-flash-lite", "qwen3.5-4b"
+P2E_PROMPT_A = "5e259201605b4f4742373adf4e8adc346a8d2aaad2ce652825469e173efb3f17"  # donmuş P2 ajanı
+P2E_PROMPT_B = "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03"  # --narrowed-start
+# Anahtar → (klasör, etiket); klasörler koşulardan sonra yazılır.
+P2E_RUNS: dict[str, tuple[str | None, str]] = {
+    "gemini_a": (None, "Gemini, A (donmuş P2 ajanı)"),
+    "gemini_a2": (None, "Gemini, A, 2. koşu (gürültü tabanı)"),
+    "gemini_b": (None, "Gemini, B (daraltma tablosuyla başlar)"),
+    "gemini_p1_narrowed": (None, "Gemini, P1 daraltma (bilgi)"),
+    "qwen_a": (None, "qwen3.5-4b, A (donmuş P2 ajanı)"),
+    "qwen_b": (None, "qwen3.5-4b, B (daraltma tablosuyla başlar)")}
+# Ajan koşusunun beklenen modeli ve kolu (B = `narrowed_start`).
+_P2E_AGENT = {"gemini_a": (P2E_GEMINI, False), "gemini_a2": (P2E_GEMINI, False), "gemini_b": (P2E_GEMINI, True),
+              "qwen_a": (P2E_QWEN, False), "qwen_b": (P2E_QWEN, True)}
+# Teknik kesintiler (puanlanmaz; puanlamadan önce yazılır): (klasör, oynatılan vaka, neden).
+P2E_INTERRUPTED: list[tuple[str, int, str]] = []
+REPORTS["p2e"] = {"out": REPO / "results" / "p2e"}
+
+
+def _p2e_check_run(key: str, run_dir: Path) -> None:
+    """Koşu kaydı karta uyuyor mu: set yalnız `p2e`; ajan koşusunda model, istem sha'sı ve kol; P1 satırında Gemini
+    daraltma. Uymazsa rapor üretilmez."""
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    s = run["settings"]
+    errs = [] if run["sets"] == ["p2e"] else [f"sets {run['sets']}"]
+    if key in _P2E_AGENT:
+        model, b = _P2E_AGENT[key]
+        want = P2E_PROMPT_B if b else P2E_PROMPT_A
+        errs += [f"{k} {v!r}" for k, v, ok in (("method", run["method"], run["method"] == "agent"),
+                                               ("model", s["model"], s["model"] == model),
+                                               ("store", s.get("store"), s.get("store") == "FileStore"),
+                                               ("prompt_sha256", s["prompt_sha256"], s["prompt_sha256"] == want),
+                                               ("narrowed_start", s.get("narrowed_start", False),
+                                                s.get("narrowed_start", False) is b)) if not ok]
+    else:
+        errs += [f"{k} {v!r}" for k, v, ok in (("method", run["method"], run["method"] == "llm"),
+                                               ("model", s["model"], s["model"] == P2E_GEMINI),
+                                               ("level", s.get("level"), s.get("level") == "narrowed")) if not ok]
+    if errs:
+        raise SystemExit(f"error: P2E_RUNS[{key!r}] ({run_dir.name}) does not match the card: {', '.join(errs)}")
+
+
+def _p2e_cell(left: dict[str, bool], right: dict[str, bool], left_name: str, right_name: str) -> dict:
+    """Eşli kesin test (`paired`), vaka kimlikleri düşer (yalnız toplamlar)."""
+    p = paired(left, right, left_name, right_name)
+    p.pop("only_left_cases")
+    p.pop("only_right_cases")
+    return p
+
+
+def build_p2e(runs: dict | None = None, eval_dir: Path = EVAL, expected_cases: set[str] | None = None) -> dict:
+    """P2e raporu. Her koşu aynı ana blokta (`expected_cases`; verilmezse `load_labels(("p2e",))`'in 30'u) olmalı.
+    Birincil: Gemini top-1, B ↔ A; geçer = p < ALPHA ve B lehine. İkincil (karar vermez): Gemini top-3, 4B top-1 ve
+    top-3. Bilgi: A ↔ A2 gürültü tabanı, B ↔ P1 daraltma top-1. Vaka kimliği çıktıya girmez."""
+    from aiops_rca.cases import P2E_MAIN_N, load_labels
+
+    runs = P2E_RUNS if runs is None else runs
+    missing = [k for k, (d, _) in runs.items() if d is None]
+    if missing:
+        raise SystemExit(f"error: P2E_RUNS not filled yet: {missing}")
+    if expected_cases is None:
+        expected_cases = set(load_labels(("p2e",), final_test=True))
+    if len(expected_cases) != P2E_MAIN_N:
+        raise SystemExit(f"error: expected {P2E_MAIN_N} p2e cases, got {len(expected_cases)}")
+    dirs = {k: eval_dir / d for k, (d, _) in runs.items()}
+    for k, d in dirs.items():
+        _p2e_check_run(k, d)
+    known = {k: {key: _known(d, key, set_="p2e") for key in ("top1", "top3")} for k, d in dirs.items()}
+    for k, v in known.items():
+        if set(v["top1"]) != expected_cases:
+            raise SystemExit(f"error: P2E_RUNS[{k!r}] case set is not the p2e main block "
+                             f"({len(set(v['top1']) & expected_cases)} of {P2E_MAIN_N} shared, {len(v['top1'])} cases)")
+    agent = {}
+    for k in _P2E_AGENT:
+        s = {"label": runs[k][1], **summarize(dirs[k]), "retry": retries(dirs[k])}
+        s.pop("cases")
+        agent[k] = s
+    primary = _p2e_cell(known["gemini_b"]["top1"], known["gemini_a"]["top1"], "B", "A")
+    primary["passed"] = primary["p"] < ALPHA and primary["only_left"] > primary["only_right"]
+    a, a2 = known["gemini_a"], known["gemini_a2"]
+    return {
+        "n_cases": P2E_MAIN_N,
+        "runs": agent,
+        "interrupted": [{"run": d, "cases": n, "reason": why} for d, n, why in P2E_INTERRUPTED],
+        "budget_rule": {k: {"budget_endings": s["budget_endings"], "n_cases": s["n_cases"]} for k, s in agent.items()},
+        "primary": primary,
+        "secondary": {"gemini_top3": _p2e_cell(known["gemini_b"]["top3"], a["top3"], "B", "A"),
+                      "qwen_top1": _p2e_cell(known["qwen_b"]["top1"], known["qwen_a"]["top1"], "B", "A"),
+                      "qwen_top3": _p2e_cell(known["qwen_b"]["top3"], known["qwen_a"]["top3"], "B", "A")},
+        "info": {"noise_floor": {key: sum(a[key][c] != a2[key][c] for c in expected_cases) for key in ("top1", "top3")},
+                 "b_vs_p1_narrowed_top1": _p2e_cell(known["gemini_b"]["top1"], known["gemini_p1_narrowed"]["top1"],
+                                                    "B", "P1 daraltma")},
+        "rows": {k: {"label": runs[k][1], "run": dirs[k].name, **_dev_table(dirs[k], "p2e")} for k in runs}}
+
+
+def render_p2e(rep: dict) -> str:
+    n = rep["n_cases"]
+    pr = rep["primary"]
+    L = ["# P2e: ajan daraltma tablosuyla başlar (yeni vakalar)", "",
+         "Komutla üretilir: `python tools/agent_report.py --report p2e` (kaynak `eval_responses/`'teki P2e koşuları; "
+         f"set `p2e`, ana blok {n} vaka, HANDOFF 2026-11-28 P2e kartı). Ölçüt koşudan önce yazıldı ve puanlama kodu "
+         "koşulardan önce dondu. Tek değişiklik: B kolunda ajanın ilk mesajı P1 daraltmasının tam girdisini taşır. "
+         "Aday testteki sonuçtan türedi; sonuç \"testteki farkın yeni vakalarda tekrarı\" olarak okunur. "
+         "Yalnız toplamlar: vaka başına sonuç yok. P2d sonucu değişmez.", "",
+         "## Birincil ölçüt (Gemini, top-1, B ↔ A; eşli kesin iki yönlü test, p < 0,05 ve B lehine)", "",
+         f"- {_cell(pr, 'B', 'A')}.",
+         f"- **Sonuç: {'geçti — araç Gemini ajanını iyileştirdi' if pr['passed'] else 'geçmedi'}.**"
+         + ("" if pr["passed"] else " Donmuş P2 ajanı tek ajan satırı kalır; \"geçmedi\" etkisiz demek değildir."), "",
+         "## İkincil satırlar (önceden yazılı; karar vermez, çoklu karşılaştırma iddiası yok)", "",
+         f"- **Gemini, top-3:** {_cell(rep['secondary']['gemini_top3'], 'B', 'A')}.",
+         f"- **qwen3.5-4b, top-1:** {_cell(rep['secondary']['qwen_top1'], 'B', 'A')}.",
+         f"- **qwen3.5-4b, top-3:** {_cell(rep['secondary']['qwen_top3'], 'B', 'A')}.", "",
+         "## Bilgi satırları (ölçüt değil)", "",
+         f"- **Gürültü tabanı (Gemini A ↔ A 2. koşu):** sonucu ayrışan vaka top-1 {rep['info']['noise_floor']['top1']} "
+         f"/ {n}, top-3 {rep['info']['noise_floor']['top3']} / {n}.",
+         f"- **B ↔ P1 daraltma (Gemini, top-1):** {_cell(rep['info']['b_vs_p1_narrowed_top1'], 'B', 'P1 daraltma')}.",
+         "", "## Teknik", "",
+         f"- **Teknik kesinti:** {len(rep['interrupted'])}" +
+         (" (puanlanmadı; koşu baştan koşuldu): " + "; ".join(f"`{i['run']}`, {i['cases']} vaka, {i['reason']}"
+                                                            for i in rep["interrupted"]) if rep["interrupted"] else "")
+         + ".",
+         "- **Bütçe bitişi:** " + "; ".join(f"{rep['runs'][k]['label']} {v['budget_endings']}/{v['n_cases']}"
+                                            for k, v in rep["budget_rule"].items()) + ".",
+         "- **Kod:** " + "; ".join(f"{s['label']} `{s['repo_commit'][:7]}`" for s in rep["runs"].values()) +
+         "; istem " + ", ".join(sorted({f"`{s['prompt_sha256'][:8]}`" for s in rep["runs"].values()})) + ".", "",
+         "## Ajan koşuları", "", _COLS.replace("(iyimser)", "(p2e)") + " Yeniden deneme (istek / bekleme sn) | "
+         "Taşıma hatasıyla cevapsız |", "|" + "---|" * 19]
+    for s in rep["runs"].values():
+        r = s["retry"]
+        L.append(_run_row(s["label"], s) + f" {r['requests_retried']} / {r['retry_wait_s']} | "
+                                           f"{r['transport_no_answer']} |")
+    L += ["", "## Sonuç tablosu", "",
+          "| Satır | Koşu | top-1 | top-3 | Şema dışı | Cevapsız | Kanıt geçerli | Brier | Süre toplam (sn) | "
+          "Token giriş / çıkış |", "|" + "---|" * 10]
+    for r in rep["rows"].values():
+        L.append(f"| {r['label']} | `{r['run']}` | {r['top1']} / {r['n']} | {r['top3']} / {r['n']} | "
+                 f"{r['schema_invalid']} | {r['no_answer']} | {r['evidence_valid']} | {r['brier']} | "
+                 f"{r['duration_s_total']} | {r['tokens_input']} / {r['tokens_output']} |")
+    L.append("")
+    return "\n".join(L)
+
+
 def main(argv: list[str]) -> int:
     name = argv[argv.index("--report") + 1] if "--report" in argv else "p2b"
     if name not in REPORTS:
@@ -611,7 +761,7 @@ def main(argv: list[str]) -> int:
         return 2
     OUT = REPORTS[name]["out"]
     builders = {"p2b": (build, render), "p2c0": (build_p2c0, render_p2c0), "p2c_dev": (build_p2c_dev, render_p2c_dev),
-                "p2d": (build_p2d, render_p2d)}
+                "p2d": (build_p2d, render_p2d), "p2e": (build_p2e, render_p2e)}
     rep = builders[name][0]()
     text_json = json.dumps(rep, ensure_ascii=False, indent=1) + "\n"
     text_md = builders[name][1](rep)
