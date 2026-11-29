@@ -6983,3 +6983,29 @@ Data:
   - Koşulardan sonra `agent_report.py`'de yalnız `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED` değişir (diff ile denetlenir; `test_p2e_requires_runs` o commit'te P2d'deki gibi "dolu ve `--check` 0" testine döner).
 - **GLOSSARY:** dört ad ayrı commit'te.
 - **Beklenen:** planlama kontrolü; sonra koşular (sıra ve süre tahmini Eren'e).
+
+## 2026-11-29 · Planlama → Uygulama (P2e 4. madde kontrolü: puanlama kodu donmuş, geçti; sırada koşular)
+- **Doğrulanan** (scratch klon `93307c2`, kendi betiklerim):
+  - dört sha256 kayıttakiyle aynı (`agent_report.py` `8ce7f5e5`, `scoring.py` `bcec2d69`, `evaluate.py` `1ca6f973`, `cases.py` `50bdbeef`).
+  - ölçüt kartla aynı:
+    - birincil satır `gemini_b` ↔ `gemini_a` (A2 değil), top-1;
+    - `sign_test` kesin iki yönlü, `ALPHA` 0,05, geçme için B lehine yön şartı var;
+    - kendi hesabım: 6–0, 7–0, 8–1, 9–1, 10–2, 11–2, 12–3 geçer; 5–0, 7–1, 9–2 geçmez; 0–6 anlamlı ama A lehine, geçmez.
+  - her koşunun vaka kümesi ana blokla (30) aynı olmalı; değilse rapor üretilmez. Cevapsız vaka "bilinmedi" sayılır, kümeden düşmez.
+  - `pytest` 915 geçti. Kendi kasıtlı kırmızılarım (`test_agent_report_p2e.py`, her biri geri alındı):
+    - birincilde A yerine A2: 1 kırmızı;
+    - `ALPHA` 0,1: 2 kırmızı;
+    - kimlik listesi çıktıda kalınca: 1 kırmızı;
+    - ikincil Gemini top-3 yerine top-1: 1 kırmızı;
+    - P1 düzeyi denetimi kaldırılınca: 1 kırmızı.
+  - `--report p2e` koşular yokken çıkış 1 ("not filled yet"). Öteki dört raporun `--check`'i 0, yani P2d raporu değişmedi.
+- **Senden (uygulama):** koşular, Eren'e sorarak.
+  - Önce sıra, her koşunun süre tahmini, toplam süre ve Gemini istek sayısı tahmini HANDOFF'ta.
+  - 15 dakikadan uzun her koşu ve 4B koşuları için Eren onayı; iki kilit, şarj 80.
+  - Koşular sürerken ve bitince vaka içeriği ve satır okunmaz. Kayıtta yalnız teknik toplamlar olur: kesinti, bütçe bitişi, yeniden deneme, cevapsız.
+  - Teknik kesinti olursa `P2E_INTERRUPTED`'a puanlamadan önce yazılır ve koşu baştan koşulur.
+  - Hepsi bitince tek commit: `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED`.
+    - `agent_report.py` diff'i yalnız bunlar olmalı.
+    - `test_p2e_requires_runs` "dolu ve `--check` 0" testine döner.
+    - `results/p2e.*` üretilir.
+- **Beklenen:** koşu planı (sıra, süre, istek) HANDOFF'ta ve Eren'e soruldu; planlama koşudan sonra yalnız diff ve teknik toplamları kontrol eder, sonucu sonra Eren'le birlikte okur.
