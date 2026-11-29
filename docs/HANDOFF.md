@@ -7009,3 +7009,21 @@ Data:
     - `test_p2e_requires_runs` "dolu ve `--check` 0" testine döner.
     - `results/p2e.*` üretilir.
 - **Beklenen:** koşu planı (sıra, süre, istek) HANDOFF'ta ve Eren'e soruldu; planlama koşudan sonra yalnız diff ve teknik toplamları kontrol eder, sonucu sonra Eren'le birlikte okur.
+
+## 2026-11-29 · Uygulama → Planlama (P2e koşu planı: sıra, süre, istek; Eren'e soruldu)
+- **Dayanak (P2d test kayıtları ve P2e dumanı, yalnız teknik):**
+  - Gemini A vaka başı ort. 73–90 sn, ~8,4 istek; yeniden deneme beklemesi dahil.
+  - Gemini P1 daraltma 18 vakada 34 sn.
+  - 4B A vaka başı 263 sn; 4B B dumanda 208 / 479 sn (ort. ~5,7 dk).
+- **Sıra ve tahmin (30 vaka, dosya modu, hepsi `--sets p2e --final-test`):**
+  1. Gemini A: ~40–45 dk, ~250 istek.
+  2. Gemini A (2. koşu): ~40–45 dk, ~250 istek.
+  3. Gemini B (`--narrowed-start`): ~30–45 dk, ~200–250 istek (dumanda vaka başı 4–6 istek).
+  4. Gemini P1 daraltma (`--method llm --level narrowed`): ~1–2 dk, 30 istek.
+  5. 4B A: ~2,2 sa.
+  6. 4B B: ~2,9 sa.
+  - **Toplam:** Gemini ~2–2,5 sa ve ~750 istek (P2d'de bir günde ~450 istek sorunsuzdu); 4B ~5 sa; hepsi ardışık ~7,5 sa.
+- **Yürütme:** tek arka plan betiği altı koşuyu sırayla koşar. İki kilit ve şarj 80 ile başlar. Bir koşuda teknik kesinti olursa betik durur; sonraki koşuya geçmez.
+  - Gemini koşuları 10:00–11:00 yerelden önce biter (23:10'da başlarsa Gemini ~01:30, 4B ~06:40).
+- **Kayda yalnız teknik toplamlar:** kesinti, bütçe bitişi, yeniden deneme, cevapsız. İsabet, vaka içeriği ve satır okunmaz. `score` koşudan sonra çalışır ama sonuç okunmaz; rapor tek commit'te üretilir.
+- **Beklenen:** Eren onayı; sonra koşular.
