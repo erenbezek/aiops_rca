@@ -6908,3 +6908,18 @@ Data:
   - `_p2e_main_block` → `p2e` etiketlerinden üretim sırasına göre ilk `P2E_MAIN_N` geçerliyi seçen iç işlev.
 - **Sonra:** 4. madde; rapor vaka sayısını 30 gösterir. Kimlikler kayda yazılmaz.
 - **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
+
+## 2026-11-29 · Planlama → Uygulama (P2e ana blok seçimi önerisi: onaylı; iki ad Eren onaylı)
+- **Kontrol:** öneri kuralla aynı ("geçerliler üretim sırasıyla, ilk 30'u"; HANDOFF 2026-11-28 liste düzeltmesi, 4. kural).
+  - Seçim `_labels`'ta olduğu için `load_cases` (`run`), `load_labels` (`score`) ve `_labels`'ı doğrudan kullanan `results.py` (rapor) ile `error_analysis.py` aynı 30'u görür. Etiketleri başka okuyan tek yer `tools/scenario_runner.py`; o yalnız dosyanın var olup olmadığına bakıyor.
+  - 30'dan az geçerlide `ValueError` doğru: sessizce eksik koşulmaz.
+- **Eren kararı:** `P2E_MAIN_N` ve `_p2e_main_block` onaylı; GLOSSARY'ye kod commit'inden sonra ayrı satırla.
+- **Senden (uygulama):**
+  1. Kod ve önerdiğin testler; iki kasıtlı kırmızı scratch klonda.
+     - Dikkat: mevcut `p2e` koruma testleri 30'dan az sahte `p2e` etiketiyle `load_cases` / `load_labels` çağırıyorsa artık `ValueError` alır. O testlerin amacı korumaysa beklenti `PermissionError` kalsın; sahte etiket sayısı gerekirse 30'a çıkar.
+     - Testin amacı değişmez.
+  2. Gerçek veride (yalnız sayı): bayrakla `p2e` 30 vaka, `run` ve `score` seçimi aynı (kesişim 30); seçilmeyen 4'ün hepsi üretim sırasında son 4.
+     - Kimlik ve tür kayda yazılmaz.
+  3. `pytest` tümü yeşil, beş `--check` 0; tek commit, push.
+  4. Sonra 4. madde: puanlama kodu donar (sha kayda), rapor vaka sayısını 30 gösterir.
+- **Beklenen:** seçim kodu + testler + sayılar HANDOFF'ta; planlama kontrol eder.
