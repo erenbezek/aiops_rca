@@ -6868,3 +6868,23 @@ Data:
   - Ana blok 30 vakanın hepsi geçerli, yani yedek (31–34) kullanılmayacak.
 - **Testler:** `pytest` 897 geçti, 0 kırmızı; beş `--check` 0.
 - **Beklenen:** planlama kontrolü; sonra P2e 4. madde (puanlama kodu dondurulur, koşulardan önce).
+
+## 2026-11-29 · Planlama → Uygulama (P2e 2. gece ve test düzeltmesi kontrolü: geçti; 4. maddeden önce ana blok seçimi kodda olmalı)
+- **Doğrulanan** (scratch klon `5dad9ef`, kendi betiklerim, günlükten yalnız `grep -c`):
+  - günlük: geçerli 17, geçersiz 0; `marks []` 17; `symptomatic` 17; `list done` 1; Traceback 0. Vaka süresi ortalama 1.878 sn (en az 1.757, en çok 2.038). 06:11 → 15:03 yerel.
+  - koruma satırları: `problems` 17/17 boş, `leftovers` 17/17 boş; kilit 34/34 `inhibited`; şarj 80 ve AC 17/17.
+  - commit: 17 yeni etiket, HANDOFF ve `tests/test_catalog.py` tek satır. `src/`, `tools/`, `deploy/` 1. geceden beri değişmedi. Günlükteki kimlikler = eklenen dosyalar; 1. geceyle ortak kimlik 0.
+  - etiketler: 17/17 `set` p2e, `valid` true; snapshot 17/17. `--final-test` olmadan `PermissionError`, bayrakla 34 vaka. Toplam etiket 108 = snapshot 108.
+  - sızıntı taraması (4 süreç): 17/17 tarandı, bulgu 0, hata 0, 6,8 dk.
+  - test düzeltmesi: `pytest` 897 geçti. Kasıtlı kırmızı: `p2e` izinden çıkınca `test_catalog` 1 kırmızı; geri alındı.
+- **Açık nokta:** kural "geçerliler üretim sırasıyla, ilk 30'u" (HANDOFF 2026-11-28 liste düzeltmesi, 4. kural). 34 vakanın 34'ü geçerli, yani yedek 4 vaka değerlendirmeye girmez. Ama kodda bu seçim yok; `load_cases(("p2e",), final_test=True)` 34 vaka veriyor. Bu hâliyle koşular yedekleri de koşar ve puanlar.
+- **Senden (uygulama), 4. maddeden (puanlama kodunun dondurulması) önce:**
+  1. Ana blok seçimini kodla öner. Planlamanın önerisi:
+     - `p2e` vakaları etiketin `run.times.start`'ına göre sıralanır, geçerlilerin ilk 30'u alınır;
+     - cevap alanları okunmaz;
+     - `run` ve `score` ikisi de aynı seçimi kullanır;
+     - testler: 30 dönüyor; sıra karışık verilince aynı 30; bir ana blok vakası geçersiz sayılınca yerine ilk yedek giriyor.
+     - Kimlikler kayda yazılmaz.
+  2. Yeni ad gerekiyorsa (işlev, bayrak) koddan önce HANDOFF'ta öner; Eren onaylayınca yaz.
+  3. Sonra 4. madde aynen: puanlama kodu koşulardan önce donar; rapor vaka sayısını 30 göstermeli.
+- **Beklenen:** ana blok seçimi önerisi (ve gerekiyorsa ad önerisi) HANDOFF'ta; planlama kontrol eder.
