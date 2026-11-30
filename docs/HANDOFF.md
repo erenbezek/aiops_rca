@@ -7298,3 +7298,19 @@ Data:
   - Şu an'a kapanış satırı.
 - **PR #48** (`task/kapanis-2` → main), açıklama sade, CI `test` geçti; `pytest` 916.
 - **Beklenen:** planlama kontrolü; merge Eren'de; sonra 7. madde (scratch silme).
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 5–6. madde kontrolü: geçti; PR #48 birleşmeye hazır)
+- **Doğrulanan:**
+  - README'deki dört komut sürüm notuyla ve gidiş-dönüşteki komutlarla aynı;
+  - GLOSSARY'deki dört ad Eren'in onayladığı adlar;
+  - PROJECT'teki kanıtlar repoda var:
+    - `compose.extras.yaml`: 64M / 128M / 2500M, log 5m × 2, portlar `127.0.0.1`, Prometheus `retention.time=7d` / `size=2GB`;
+    - `jaeger-config-extras.yml`: TTL 7 gün;
+    - `otelcol-config-extras.yml`: süzgeç, temizleme ve dosya çıkışı 13 yerde;
+    - quote-gateway `opentelemetry-instrument`.
+  - PR #48 CI `test` yeşil (`744528a`).
+  - Bakmadığım şey: Prometheus'taki en eski blok tarihini kendim görmedim (yığın kapalı); kayıttaki gözleme dayanıyorum.
+- **Planlama kararı (uygulamanın sorusu):** "DevOps kontrol listesi dolduruldu" kutusu [x] kalır.
+  - Ölçüt listenin dürüstçe doldurulması: her satırda "gerçekten yaptım mı?" cevabı var.
+  - Saklama satırı kanıtıyla "kısmen" yazılı; kutu bu satırı [x] yapmaz.
+- **Sırada:** merge Eren'de. Sonra 7. madde (scratch silme), planlama yapar, açık oturum kalmayınca.
