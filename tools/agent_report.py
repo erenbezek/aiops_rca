@@ -617,17 +617,19 @@ P2E_PROMPT_A = "5e259201605b4f4742373adf4e8adc346a8d2aaad2ce652825469e173efb3f17
 P2E_PROMPT_B = "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03"  # --narrowed-start
 # Anahtar → (klasör, etiket); klasörler koşulardan sonra yazılır.
 P2E_RUNS: dict[str, tuple[str | None, str]] = {
-    "gemini_a": (None, "Gemini, A (donmuş P2 ajanı)"),
-    "gemini_a2": (None, "Gemini, A, 2. koşu (gürültü tabanı)"),
-    "gemini_b": (None, "Gemini, B (daraltma tablosuyla başlar)"),
-    "gemini_p1_narrowed": (None, "Gemini, P1 daraltma (bilgi)"),
-    "qwen_a": (None, "qwen3.5-4b, A (donmuş P2 ajanı)"),
-    "qwen_b": (None, "qwen3.5-4b, B (daraltma tablosuyla başlar)")}
+    "gemini_a": ("20261129T200952Z-agent", "Gemini, A (donmuş P2 ajanı)"),
+    "gemini_a2": ("20261129T203314Z-agent", "Gemini, A, 2. koşu (gürültü tabanı)"),
+    "gemini_b": ("20261130T103748Z-agent", "Gemini, B (daraltma tablosuyla başlar)"),
+    "gemini_p1_narrowed": ("20261130T110029Z-llm", "Gemini, P1 daraltma (bilgi)"),
+    "qwen_a": ("20261129T214201Z-agent", "qwen3.5-4b, A (donmuş P2 ajanı)"),
+    "qwen_b": ("20261129T235423Z-agent", "qwen3.5-4b, B (daraltma tablosuyla başlar)")}
 # Ajan koşusunun beklenen modeli ve kolu (B = `narrowed_start`).
 _P2E_AGENT = {"gemini_a": (P2E_GEMINI, False), "gemini_a2": (P2E_GEMINI, False), "gemini_b": (P2E_GEMINI, True),
               "qwen_a": (P2E_QWEN, False), "qwen_b": (P2E_QWEN, True)}
 # Teknik kesintiler (puanlanmaz; puanlamadan önce yazılır): (klasör, oynatılan vaka, neden).
-P2E_INTERRUPTED: list[tuple[str, int, str]] = []
+P2E_INTERRUPTED: list[tuple[str, int, str]] = [
+    ("20261129T210117Z-agent", 11, "Gemini B: günlük kota doldu (HTTP 429), 10 cevapsız; durduruldu, ertesi gün baştan "
+                                   "koşuldu (`llm_cache/`'te kalır)")]
 REPORTS["p2e"] = {"out": REPO / "results" / "p2e"}
 
 

@@ -125,8 +125,16 @@ def test_case_set_must_be_main_block(tmp_path):
         ar.build_p2e(**{**w, "expected_cases": set(CASES[1:]) | {"inc-other"}})
 
 
-def test_p2e_requires_runs():
-    """Koşulardan önce `P2E_RUNS` boş: rapor üretilmez (gerçek `p2e` cevabı yok)."""
-    assert all(d is None for d, _ in ar.P2E_RUNS.values()) and ar.P2E_INTERRUPTED == []
+def test_p2e_report_reproduces():
+    """5. madde: `P2E_RUNS` altı koşuyla dolu ve `eval_responses/`'te, bir teknik kesinti kayıtta; `results/p2e.*`
+    repodaki kayıtlardan bayt aynı yeniden üretilir."""
+    assert all(d and (ar.EVAL / d / "scores.json").exists() for d, _ in ar.P2E_RUNS.values())
+    assert [i[1] for i in ar.P2E_INTERRUPTED] == [11]
+    assert ar.main(["--report", "p2e", "--check"]) == 0
+
+
+def test_p2e_requires_runs(monkeypatch):
+    """Boş `P2E_RUNS` ile rapor üretilmez."""
+    monkeypatch.setattr(ar, "P2E_RUNS", {k: (None, n) for k, (_, n) in ar.P2E_RUNS.items()})
     with pytest.raises(SystemExit, match="P2E_RUNS not filled"):
         ar.main(["--report", "p2e", "--check"])
