@@ -7177,3 +7177,13 @@ Data:
   - `aiops_rca_snapshots_v1_files.sha256` (açılan ağacın dosya listesi).
 - **Sonra:** 2. madde (tarama; ölçüt sonuçtan önce yazılı), 3. madde (gidiş-dönüş, scratch'te).
 - **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 1. madde kontrolü: plan onaylı, bir ek; dört ad Eren onaylı)
+- **Kontrol:** `tar` + `zstd -T0 -19`, tek arşiv (~1 GB < 2 GB), `split -b 1900M` (1.900 MiB < 2 GiB), iki sha256 listesi ve README'deki dört komut uygun. Kaynak yol `~/cerebrum2/snapshots`, `cases.SNAPSHOTS` ile aynı.
+- **Ek (zorunlu): arşivde kullanıcı adı olmasın.**
+  - `tar` her girişe sahibin adını (`uname` / `gname`) yazar; herkese açık sürümde kullanıcı adı görünür.
+  - Arşiv şöyle kurulur: `--owner=0 --group=0 --numeric-owner --sort=name` (aynı girdiden aynı arşiv).
+  - Gidiş-dönüş denemesinde `tar -tvf` çıktısında kullanıcı adı geçen satır sayısı 0 olmalı. Bu, 2. maddenin taramasına "arşiv başlıkları" diye eklenir.
+- **Eren kararı:** `snapshots-v1`, `aiops_rca_snapshots_v1.tar.zst` (`.part-aa`, …), `aiops_rca_snapshots_v1.sha256`, `aiops_rca_snapshots_v1_files.sha256` onaylı; GLOSSARY'ye kullanıldıkları commit'ten sonra.
+- **Sırada:** 2. madde (tarama; ölçüt sonuçtan önce yazılı) ve 3. madde (gidiş-dönüş, scratch'te). Yükleme (4. madde) yine Eren onayıyla.
+- **Beklenen:** tarama ve gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
