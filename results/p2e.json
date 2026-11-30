@@ -1,0 +1,400 @@
+{
+ "n_cases": 30,
+ "runs": {
+  "gemini_a": {
+   "label": "Gemini, A (donmuş P2 ajanı)",
+   "run": "20261129T200952Z-agent",
+   "model": "gemini-3.5-flash-lite",
+   "store": "FileStore",
+   "repo_commit": "7241524102ba83d21eb5a814d9a8b94a9afcd4b6",
+   "prompt_sha256": "5e259201605b4f4742373adf4e8adc346a8d2aaad2ce652825469e173efb3f17",
+   "n_cases": 30,
+   "end_reasons": {
+    "answer": 19,
+    "step_limit": 11
+   },
+   "schema_valid": 30,
+   "tool_calls": {
+    "4": 2,
+    "5": 3,
+    "6": 3,
+    "7": 11,
+    "8": 11
+   },
+   "requests": 255,
+   "tokens_input": 764362,
+   "tokens_output": 38077,
+   "duration_s_mean": 15.8,
+   "duration_s_max": 46.4,
+   "max_message_tokens": 5903,
+   "cases_with_drop": 0,
+   "budget_endings": 0,
+   "repeated_calls": 2,
+   "tool_errors": 0,
+   "tool_truncated": 60,
+   "http": {
+    "200": 255,
+    "503": 1
+   },
+   "info_top1": 17,
+   "info_top3": 24,
+   "retry": {
+    "requests_retried": 1,
+    "retries": 1,
+    "retry_wait_s": 30,
+    "transport_no_answer": 0
+   }
+  },
+  "gemini_a2": {
+   "label": "Gemini, A, 2. koşu (gürültü tabanı)",
+   "run": "20261129T203314Z-agent",
+   "model": "gemini-3.5-flash-lite",
+   "store": "FileStore",
+   "repo_commit": "7241524102ba83d21eb5a814d9a8b94a9afcd4b6",
+   "prompt_sha256": "5e259201605b4f4742373adf4e8adc346a8d2aaad2ce652825469e173efb3f17",
+   "n_cases": 30,
+   "end_reasons": {
+    "answer": 19,
+    "no_answer": 1,
+    "step_limit": 10
+   },
+   "schema_valid": 29,
+   "tool_calls": {
+    "4": 5,
+    "5": 3,
+    "6": 3,
+    "7": 9,
+    "8": 10
+   },
+   "requests": 245,
+   "tokens_input": 744498,
+   "tokens_output": 36087,
+   "duration_s_mean": 26.5,
+   "duration_s_max": 343.0,
+   "max_message_tokens": 5889,
+   "cases_with_drop": 1,
+   "budget_endings": 0,
+   "repeated_calls": 0,
+   "tool_errors": 0,
+   "tool_truncated": 57,
+   "http": {
+    "200": 244,
+    "429": 8
+   },
+   "info_top1": 15,
+   "info_top3": 23,
+   "retry": {
+    "requests_retried": 4,
+    "retries": 7,
+    "retry_wait_s": 360,
+    "transport_no_answer": 1
+   }
+  },
+  "gemini_b": {
+   "label": "Gemini, B (daraltma tablosuyla başlar)",
+   "run": "20261130T103748Z-agent",
+   "model": "gemini-3.5-flash-lite",
+   "store": "FileStore",
+   "repo_commit": "cb4c3e06ea11af24cf9b6f4cddf0d5f1eebcafa9",
+   "prompt_sha256": "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03",
+   "n_cases": 30,
+   "end_reasons": {
+    "answer": 29,
+    "step_limit": 1
+   },
+   "schema_valid": 30,
+   "tool_calls": {
+    "0": 9,
+    "1": 1,
+    "2": 3,
+    "3": 2,
+    "4": 2,
+    "5": 5,
+    "6": 2,
+    "7": 5,
+    "8": 1
+   },
+   "requests": 160,
+   "tokens_input": 742244,
+   "tokens_output": 24657,
+   "duration_s_mean": 29.6,
+   "duration_s_max": 79.8,
+   "max_message_tokens": 5999,
+   "cases_with_drop": 8,
+   "budget_endings": 0,
+   "repeated_calls": 1,
+   "tool_errors": 0,
+   "tool_truncated": 33,
+   "http": {
+    "200": 160,
+    "503": 3
+   },
+   "info_top1": 20,
+   "info_top3": 28,
+   "retry": {
+    "requests_retried": 3,
+    "retries": 3,
+    "retry_wait_s": 90,
+    "transport_no_answer": 0
+   }
+  },
+  "qwen_a": {
+   "label": "qwen3.5-4b, A (donmuş P2 ajanı)",
+   "run": "20261129T214201Z-agent",
+   "model": "qwen3.5-4b",
+   "store": "FileStore",
+   "repo_commit": "7241524102ba83d21eb5a814d9a8b94a9afcd4b6",
+   "prompt_sha256": "5e259201605b4f4742373adf4e8adc346a8d2aaad2ce652825469e173efb3f17",
+   "n_cases": 30,
+   "end_reasons": {
+    "answer": 1,
+    "schema_answer": 3,
+    "step_limit": 26
+   },
+   "schema_valid": 27,
+   "tool_calls": {
+    "7": 1,
+    "8": 29
+   },
+   "requests": 270,
+   "tokens_input": 806309,
+   "tokens_output": 36855,
+   "duration_s_mean": 264.4,
+   "duration_s_max": 404.5,
+   "max_message_tokens": 5935,
+   "cases_with_drop": 1,
+   "budget_endings": 0,
+   "repeated_calls": 16,
+   "tool_errors": 1,
+   "tool_truncated": 22,
+   "http": {
+    "200": 270
+   },
+   "info_top1": 10,
+   "info_top3": 14,
+   "retry": {
+    "requests_retried": 0,
+    "retries": 0,
+    "retry_wait_s": 0,
+    "transport_no_answer": 0
+   }
+  },
+  "qwen_b": {
+   "label": "qwen3.5-4b, B (daraltma tablosuyla başlar)",
+   "run": "20261129T235423Z-agent",
+   "model": "qwen3.5-4b",
+   "store": "FileStore",
+   "repo_commit": "7241524102ba83d21eb5a814d9a8b94a9afcd4b6",
+   "prompt_sha256": "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03",
+   "n_cases": 30,
+   "end_reasons": {
+    "answer": 12,
+    "schema_action": 1,
+    "schema_answer": 2,
+    "step_limit": 15
+   },
+   "schema_valid": 27,
+   "tool_calls": {
+    "0": 2,
+    "1": 2,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 2,
+    "7": 2,
+    "8": 17
+   },
+   "requests": 221,
+   "tokens_input": 1038086,
+   "tokens_output": 36184,
+   "duration_s_mean": 396.4,
+   "duration_s_max": 588.7,
+   "max_message_tokens": 5996,
+   "cases_with_drop": 19,
+   "budget_endings": 0,
+   "repeated_calls": 33,
+   "tool_errors": 1,
+   "tool_truncated": 35,
+   "http": {
+    "200": 221
+   },
+   "info_top1": 17,
+   "info_top3": 24,
+   "retry": {
+    "requests_retried": 0,
+    "retries": 0,
+    "retry_wait_s": 0,
+    "transport_no_answer": 0
+   }
+  }
+ },
+ "interrupted": [
+  {
+   "run": "20261129T210117Z-agent",
+   "cases": 11,
+   "reason": "Gemini B: günlük kota doldu (HTTP 429), 10 cevapsız; durduruldu, ertesi gün baştan koşuldu (`llm_cache/`'te kalır)"
+  }
+ ],
+ "budget_rule": {
+  "gemini_a": {
+   "budget_endings": 0,
+   "n_cases": 30
+  },
+  "gemini_a2": {
+   "budget_endings": 0,
+   "n_cases": 30
+  },
+  "gemini_b": {
+   "budget_endings": 0,
+   "n_cases": 30
+  },
+  "qwen_a": {
+   "budget_endings": 0,
+   "n_cases": 30
+  },
+  "qwen_b": {
+   "budget_endings": 0,
+   "n_cases": 30
+  }
+ },
+ "primary": {
+  "n": 30,
+  "left": 20,
+  "right": 17,
+  "only_left": 8,
+  "only_right": 5,
+  "p": 0.5811,
+  "reading": "ayırt edilemedi",
+  "passed": false
+ },
+ "secondary": {
+  "gemini_top3": {
+   "n": 30,
+   "left": 28,
+   "right": 24,
+   "only_left": 5,
+   "only_right": 1,
+   "p": 0.2188,
+   "reading": "ayırt edilemedi"
+  },
+  "qwen_top1": {
+   "n": 30,
+   "left": 17,
+   "right": 10,
+   "only_left": 10,
+   "only_right": 3,
+   "p": 0.0923,
+   "reading": "ayırt edilemedi"
+  },
+  "qwen_top3": {
+   "n": 30,
+   "left": 24,
+   "right": 14,
+   "only_left": 13,
+   "only_right": 3,
+   "p": 0.0213,
+   "reading": "fark: B lehine"
+  }
+ },
+ "info": {
+  "noise_floor": {
+   "top1": 8,
+   "top3": 7
+  },
+  "b_vs_p1_narrowed_top1": {
+   "n": 30,
+   "left": 20,
+   "right": 25,
+   "only_left": 0,
+   "only_right": 5,
+   "p": 0.0625,
+   "reading": "ayırt edilemedi"
+  }
+ },
+ "rows": {
+  "gemini_a": {
+   "label": "Gemini, A (donmuş P2 ajanı)",
+   "run": "20261129T200952Z-agent",
+   "n": 30,
+   "top1": 17,
+   "top3": 24,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "evidence_valid": 20,
+   "brier": 0.2609,
+   "duration_s_total": 472.706,
+   "tokens_input": 764362,
+   "tokens_output": 38077
+  },
+  "gemini_a2": {
+   "label": "Gemini, A, 2. koşu (gürültü tabanı)",
+   "run": "20261129T203314Z-agent",
+   "n": 30,
+   "top1": 15,
+   "top3": 23,
+   "schema_invalid": 0,
+   "no_answer": 1,
+   "evidence_valid": 17,
+   "brier": 0.3141,
+   "duration_s_total": 794.129,
+   "tokens_input": 744498,
+   "tokens_output": 36087
+  },
+  "gemini_b": {
+   "label": "Gemini, B (daraltma tablosuyla başlar)",
+   "run": "20261130T103748Z-agent",
+   "n": 30,
+   "top1": 20,
+   "top3": 28,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "evidence_valid": 21,
+   "brier": 0.1998,
+   "duration_s_total": 888.584,
+   "tokens_input": 742244,
+   "tokens_output": 24657
+  },
+  "gemini_p1_narrowed": {
+   "label": "Gemini, P1 daraltma (bilgi)",
+   "run": "20261130T110029Z-llm",
+   "n": 30,
+   "top1": 25,
+   "top3": 26,
+   "schema_invalid": 1,
+   "no_answer": 0,
+   "evidence_valid": 25,
+   "brier": 0.0874,
+   "duration_s_total": 57.057,
+   "tokens_input": 78444,
+   "tokens_output": 6420
+  },
+  "qwen_a": {
+   "label": "qwen3.5-4b, A (donmuş P2 ajanı)",
+   "run": "20261129T214201Z-agent",
+   "n": 30,
+   "top1": 10,
+   "top3": 14,
+   "schema_invalid": 3,
+   "no_answer": 0,
+   "evidence_valid": 12,
+   "brier": 0.5181,
+   "duration_s_total": 7930.666,
+   "tokens_input": 806309,
+   "tokens_output": 36855
+  },
+  "qwen_b": {
+   "label": "qwen3.5-4b, B (daraltma tablosuyla başlar)",
+   "run": "20261129T235423Z-agent",
+   "n": 30,
+   "top1": 17,
+   "top3": 24,
+   "schema_invalid": 3,
+   "no_answer": 0,
+   "evidence_valid": 12,
+   "brier": 0.3299,
+   "duration_s_total": 11891.635,
+   "tokens_input": 1038086,
+   "tokens_output": 36184
+  }
+ }
+}

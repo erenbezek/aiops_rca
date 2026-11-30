@@ -1,0 +1,31 @@
+{
+ "method": "agent",
+ "model_id": "gemini-3.5-flash-lite",
+ "provider": "gemini",
+ "temperature": 0,
+ "settings": {
+  "model": "gemini-3.5-flash-lite",
+  "store": "FileStore",
+  "max_tokens": 1600,
+  "extra": {
+   "reasoning_effort": "minimal"
+  },
+  "prompt_sha256": "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03",
+  "total_budget": 6000,
+  "max_tool_calls": 8,
+  "tool_result_tokens": 700,
+  "image": "ghcr.io/ggml-org/llama.cpp@sha256:8f3c2cd0808a394d1e7ce02f025f453caacbf163389fe6b6443ec3a1efff96a0",
+  "gguf": "Qwen3.5-4B-Q4_K_M.gguf",
+  "gguf_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "tokenizer": "qwen3.5-4b",
+  "narrowed_start": true,
+  "request_gap_s": 4
+ },
+ "sets": [
+  "p2e"
+ ],
+ "started_at": "2026-11-30T10:37:48Z",
+ "repo_commit": "cb4c3e06ea11af24cf9b6f4cddf0d5f1eebcafa9",
+ "repo_clean": true,
+ "n_cases": 30
+}

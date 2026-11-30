@@ -1,0 +1,300 @@
+{
+ "incident_id": "inc-a807380f",
+ "set": "p2e",
+ "answer": {
+  "scenario": "productCatalogLockContention",
+  "variant": "on",
+  "noise_layer": "loadGeneratorFloodHomepage",
+  "injection_start": "2026-11-29T03:30:21Z",
+  "injection_end": "2026-11-29T03:40:23Z",
+  "root_cause_service": "product-catalog",
+  "fault_type": "latency",
+  "propagation_path": [
+   [
+    "product-catalog",
+    "frontend"
+   ],
+   [
+    "product-catalog",
+    "recommendation"
+   ],
+   [
+    "product-catalog",
+    "checkout"
+   ]
+  ],
+  "categories": [
+   "cascading",
+   "silent",
+   "noisy"
+  ]
+ },
+ "window": {
+  "start": "2026-11-29T03:14:51Z",
+  "end": "2026-11-29T03:43:06Z"
+ },
+ "checks": {
+  "baseline_health": {
+   "frontend_p95_ms": 24.6,
+   "reference_ms": 25.3,
+   "threshold_ms": 50.6,
+   "pass": true,
+   "measured_at": "2026-11-29T03:30:16Z"
+  },
+  "coverage": {
+   "traces": {
+    "bytes": 180303898,
+    "mb_per_min": 6.38,
+    "oldest_utc": "2026-11-28T08:53:05Z",
+    "covered": true
+   },
+   "metrics": {
+    "bytes": 53487246,
+    "mb_per_min": 1.89,
+    "oldest_utc": "2026-11-28T02:30:16Z",
+    "covered": true
+   },
+   "logs": {
+    "bytes": 56838203,
+    "mb_per_min": 2.01,
+    "oldest_utc": "2026-11-28T03:21:01Z",
+    "covered": true
+   }
+  },
+  "leakage": {
+   "findings": 0,
+   "first": []
+  },
+  "symptom": {
+   "service": "product-catalog",
+   "min_requests": 10,
+   "verdict": "symptomatic",
+   "deciding": {
+    "level": "operation",
+    "operation": "oteldemo.ProductCatalogService/ListProducts",
+    "signal": "p99_ms",
+    "strength": 1475.895,
+    "requests": [
+     682,
+     304
+    ],
+    "values": [
+     2.7,
+     29520.6
+    ]
+   },
+   "service_level": {
+    "level": "service",
+    "signal": "p99_ms",
+    "strength": 1441.645
+   },
+   "operation_level": {
+    "level": "operation",
+    "operation": "oteldemo.ProductCatalogService/ListProducts",
+    "signal": "p99_ms",
+    "strength": 1475.895,
+    "requests": [
+     682,
+     304
+    ],
+    "values": [
+     2.7,
+     29520.6
+    ]
+   }
+  },
+  "event": {
+   "applied": true,
+   "pass": true,
+   "requests_after": 304,
+   "basis": "operation oteldemo.ProductCatalogService/ListProducts",
+   "min_requests": 10
+  },
+  "monitoring_health": {
+   "opensearch": {
+    "sent_series": 1,
+    "sent": 39249.0,
+    "send_failed": 0.0,
+    "enqueue_failed": 0.0
+   },
+   "exporters": {
+    "file/traces": {
+     "sent": 141050.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "file/metrics": {
+     "sent": 122179.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "file/logs": {
+     "sent": 39249.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "debug": {
+     "sent_series": 3,
+     "sent": 302478.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "jaeger_storage_exporter": {
+     "sent_series": 1,
+     "sent": 138208.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "opensearch": {
+     "sent_series": 1,
+     "sent": 39249.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "otlp_grpc/jaeger": {
+     "sent_series": 1,
+     "sent": 141060.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    },
+    "otlp_http/prometheus": {
+     "sent_series": 1,
+     "sent": 122179.0,
+     "send_failed": 0.0,
+     "enqueue_failed": 0.0
+    }
+   },
+   "receiver_refused": 0.0
+  }
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "marks": [],
+ "run": {
+  "list_entry": {
+   "scenario": "productCatalogLockContention_on",
+   "noise_layer": "loadGeneratorFloodHomepage_on",
+   "set": "p2e"
+  },
+  "versions": {
+   "repo_commit": "9166e220e3dae2ce9883d3dbef7ad89995851eab",
+   "demo_commit": "dedc0178918e260823323b8d95005a8cb924b007",
+   "demo_env": {
+    "IMAGE_VERSION": "3.0.0",
+    "DEMO_VERSION": "latest",
+    "COLLECTOR_CONTRIB_IMAGE": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.159.0",
+    "COLLECTOR_EBPF_PROFILER_IMAGE": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-ebpf-profiler:0.159.0",
+    "FIREPIT_IMAGE": "ghcr.io/florianl/firepit:v0.1.0",
+    "FLAGD_IMAGE": "ghcr.io/open-feature/flagd:v0.16.0",
+    "GRAFANA_IMAGE": "grafana/grafana:13.1.0",
+    "JAEGERTRACING_IMAGE": "quay.io/jaegertracing/jaeger:2.19.0",
+    "POSTGRES_IMAGE": "postgres:18.4",
+    "PROMETHEUS_IMAGE": "quay.io/prometheus/prometheus:v3.13.1",
+    "VALKEY_IMAGE": "ghcr.io/valkey-io/valkey:9.0.4-alpine3.23"
+   }
+  },
+  "guards": {
+   "ac_online": "1",
+   "charge_limit": "80",
+   "battery_pct": "80",
+   "pkg_temp_c": 50.0,
+   "free_disk_gb": 247.3,
+   "monitoring_gb": 6.21,
+   "snapshot_gb": 24.26,
+   "swap_free_gb": 2.76,
+   "power_profile": "balanced",
+   "inhibited": true,
+   "gnome_inhibited": true,
+   "leftovers": [],
+   "problems": [],
+   "start": {
+    "estimate_h": 9.92,
+    "monitoring_projected_gb": 14.64,
+    "min_swap_free_start_gb": 2,
+    "max_monitoring_gb": 40.0,
+    "monitoring_gb_per_h": 0.85,
+    "incident_est_min": 35,
+    "problems": []
+   }
+  },
+  "times": {
+   "start": "2026-11-29T03:11:19Z",
+   "demo_up": "2026-11-29T03:11:51Z",
+   "collector_restarted": "2026-11-29T03:12:05Z",
+   "normal_start": "2026-11-29T03:16:51Z",
+   "flag_on_write_productCatalogLockContention": "2026-11-29T03:30:21Z",
+   "flag_on_verified_productCatalogLockContention": "2026-11-29T03:30:22Z",
+   "flag_on_write_loadGeneratorFloodHomepage": "2026-11-29T03:30:22Z",
+   "flag_on_verified_loadGeneratorFloodHomepage": "2026-11-29T03:30:23Z",
+   "flag_off_write_productCatalogLockContention": "2026-11-29T03:40:23Z",
+   "flag_off_verified_productCatalogLockContention": "2026-11-29T03:40:24Z",
+   "flag_off_write_loadGeneratorFloodHomepage": "2026-11-29T03:40:24Z",
+   "flag_off_verified_loadGeneratorFloodHomepage": "2026-11-29T03:40:25Z",
+   "tail_end": "2026-11-29T03:43:06Z",
+   "demo_down": "2026-11-29T03:43:39Z",
+   "snapshot_cut": "2026-11-29T03:43:51Z"
+  },
+  "containers": {
+   "after_collector_restart": 23,
+   "at_flag_on": 23,
+   "at_flag_off": 23
+  },
+  "collector_restarted": true,
+  "restarts_in_window": [],
+  "expected_restarts": [],
+  "suspended_s": -0.0,
+  "max_pkg_temp_c": 76.0,
+  "memory": {
+   "jaeger": {
+    "peak_mib": 2500.0,
+    "current_mib": 1724.2,
+    "anon_mib": 578.4,
+    "file_mib": 1093.5,
+    "swap_mib": 332.2,
+    "swap_peak_mib": 564.6,
+    "max": 9619,
+    "oom": 0,
+    "oom_kill": 0
+   },
+   "otel-collector": {
+    "peak_mib": 400.0,
+    "current_mib": 390.0,
+    "anon_mib": 103.3,
+    "file_mib": 274.9,
+    "swap_mib": 0.0,
+    "swap_peak_mib": 0.0,
+    "max": 74,
+    "oom": 0,
+    "oom_kill": 0
+   },
+   "jaeger_heap_peak_mib": 1871.7,
+   "jaeger_cpu_avg_cores": 0.091,
+   "collector_sampled_peak_mib": 212.8,
+   "jaeger_anon_peak_mib": 1405.7,
+   "jaeger_swap_peak_mib": 440.3
+  },
+  "anonymous_volumes_removed": {
+   "28bcc1ea1ebbf9f8eaed3e94b79830820a93a1b2eb944ffbbba7055fabfadcee": 0
+  },
+  "duration_s": 2038,
+  "snapshot_bytes": 290629412,
+  "overheat": false,
+  "baseline_failed": false,
+  "coverage_short": false,
+  "leakage_found": false,
+  "fault_state": null,
+  "target_ips": null,
+  "min_swap_free_gb": 2.24,
+  "export_failures": {
+   "otlp_grpc_jaeger": 0.0,
+   "jaeger_storage_exporter": 0.0,
+   "collector_refused": 0.0
+  },
+  "schedule": {
+   "seed": 236612716,
+   "normal_s": 805,
+   "tail_s": 163
+  },
+  "scheduler": "stopped"
+ }
+}

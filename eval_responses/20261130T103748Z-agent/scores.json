@@ -1,0 +1,1020 @@
+{
+ "run": {
+  "method": "agent",
+  "model_id": "gemini-3.5-flash-lite",
+  "provider": "gemini",
+  "temperature": 0,
+  "settings": {
+   "model": "gemini-3.5-flash-lite",
+   "store": "FileStore",
+   "max_tokens": 1600,
+   "extra": {
+    "reasoning_effort": "minimal"
+   },
+   "prompt_sha256": "d237c17e93f82acf1bca8ee6b9e4efcca0e8500c73f41c7c12ea8365ef7bfd03",
+   "total_budget": 6000,
+   "max_tool_calls": 8,
+   "tool_result_tokens": 700,
+   "image": "ghcr.io/ggml-org/llama.cpp@sha256:8f3c2cd0808a394d1e7ce02f025f453caacbf163389fe6b6443ec3a1efff96a0",
+   "gguf": "Qwen3.5-4B-Q4_K_M.gguf",
+   "gguf_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "tokenizer": "qwen3.5-4b",
+   "narrowed_start": true,
+   "request_gap_s": 4
+  },
+  "sets": [
+   "p2e"
+  ],
+  "started_at": "2026-11-30T10:37:48Z",
+  "repo_commit": "cb4c3e06ea11af24cf9b6f4cddf0d5f1eebcafa9",
+  "repo_clean": true,
+  "n_cases": 30
+ },
+ "table": {
+  "p2e": {
+   "n": 30,
+   "schema_invalid": 0,
+   "input_empty": 0,
+   "input_over_budget": 0,
+   "no_answer": 0,
+   "top1": 20,
+   "top1_rate": 0.667,
+   "top3": 28,
+   "top3_rate": 0.933,
+   "evidence_valid": 21,
+   "evidence_invalid": 1,
+   "evidence_null": 8,
+   "label_path_overlap_mean": 0.408,
+   "label_path_overlap_n": 30,
+   "brier": 0.1998,
+   "brier_n": 30,
+   "selective_accuracy": 0.731,
+   "coverage": 0.867,
+   "duration_s_total": 888.584,
+   "tokens_input": 742244,
+   "tokens_output": 24657
+  },
+  "all": {
+   "n": 30,
+   "schema_invalid": 0,
+   "input_empty": 0,
+   "input_over_budget": 0,
+   "no_answer": 0,
+   "top1": 20,
+   "top1_rate": 0.667,
+   "top3": 28,
+   "top3_rate": 0.933,
+   "evidence_valid": 21,
+   "evidence_invalid": 1,
+   "evidence_null": 8,
+   "label_path_overlap_mean": 0.408,
+   "label_path_overlap_n": 30,
+   "brier": 0.1998,
+   "brier_n": 30,
+   "selective_accuracy": 0.731,
+   "coverage": 0.867,
+   "duration_s_total": 888.584,
+   "tokens_input": 742244,
+   "tokens_output": 24657
+  }
+ },
+ "cases": [
+  {
+   "incident_id": "inc-147fe6aa",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "product-catalog",
+    "frontend",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "product-catalog",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.333,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 30.283,
+   "tokens": {
+    "input": 50806,
+    "output": 1412
+   }
+  },
+  {
+   "incident_id": "inc-16692c0e",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "payment",
+    "checkout",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "payment",
+     "to": "checkout",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.85,
+   "unsure": false,
+   "duration_s": 53.32,
+   "tokens": {
+    "input": 7247,
+    "output": 358
+   }
+  },
+  {
+   "incident_id": "inc-1d866a9f",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": false,
+   "matched": [
+    "checkout",
+    "frontend",
+    "product-catalog"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.0,
+   "unsure": true,
+   "duration_s": 49.725,
+   "tokens": {
+    "input": 49496,
+    "output": 1351
+   }
+  },
+  {
+   "incident_id": "inc-1e8a0a0b",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "recommendation",
+    "frontend",
+    "frontend-proxy"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "recommendation",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 1.0,
+   "confidence": 0.85,
+   "unsure": false,
+   "duration_s": 42.633,
+   "tokens": {
+    "input": 36631,
+    "output": 1047
+   }
+  },
+  {
+   "incident_id": "inc-3974e58a",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "product-catalog",
+    "recommendation",
+    "ad"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "product-catalog",
+     "to": "recommendation",
+     "seen": "reverse"
+    },
+    {
+     "from": "recommendation",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.333,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 46.533,
+   "tokens": {
+    "input": 6443,
+    "output": 387
+   }
+  },
+  {
+   "incident_id": "inc-40b280c0",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "valkey-cart",
+    "cart",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": false,
+   "evidence_edges": [
+    {
+     "from": "valkey-cart",
+     "to": "cart",
+     "seen": null
+    },
+    {
+     "from": "cart",
+     "to": "frontend",
+     "seen": "reverse"
+    },
+    {
+     "from": "frontend",
+     "to": "frontend-proxy",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 31.123,
+   "tokens": {
+    "input": 41531,
+    "output": 1269
+   }
+  },
+  {
+   "incident_id": "inc-4588e665",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "quote",
+    "checkout",
+    "quote-gateway"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote",
+     "to": "quote-gateway",
+     "seen": "reverse"
+    },
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.333,
+   "confidence": 0.8,
+   "unsure": false,
+   "duration_s": 19.966,
+   "tokens": {
+    "input": 5763,
+    "output": 365
+   }
+  },
+  {
+   "incident_id": "inc-65302f20",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "recommendation",
+    "product-catalog",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "recommendation",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 1.0,
+   "confidence": 0.8,
+   "unsure": false,
+   "duration_s": 17.769,
+   "tokens": {
+    "input": 8433,
+    "output": 328
+   }
+  },
+  {
+   "incident_id": "inc-6b9b0f73",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "currency",
+    "frontend",
+    "product-catalog"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "currency",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 43.026,
+   "tokens": {
+    "input": 23664,
+    "output": 934
+   }
+  },
+  {
+   "incident_id": "inc-7a1a0324",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "checkout",
+    "cart",
+    "email"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 23.213,
+   "tokens": {
+    "input": 14916,
+    "output": 614
+   }
+  },
+  {
+   "incident_id": "inc-8e34c550",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "cart",
+    "checkout",
+    "valkey-cart"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "cart",
+     "to": "checkout",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 14.475,
+   "tokens": {
+    "input": 6681,
+    "output": 322
+   }
+  },
+  {
+   "incident_id": "inc-9bbdca76",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "product-catalog",
+    "frontend",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 79.843,
+   "tokens": {
+    "input": 24666,
+    "output": 754
+   }
+  },
+  {
+   "incident_id": "inc-a807380f",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "product-catalog",
+    "frontend",
+    "recommendation"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.99,
+   "unsure": false,
+   "duration_s": 26.317,
+   "tokens": {
+    "input": 20779,
+    "output": 766
+   }
+  },
+  {
+   "incident_id": "inc-ad393b0f",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "ad",
+    "payment",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 14.106,
+   "tokens": {
+    "input": 6011,
+    "output": 293
+   }
+  },
+  {
+   "incident_id": "inc-b4b2d85f",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "quote-gateway",
+    "shipping",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    },
+    {
+     "from": "shipping",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.667,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 26.182,
+   "tokens": {
+    "input": 37110,
+    "output": 1005
+   }
+  },
+  {
+   "incident_id": "inc-befa7432",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "product-catalog",
+    "frontend",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "product-catalog",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.333,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 31.439,
+   "tokens": {
+    "input": 46079,
+    "output": 1397
+   }
+  },
+  {
+   "incident_id": "inc-c0805fcf",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "payment",
+    "checkout",
+    "email"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "payment",
+     "to": "checkout",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 14.962,
+   "tokens": {
+    "input": 6481,
+    "output": 362
+   }
+  },
+  {
+   "incident_id": "inc-c360ebb2",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "shipping",
+    "checkout",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "shipping",
+     "to": "frontend",
+     "seen": "reverse"
+    },
+    {
+     "from": "frontend",
+     "to": "checkout",
+     "seen": "forward"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.85,
+   "unsure": false,
+   "duration_s": 13.966,
+   "tokens": {
+    "input": 7449,
+    "output": 360
+   }
+  },
+  {
+   "incident_id": "inc-c375ee87",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "checkout",
+    "shipping",
+    "quote-gateway"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.4,
+   "unsure": true,
+   "duration_s": 30.625,
+   "tokens": {
+    "input": 39415,
+    "output": 1101
+   }
+  },
+  {
+   "incident_id": "inc-c5acf0f2",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "currency",
+    "payment",
+    "email"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "currency",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 23.814,
+   "tokens": {
+    "input": 30494,
+    "output": 935
+   }
+  },
+  {
+   "incident_id": "inc-ce449457",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "quote-gateway",
+    "shipping",
+    "payment"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.333,
+   "confidence": 0.5,
+   "unsure": true,
+   "duration_s": 33.733,
+   "tokens": {
+    "input": 42226,
+    "output": 1392
+   }
+  },
+  {
+   "incident_id": "inc-e81c9431",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "quote",
+    "quote-gateway",
+    "shipping"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote",
+     "to": "quote-gateway",
+     "seen": "reverse"
+    },
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    },
+    {
+     "from": "shipping",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.75,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 27.308,
+   "tokens": {
+    "input": 30479,
+    "output": 1122
+   }
+  },
+  {
+   "incident_id": "inc-eaac201d",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "quote-gateway",
+    "shipping",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    },
+    {
+     "from": "shipping",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.667,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 23.798,
+   "tokens": {
+    "input": 16354,
+    "output": 721
+   }
+  },
+  {
+   "incident_id": "inc-ec489046",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "checkout",
+    "frontend",
+    "currency"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 31.739,
+   "tokens": {
+    "input": 39295,
+    "output": 1020
+   }
+  },
+  {
+   "incident_id": "inc-ecd323f7",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "frontend",
+    "checkout",
+    "shipping"
+   ],
+   "unmatched": [],
+   "evidence_valid": null,
+   "evidence_edges": [],
+   "label_path_overlap": 0.0,
+   "confidence": 0.4,
+   "unsure": true,
+   "duration_s": 29.183,
+   "tokens": {
+    "input": 37742,
+    "output": 1264
+   }
+  },
+  {
+   "incident_id": "inc-ed01f72c",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "recommendation",
+    "product-catalog",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "recommendation",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 1.0,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 13.704,
+   "tokens": {
+    "input": 8239,
+    "output": 327
+   }
+  },
+  {
+   "incident_id": "inc-f3bcd228",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": false,
+   "matched": [
+    "quote-gateway",
+    "shipping",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    },
+    {
+     "from": "shipping",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.9,
+   "unsure": false,
+   "duration_s": 18.548,
+   "tokens": {
+    "input": 12459,
+    "output": 521
+   }
+  },
+  {
+   "incident_id": "inc-f5a41a73",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "payment",
+    "checkout",
+    "email"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "payment",
+     "to": "checkout",
+     "seen": "reverse"
+    },
+    {
+     "from": "checkout",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 1.0,
+   "confidence": 0.8,
+   "unsure": false,
+   "duration_s": 20.856,
+   "tokens": {
+    "input": 16870,
+    "output": 567
+   }
+  },
+  {
+   "incident_id": "inc-f5cb6d9b",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": true,
+   "top3": true,
+   "matched": [
+    "cart",
+    "valkey-cart",
+    "frontend"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "cart",
+     "to": "frontend",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.5,
+   "confidence": 0.95,
+   "unsure": false,
+   "duration_s": 31.523,
+   "tokens": {
+    "input": 41958,
+    "output": 1388
+   }
+  },
+  {
+   "incident_id": "inc-fdb8d458",
+   "set": "p2e",
+   "input_status": "ok",
+   "no_answer": false,
+   "schema_valid": true,
+   "top1": false,
+   "top3": true,
+   "matched": [
+    "quote-gateway",
+    "shipping",
+    "checkout"
+   ],
+   "unmatched": [],
+   "evidence_valid": true,
+   "evidence_edges": [
+    {
+     "from": "quote-gateway",
+     "to": "shipping",
+     "seen": "reverse"
+    }
+   ],
+   "label_path_overlap": 0.0,
+   "confidence": 0.85,
+   "unsure": false,
+   "duration_s": 24.872,
+   "tokens": {
+    "input": 26527,
+    "output": 975
+   }
+  }
+ ]
+}

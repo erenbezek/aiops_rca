@@ -10,6 +10,7 @@ Mikroservis ortamına (OpenTelemetry Demo ve kendi Python servisimiz) bilerek ha
 
 - **Proje 1 bitti:** sonuç tablosu, dev hata analizi ve sınırlamalar `results/` altında.
 - **Proje 2 bitti:** sabit sorgu araçlarıyla çalışan tek ajan, dosyadan ve canlı izleme sisteminden koşuldu; test raporu, iki test hata analizi ve sınırlamalar `results/` altında (aşağıda).
+- **P2e bitti:** ajana P1 daraltmasının tablosuyla başlatma, 30 yeni vakada denendi; birincil ölçüt geçmedi, donmuş P2 ajanı tek ajan satırı kalır (aşağıda).
 - **Canlı demo bitti:** çalışan yığına hata uygulanır, ajan canlı izleme sisteminden kanıtlı bir rapor ve sonraki adım önerisi verir; komut ve web arayüzü (aşağıda).
 - **Snapshot seti henüz yayınlanmadı.** Vakaların ham kayıtları repo dışında; proje sonunda GitHub Releases'te sıkıştırılmış olarak yayınlanacak (tekrarlanabilirlik seviye 2). O zamana kadar deneyi baştan koşmak mümkün değil; aşağıdaki komutlar repodaki kayıtlardan sonuçları yeniden üretir.
 
@@ -153,6 +154,28 @@ Okurken:
 - 4B testte 18 vakanın 16'sında adım sınırına takıldı.
 - Hata analizleri: [`results/p2d_error_summary.md`](results/p2d_error_summary.md) (ajan ıskaları), [`results/p1_test_error_summary.md`](results/p1_test_error_summary.md) (P1 test başarısızları). Sınırlamalar: [`results/p2_limitations.md`](results/p2_limitations.md).
 
+## P2e: daraltma tablosuyla başlayan ajan (yeni 30 vaka)
+
+Kaynak: [`results/p2e.md`](results/p2e.md) (komutla üretilir; yalnız toplamlar). Tek değişiklik: B kolunda ajanın ilk mesajı P1 daraltmasının tam girdisini taşır; A donmuş P2 ajanı. Aday testteki sonuçtan türediği için vakalar yeni (set `p2e`, 30 vaka, iki gecede üretildi; dev / test / heldout / pilot kullanılmadı). Ölçüt ve puanlama kodu koşulardan önce dondu. P2d sonucu değişmez.
+
+| Satır | top-1 | top-3 |
+|---|---|---|
+| Gemini, A (donmuş P2 ajanı) | 17/30 | 24/30 |
+| Gemini, A, 2. koşu (gürültü tabanı) | 15/30 | 23/30 |
+| Gemini, B (daraltma tablosuyla başlar) | 20/30 | 28/30 |
+| Gemini, P1 daraltma (bilgi) | 25/30 | 26/30 |
+| qwen3.5-4b, A | 10/30 | 14/30 |
+| qwen3.5-4b, B | 17/30 | 24/30 |
+
+Okumalar (koşudan önce yazıldı):
+
+- **Birincil (Gemini, top-1, B ↔ A): geçmedi.** 20 ↔ 17; yalnız B 8, yalnız A 5; p = 0,58. Donmuş P2 ajanı tek ajan satırı kalır.
+- **Gürültü tabanı:** aynı ayarla iki A koşusu top-1'de 8 / 30 vakada ayrışıyor; B ↔ A'da ayrışan 13 vakaya yakın. Bu boyda bir fark tek koşuda gürültüden ayrılamıyor.
+- **İkincil satırlar (karar vermez, çoklu karşılaştırma düzeltmesi yok):** Gemini top-3 28 ↔ 24, p = 0,22; 4B top-1 17 ↔ 10, p = 0,09; 4B top-3 24 ↔ 14, p = 0,02 (B lehine; yalnız ikincil satır).
+- **P1 daraltma tek başına önde:** top-1 25 / 30; B ile 20 ↔ 25 (yalnız B 0, yalnız P1 5), p = 0,06. Daraltmanın tablosuyla başlayan ajan, daraltmanın tek çağrısını geçmedi.
+- "Geçmedi" "etkisiz" demek değil; 30 vakada yalnız büyük farklar görülebilir.
+- **Teknik bedel (B):** Gemini'de 9 vaka araç çağrısız cevaplandı, kırpmalı vaka 8; 4B B'de kırpmalı vaka 19, tekrarlanan çağrı 33, vaka başı süre 264 → 396 sn. Bir Gemini B koşusu günlük kota dolunca kesildi, puanlanmadı ve ertesi gün baştan koşuldu.
+
 ## Canlı demo
 
 `tools/live_demo.py` çalışan demo yığınında bir hata seçer ve uygular. 10 dk sonra Proje 2'nin donmuş ajanı (Gemini ya da yerel qwen3.5-4b) Prometheus, Jaeger ve OpenSearch'ten canlı okur. Sonra hata geri alınır ve doğrulanır, ajanın gördüğü çıktılarda sızıntı taranır. Rapor: üç aday ve kanıt yolları, araç çağrıları, sonraki adım önerisi (1. adayın canlı verisinden sabit kural tablosuyla; ajan uygulamaz), Grafana panosunun pencereye ayarlı bağlantısı ve doğru cevap (ajandan sonra). `serve` aynı akışı tek sayfalık bir web arayüzünden başlatır (yalnız `127.0.0.1`, aynı anda tek demo). Demo gösterimdir, ölçüm değil; isabeti sonuç tablolarına girmez.
@@ -188,6 +211,7 @@ python -m aiops_rca.results --check
 python -m aiops_rca.error_analysis summary --check
 python -m aiops_rca.error_analysis summary --set test --check
 python tools/agent_report.py --report p2d --check
+python tools/agent_report.py --report p2e --check
 python tools/agent_error_analysis.py summary --set test --check
 python -m pytest
 ```

@@ -6598,3 +6598,513 @@ Data:
 - **4. README:** canlı demo sınırlarına 7. madde (adsız ~66 MB volume, vaka hattı siler); "Tekrar üretme"ye yerel mutlak yol notu (6 canlı koşu klasörünün `live.json` ve `responses.jsonl` dosyaları; `--check` kullanmaz). PROJECT "Şu an" satırı.
 - **Doğrulama:** `pytest` 889 geçti; beş `--check` çıkış 0.
 - **Beklenen:** planlama kontrolü; PR birleşince P2e kartı.
+
+## 2026-11-28 · Planlama → Uygulama (Kapanış PR #46 kontrolü: birleşti, temiz)
+- **Doğrulama (planlama):**
+  - PR #46 2026-11-27 23:41Z birleşti (merge `53a7048`); başı `8ca541c` main'in atası.
+  - PR denetimi `test` SUCCESS; main push CI `test` success. PR açıklaması sade.
+  - **Silmeler:**
+    - sahipsiz volume olarak yalnız `otel-demo_jaeger-data`, `otel-demo_opensearch-data`, `otel-demo_prometheus-data` kaldı (17 adsız silinmiş);
+    - `analysis/p2b_red` ve `p2d_red` yok; `demo_panels_check.py`, `d4_flush_latency.py`, `v3c_baseline.py` yerinde;
+    - `task/p2d` ve `task/kapanis` GitHub'da yok, 30 dal duruyor;
+    - konteyner 0.
+  - README'deki iki not ve PROJECT "Şu an" kararlarla aynı. Uygulamanın kaydındaki klon boyutu (107,5 MB) benim ölçümümden (153 MB) farklı; ölçüm biçimi farkı, önemsiz.
+- **Kayıt yeri:** PR birleştiği için bu kayıt `task/p2e`'nin ilk commit'inde (Eren'in 2026-11-27 tercihiyle aynı yol).
+
+## 2026-11-28 · Planlama → Uygulama (P2e kartı: daraltma ajana araç olarak; 30 yeni vaka, Gemini + 4B)
+- **Kararlar (Eren, 2026-11-28):**
+  - Aday 2: P1'in daraltması ajana araç olarak verilir.
+  - **30 yeni vaka** (iki gece).
+  - **Gemini + 4B.**
+  - Dal `task/p2e`.
+  - Kurallar DECISIONS 2026-11-18'deki gibi: yeni, bakılmamış vakalar; tek değişiklik; ölçüt koşudan önce; P2d'nin sonucu değişmez, P2e ayrı satır.
+- **Neden bu aday:** testte en büyük ölçülmüş fark burada (Gemini; P1 daraltma top-1 15/18, ajan 10/18). Bu vaka sayısında yalnız büyük etki ayırt edilebildiği için karar değiştirebilecek tek aday bu.
+- **Aşırı uyum riski (karta, rapora):** aday test sonuçlarından türedi. Yeni vakalar bu yüzden şart. Sonuç "testteki farkın yeni vakalarda tekrarı" olarak okunur.
+- **Güç kontrolü (önceden; kesin eşli test, iki yönlü p < 0,05, ayrışan vakalar):**
+  - En küçük geçen ayrışmalar: 6–0, 7–0, 8–1, 9–1, 10–2, 11–2, 12–3.
+  - Geçmeyen örnekler: 5–0 (p 0,063), 7–1 (0,070), 9–2 (0,065).
+  - Planlamanın 2026-11-28 sorusunda "9–2" geçen örnek olarak yazılmıştı; **yanlıştı**, düzeltme bu satır.
+  - Testteki fark aynen tekrarlanırsa 30 vakada beklenen net kazanç ~8: geçme olasılığı yüksek ama kesin değil.
+  - Etki daha küçükse sonuç "ayırt edilemedi" olur. Bu "etkisiz" demek değildir.
+  - Hangi sonuç neyi değiştirir:
+    - **geçerse** araçlı ajan P2'nin iyileştirilmiş satırı olarak raporlanır;
+    - **geçmezse** donmuş P2 ajanı tek ajan satırı kalır, P2e sonucu sınırlamalara yazılır.
+- **Kollar (her model için aynı 30 vaka, dosya modu):**
+  - **A:** donmuş P2 ajanı (istem sha `5e259201…`, sınırlar 8 / 700 / 6000 / 300).
+  - **B:** A + daraltma aracı. Tek fark araç; istemde yalnız araç listesi ve tanımı değişir, yeni istem sha kayda.
+  - **Bilgi satırları (ölçüt değil):**
+    - Gemini A'nın ikinci koşusu (gürültü tabanı, P2d'deki gibi);
+    - P1 daraltma tek başına aynı vakalarda (Gemini), B'nin daraltmanın kendisini geçip geçmediğini görmek için.
+- **Ölçüt (koşudan önce; değişmez):**
+  - **Birincil (Gemini):** top-1, B ↔ A eşli; kesin iki yönlü test p < 0,05 **ve** B lehine. Geçerse "araç Gemini ajanını iyileştirdi".
+  - **İkincil (önceden yazılı, ayrı satırlar):**
+    - Gemini top-3 aynı testle;
+    - 4B top-1 ve top-3 aynı testle.
+    - Birincil dışındaki satırlar karar vermez, ayrı okunur; çoklu karşılaştırma iddiası yapılmaz.
+  - **Teknik:**
+    - teknik kesinti 0;
+    - sızıntı taraması 0 (araç çıktıları dahil);
+    - araç etiket okumaz. Test: aracın çıktısı aynı vakada P1 daraltmasının çıktısıyla aynı, etiket dosyasına erişim yok.
+- **Adımlar (her adımdan sonra planlama kontrolü; uzun koşulardan önce Eren'e sorulur; iki kilit, şarj eşiği 80):**
+  1. **Öneri (kod yok):** aracın tasarımı. Ad, girdi / çıktı, P1 daraltmasından nasıl çağrıldığı, sınırlara (çıktı ≤ 700?) uyumu, istemdeki tanım metni. Yeni vaka listesi: test setiyle aynı katalog dağılımı (senaryo ve hata türü oranları); dev, test, heldout ve pilot kullanılmaz. Yeni setin adı. Yeni adlar Eren'e.
+  2. **Kod + testler:** araç; A'nın donmuş kodu ve istemi değişmez (B ayrı yapılandırma); kasıtlı kırmızı; `pytest`, `--check`'ler, CI.
+  3. **Vaka üretimi:** vaka hattı değişmeden (`--live` yok), 30 vaka, iki gece. Geçersiz vakalar kuralı vaka hattındaki gibi. Planlama etiketlerden yalnız toplamları görür.
+  4. **Koşular:** Gemini A, A (2. koşu), B, P1 daraltma; 4B A, B. Sıra ve süre öneride.
+  5. **Puanlama ve rapor:** puanlama kodu koşudan önce donar. Rapor ayrı dosya (`results/` altında, ad öneride); P2d dosyaları değişmez; README ve PROJECT'te ayrı satır.
+- **Sonra:** `llm_cache/`, scratch klasörleri ve snapshot setinin Releases'te yayını (yeni vakalar dahil) Eren'e sorulur.
+
+## 2026-11-28 · Uygulama → Planlama (P2e 1. madde: öneri, kod yok; Eren onaylı)
+- **Eren onayı ("i, onaylı"):** aşağıdaki öneri, çıktı biçimi (i) ve beş ad.
+- **Ölçülen çakışma:** P1'in daraltma girdisi (`narrowed_table`: 5 adayın tam bloğu) dev Gemini koşusunda `data_tokens` 1.373 / 1.925,5 / 2.488 (en az / ortanca / en çok); ajanın araç çıktısı sınırı `TOOL_RESULT_TOKENS` 700. Seçenekler: (i) kısa liste, sınır içinde; (ii) tam tablo, sınırı bu araç için kaldırmak (ikinci değişiklik) ve bütçenin ~1/3'ü. **Eren: (i).**
+- **1. Araç `narrow_candidates`:**
+  - Parametre yok. Dosya snapshot'ından `candidate_narrowing(case)` (P1'in kodu, değişmeden); etiket okumaz.
+  - Çıktı: en çok 5 aday **ada göre** (P1 girdisindeki gibi; sıra ve grup verilmez), her adayda gücü ≥ 1 olan sinyallerin adları, adaylar arasındaki çağrı kenarları. Tahmini 150–300 token (2. maddede ölçülür; 700'ü aşarsa durulur).
+  - Tanım metni: "Statistical shortlist of up to 5 candidate root-cause services (from signals that changed after the alert and the call graph), in name order, with their changed signals and the calls among them. Not ranked; check them with the other tools."
+  - Adım sınırı 8 aynen; araç çağrısı bir adım. İstemde yalnız araç listesi değişir; B'nin istem sha'sı kayda.
+  - Testler: çıktı aynı vakada `candidate_narrowing`'in aday kümesi ve kenarlarıyla aynı; etiket dosyasına erişim yok; A'nın istem sha'sı `5e259201…` ve araç listesi değişmedi.
+- **2. B kolu `--narrowing-tool`:** `evaluate run --method agent` seçeneği; yokken A birebir aynı (donmuş kod yolu). Seçenek `run.json` ajan ayarlarına yazılır.
+- **3. Yeni vakalar, set `p2e`:**
+  - Bileşim test listelerinin oranıyla: test girişleri 21 (flag 11, altyapı 10) → 30 vakada flag 16, altyapı 14; senaryolar katalogdan, test listesindeki senaryo türleriyle. Dev, test, heldout, pilot kullanılmaz.
+  - Testte 21 girişin 3'ü düştü (%14); **34 giriş**, iki gece (`incident_lists/p2e_night1.json`, `p2e_night2.json`, 17 + 17; gece başı ~7,8 saat, 27,4 dk / vaka). Önceden yazılı kural: geçerli vakalar üretim sırasıyla, **ilk 30'u** kullanılır; 30'dan az geçerli çıkarsa durulur, planlamaya.
+  - Liste ayrıntısı (senaryo / hedef / parametre) 2. maddede koddan önce planlamaya.
+- **4. Koşular:** Gemini A, A (2. koşu), B, P1 daraltma (Gemini, `narrowed`); 4B A, B (~4,3 dk / vaka, iki kol ~4,3 saat). Hepsi dosya modunda. Sıra 4. maddede; uzun koşulardan önce Eren'e.
+- **5. Rapor:** `results/p2e.md`, `results/p2e.json` (`tools/agent_report.py --report p2e`); P2d dosyaları değişmez.
+- **Yeni adlar (Eren onaylı 2026-11-28):** `narrow_candidates`, `--narrowing-tool`, set `p2e` (ve `--report p2e`), `incident_lists/p2e_night1.json` / `p2e_night2.json`, `results/p2e.md` / `.json`. GLOSSARY kod commit'inden sonra.
+- **Beklenen:** planlama kontrolü; sonra 2. madde (kod + testler).
+
+## 2026-11-28 · Planlama → Uygulama (P2e 1. madde kontrolü: B kolunun biçimi değişti, Eren kararı "tam tablo ilk mesajda")
+- **Kontrol:**
+  - Önerinin çoğu kalır:
+    - set `p2e`, 34 giriş / ilk 30 geçerli kuralı;
+    - bileşim (flag 16, altyapı 14; test listelerinin oranı, toplamlarla);
+    - koşular, rapor adları.
+  - Bütçe kuralı okundu (`methods/agent.py` 5. kural): tam mesaj ≤ `TOTAL_BUDGET` 6.000; sığmazsa en eski **araç sonucu** tek satıra iner.
+- **Zayıf nokta:**
+  - Testteki fark (Gemini top-1 15/18 ↔ 10/18), modelin 5 adayın **tam veri bloğunu** gördüğü P1 daraltmasından geliyordu.
+  - (i) kısa listesi yalnız adları ve sinyal adlarını veriyor (~150–300 token).
+  - Farkın ne kadarının aday daraltmasından, ne kadarının verinin kendisinden geldiği bilinmiyor.
+  - Etki küçük çıkarsa 30 vakada sonuç büyük olasılıkla "ayırt edilemedi" olur: deneme kararı değiştiremeyebilir.
+- **Karar (Eren, 2026-11-28): B kolunda ajan, P1 daraltmasının tam tablosuyla başlar.**
+  - Araç çağrısı yok. Tablo ilk kullanıcı mesajında, P1'in aynı işleviyle, değişmeden üretilir (`narrowed_table`; P1 girdisindeki metin birebir).
+  - Sonra aynı araçlarla, aynı sınırlarla (8 / 700 / 6000 / 300).
+  - Tablo bütçede kısaltılmaz. Yalnız araç sonuçları kısalır; kural aynen.
+  - Tek değişiklik: "ajana daraltmanın tam girdisi verilir". (i) ve (ii) düştü.
+- **Adlar:** onaylı `narrow_candidates` ve `--narrowing-tool` düştü (artık araç yok). Uygulama yerlerine yeni adları koddan önce Eren'e önerir (B kolunun seçeneği ve ilk mesaj bloğu). Öteki onaylı adlar kalır: set `p2e`, iki gece listesi, `results/p2e.*`, `--report p2e`.
+- **Ölçütler (2026-11-28 kartı) aynen.** Bilgi satırı "P1 daraltma tek başına" artık şunu gösterir: tablonun üstüne ajanın araç kullanımının bir şey katıp katmadığı.
+- **2. madde (kod + testler) için ek ölçütler (koddan önce):**
+  - (a) B'nin ilk mesajındaki tablo, aynı vakada P1'in daraltma girdisindeki tabloyla **bayt aynı**.
+  - (b) `fit_history` tabloyu hiç kısaltmaz; bütçe dolunca yalnız araç sonuçları kısalır. Test: yapay uzun geçmişle.
+  - (c) A birebir aynı: istem sha `5e259201…`, mesajlar ve araç listesi değişmez. B'nin istem sha'sı ayrı ve kayda.
+  - (d) Etiket okunmaz (dosya erişimi testi).
+  - (e) Kasıtlı kırmızı: tablo bir karakter değişince (a) kırmızı; tablo kısaltılabilir olunca (b) kırmızı.
+  - (f) `pytest`, beş `--check`; CI kapanış PR'ında.
+- **Duman denemesi (2. maddenin sonunda, Eren'e sorarak; P2e vakaları değil):**
+  - Bilinen 2 pilot vakada B, Gemini ve 4B. Yalnız teknik okunur: `end_reason`, ilk mesajın token sayısı, `budget` bitişi, süre. **İsabet okunmaz, kayda girmez.**
+  - Geçer: teknik kesinti 0 ve `budget` bitişi 0. Değilse durulur, planlamaya.
+  - Kayda: ilk mesaj token (en az / en çok), 4B vaka başı süre (4. madde süre tahmini için).
+- **Not:** B'de bütçenin ~1/3'ünü tablo kullanır; eski araç sonuçları A'dan daha erken kısalır. Bu, değişikliğin bedelidir ve sonuçla birlikte okunur.
+
+## 2026-11-28 · Uygulama → Planlama (P2e 2. madde: B kolu kodu ve testleri; duman Eren'e sorulacak)
+- **Eren onayı ("onaylı"):** plan ve adlar `--narrowed-start`, `NARROWED_START` (koddan önce). GLOSSARY kod commit'inden sonra (bu commit).
+- **Kod (`461e300`):**
+  - `methods/agent.py`: `NARROWED_START = LEVEL_TEXT["narrowed"] + "\n\nData:\n{data}"` (yeni İngilizce metin yok, P1'in açıklaması ve "Data:" satırı birebir); `narrowed_start_text(case)` = `NARROWED_START.format(data=summary_text(narrowed_table(case)))` (P1'in işlevleri değişmeden). `run_case` / `agent_method` `narrowed_start=False`; açıkken görev mesajının sonuna `"\n\n" + blok`.
+  - `prompt_sha256(narrowed_start)`: kapalıyken parça listesi aynı → A `5e259201…` (test donmuş); açıkken `NARROWED_START` eklenir → B **`d237c17e93f82acf…`** (testte donmuş). `run.json` ayarına `narrowed_start: true` yalnız açıkken (A'nın ayarları birebir).
+  - `evaluate.py`: `run --method agent --narrowed-start`; başka yöntemle `ValueError` (çıkış 2). Canlı mod (`agent_live.py`) dokunulmadı; B yalnız dosya modunda.
+  - `fit_history` değişmedi: görev mesajını hiç kısaltmıyor, yalnız araç sonuçlarını ize indiriyor (5. kural aynen).
+- **Testler (`tests/test_agent.py`, 4 yeni):**
+  - (a) CI'daki 4 örnekte blok = P1 açıklaması + "Data:" + donmuş `narrowed_expected.json` metni, bayt aynı; P1'in kullanıcı mesajı aynı satırla bitiyor.
+  - (b) `fit_history` her bütçede görevi birebir bırakıyor; görev sığmazsa `None` (kısaltma yok).
+  - (c) Uçtan uca dosya modu, A ve B: B'de bütün isteklerin görev mesajı = A'nın görevi + blok (kırpma sırasında da); ayarlar ve iki sha; `--narrowed-start` başka yöntemde reddediliyor.
+  - (d) Blok yalnız snapshot klasöründen okuyor; `incidents/` açılmıyor (open izleyicisiyle).
+  - (e) Kasıtlı kırmızı (scratch klon): tablonun bir karakteri değişince (a) kırmızı; görev kısaltılabilir olunca (b) kırmızı. İkisi de beklendiği gibi.
+  - `pytest` 893 geçti; beş `--check` 0.
+- **Sıradaki:** duman (2 pilot vaka, B, Gemini + 4B; ~15 dk) Eren'e sorularak; sonra planlama kontrolü.
+- **Duman (Eren "başlatabilirsin"; 03:59–04:12 yerel; iki kilit, şarj eşiği 80, AC):** 2 pilot vaka (`inc-01a609bb`, `inc-01dd32ce`), B (`--narrowed-start`), `--root llm_cache` (`20261128T005958Z-agent` Gemini, `20261128T010112Z-agent` 4B); ayarlarda `narrowed_start: true`, sha `d237c17e…`. Yalnız teknik okundu, isabet okunmadı.
+  - Teknik kesinti 0 (dört vakada `no_answer` yok, şema geçerli, çıkış 0); `budget` bitişi 0. **Geçti.**
+  - İlk mesaj (görev + tablo) token: en az 3.412, en çok 3.494 (bütçe 6.000).
+  - Bitişler: Gemini `answer` ×2 (araç 4 / 2); 4B `answer` (2) ve `step_limit` (8).
+  - Kırpma: Gemini en büyük tam mesaj 5.761, ize inen 0; 4B en büyük 5.952, ize inen en çok 6 sonuç (step_limit vakasında; beklenen bedel, planlama notu).
+  - 4B vaka başı süre 207,6 ve 478,6 sn (ortalama ~5,7 dk; P2d A ~4,3 dk). 4. madde süre tahmini: 4B B kolu 30 vakada ~3 saat.
+
+## 2026-11-28 · Planlama → Uygulama (P2e 2. madde ve duman kontrolü: geçti; sırada vaka listesi)
+- **Doğrulama (planlama, scratch klon `97ae366`, `aiops_rca.__file__` klonda):**
+  - **Kod okundu:**
+    - `NARROWED_START` = P1'in `LEVEL_TEXT["narrowed"]` + "Data:" satırı; veri `summary_text(narrowed_table(case))`, P1 işlevleri değişmeden.
+    - Blok yalnız `narrowed_start` açıkken görev mesajına ekleniyor.
+    - `fit_history` değişmedi (görev hiç kısalmıyor).
+    - `prompt_sha256()` kapalıyken aynı parça listesi; `evaluate --narrowed-start` başka yöntemde reddediliyor.
+    - Canlı moda dokunulmadı.
+  - **Sha'lar kendim:** A `5e259201…` (değişmedi), B `d237c17e93f82acf…`.
+  - **Testler:** `pytest` 893 geçti; beş `--check` 0.
+  - **Kasıtlı kırmızı (kendim):**
+    - `NARROWED_START`'a tek boşluk eklenince `test_narrowed_start_is_p1_narrowed_input_byte_for_byte` ve `test_narrowed_start_run_and_settings` kırmızı.
+    - `fit_history` görevi kısaltabilir yapılınca `test_fit_history_never_shortens_the_task` kırmızı.
+    - İkisi de geri alındı, klon temiz.
+  - 2. madde ölçütleri (a)–(f) tuttu; CI kapanış PR'ında.
+- **Duman (yalnız teknik alanları okudum; isabet okunmadı):**
+  - `llm_cache/20261128T005958Z-agent` (Gemini) ve `20261128T010112Z-agent` (4B): ayarlarda `narrowed_start: true`, sha `d237c17e…`.
+  - Dört satırda `input_status` ok, bitişler `answer` ×3 ve `step_limit` ×1; `budget` 0, cevapsız 0. Kayıtla aynı. **GEÇTİ.**
+  - Bilgi: ilk mesaj 3.412–3.494 token; 4B'de bir vakada 6 araç sonucu ize indi. Bedel kartta yazılı, sonuçla birlikte okunur. 4B B kolu ~5,7 dk / vaka.
+- **Sıradaki (3. madde, koddan ve koşudan önce):**
+  - Uygulama iki gece listesini (`incident_lists/p2e_night1.json`, `p2e_night2.json`, 17 + 17) planlamaya önerir: senaryo / hedef / parametre, bileşim (flag 16, altyapı 14 → 34 girişte oran), sıra.
+  - Planlama kontrol eder: dev / test / heldout / pilot vakalarıyla çakışma yalnız toplamla (aynı vaka kimliği olamaz, yeni üretim); katalog dağılımı; geçersiz vaka kuralı.
+  - Sonra Eren'e sorularak 1. gece. Gece başı ~7,8 saat; iki kilit, şarj eşiği 80.
+
+## 2026-11-28 · Uygulama → Planlama (P2e 3. madde: iki gece listesinin önerisi; kod ve koşu yok)
+- **Üretici:** repo dışı `~/cerebrum2/analysis/p2e_lists.py` (sha256 `bb21bdc9a83428b8…`), tohum `20261128`. Girdi: `v3_night1/2.json`'daki `set: test` girişleri (21; liste repoda, vaka kimliği ve etiket okunmadı).
+- **Kural (belirlenimci, sonuca bakmadan):**
+  1. Test listesindeki 21 benzersiz giriş birer kez: flag 11 senaryo, altyapı 10 çift (`INFRA_PARAMS`'ın 10 çiftinin hepsi, aynı parametreler).
+  2. +13 tekrar, tohumla: flag 11'den 7'si, altyapı 10'dan 6'sı (yerine koymadan). Toplam **34: flag 18, altyapı 16** (testte 11 / 10; 34'te oran 17,8 / 16,2 → 18 / 16).
+  3. Gürültü katmanı (`loadGeneratorFloodHomepage_on`) 3 girişte (testte 2 / 21 → 34'te 3,2): V3'te denenmiş üç bileşim (`paymentFailure_50pct`, `productCatalogLockContention_on`, `quoteGatewaySlowdown_30ms`), her birinin listedeki ilk girişinde.
+  4. Sıra tohumla karışık; ilk 17 → `p2e_night1.json`, kalan 17 → `p2e_night2.json`. Girişlerde `set: "p2e"`. Biçim V3 listeleriyle aynı (`scenario` ya da `fault` / `target` / `param`, `noise_layer`, `set`).
+- **Bileşim:** gece 1: flag 9, altyapı 8; gece 2: flag 9, altyapı 8. İki kez geçen: flag `adHighCpu_on`, `cartFailure_50pct`, `paymentFailure_50pct`, `productCatalogFailure_on`, `productCatalogLockContention_on`, `quoteGatewayMemoryLeak_384kb`, `quoteGatewaySlowdown_30ms`; altyapı `containerPause:cart`, `containerPause:quote`, `containerStop:currency`, `cpuThrottle:recommendation`, `packetLoss:currency`, `packetLoss:shipping`. Tek geçen: flag `intlShippingSlowdown_10sec`, `paymentUnreachable_on`, `quoteGatewayMisroute_on`, `recommendationCacheFailure_on`; altyapı `containerStop:recommendation`, `cpuThrottle:product-catalog`, `networkDelay:cart`, `networkDelay:quote`.
+- **Sıra (gece 1):** paymentUnreachable_on, packetLoss:currency, packetLoss:shipping, productCatalogLockContention_on, networkDelay:quote, containerStop:recommendation, productCatalogFailure_on, containerPause:cart, adHighCpu_on, containerStop:currency, cpuThrottle:recommendation, quoteGatewaySlowdown_30ms, quoteGatewaySlowdown_30ms + gürültü, adHighCpu_on, networkDelay:cart, intlShippingSlowdown_10sec, productCatalogFailure_on.
+- **Sıra (gece 2):** recommendationCacheFailure_on, paymentFailure_50pct, quoteGatewayMemoryLeak_384kb, containerStop:currency, packetLoss:shipping, quoteGatewayMemoryLeak_384kb, paymentFailure_50pct + gürültü, cpuThrottle:recommendation, cartFailure_50pct, packetLoss:currency, cartFailure_50pct, containerPause:cart, quoteGatewayMisroute_on, cpuThrottle:product-catalog, containerPause:quote, containerPause:quote, productCatalogLockContention_on + gürültü.
+- **Çakışma:** vakalar yeni üretim, kimlikler yeni (koşucu üretir); dev / test / heldout / pilot kimliği olamaz. Senaryolar test listesiyle aynı türden (kartın "test setiyle aynı katalog dağılımı" şartı).
+- **Geçersiz vaka kuralı:** vaka hattındaki gibi (`valid`), değişmez. Önceden yazılı (1. madde): geçerliler üretim sırasıyla (gece 1 sonra gece 2), **ilk 30'u** kullanılır; 30'dan az geçerli çıkarsa durulur, planlamaya.
+- **Kod gereği (küçük, onaya):** `src/aiops_rca/cases.py` `KNOWN_SETS`'e `"p2e"` girmeli (yoksa `load_cases` reddeder). Koşucu `set`'i girişten olduğu gibi yazıyor, değişiklik yok. Soru planlamaya: `p2e` içeriği koşulardan önce kodla korunsun mu (`test`'in `--final-test`'i gibi), yoksa kural yeterli mi (uygulama ve planlama koşulardan önce yalnız toplam görür)? Uygulamanın önerisi: kural yeterli; koruma eklemek P2d kodunu genişletir.
+- **Beklenen:** planlama kontrolü; sonra listeler + `KNOWN_SETS` tek commit, sonra 1. gece Eren'e sorularak.
+
+## 2026-11-28 · Planlama → Uygulama (P2e 3. madde liste kontrolü: bir düzeltmeyle; `p2e` korunur)
+- **Doğrulama (planlama):**
+  - `~/cerebrum2/analysis/p2e_lists.py` sha256 `bb21bdc9a83428b8…` okundu. Test girişlerinden yalnız senaryo / hata / hedef / parametre alıyor; etiket ve vaka kimliği okunmuyor.
+  - Kayıttaki sıradan kendim saydım: gece 1 flag 9 / altyapı 8, gece 2 flag 9 / altyapı 8, toplam 34; tekrar 13 (flag 7, altyapı 6). Kayıtla aynı.
+- **Sorun (düzeltilir):** "ilk 30 geçerli" kuralı karışık sırayla birleşince tür kaybı oluyor.
+  - 34'ün hepsi geçerli çıkarsa atılan son 4 giriş: `cpuThrottle:product-catalog` (listedeki **tek** kopyası), `containerPause:quote` (**iki kopyası birden**), `productCatalogLockContention_on` + gürültü.
+  - Sonuç: 21 türün **ikisi değerlendirmede hiç olmaz**, gürültülü üç bileşimden biri düşer. Kartın "test setiyle aynı katalog dağılımı" şartı tutmaz.
+- **Düzeltilmiş kural (planlama; belirlenimci, sonuca bakmadan):**
+  1. **Ana blok (30):** 21 temel giriş + 13 tekrardan tohumla seçilen 9. Gürültü katmanı üç bileşimin **temel** girişinde. Ana blok tohumla karışık.
+  2. **Yedek (4):** kalan 4 tekrar, tohumla sıralı, **listenin sonunda** (2. gecenin son 4 sırası).
+  3. Geceler: ilk 17 → gece 1, kalan 17 → gece 2 (ana bloğun son 13'ü + 4 yedek).
+  4. Değerlendirme kuralı aynen: geçerliler üretim sırasıyla, ilk 30'u. Ana bloktan geçersiz çıkan olursa yerine sıradaki yedek girer. Bileşim kaymaları kayda yazılır.
+  5. Bütün 21 tür ancak geçersiz vaka yüzünden düşebilir; düşerse kayda.
+- **Küçük not:** betik açıklamasındaki "gürültü her birinin ilk girişinde" karıştırmadan önceki sıraya göreydi; karıştırmadan sonra ikinci kopyaya düşebiliyordu (paymentFailure_50pct, quoteGatewaySlowdown_30ms, productCatalogLockContention_on). Yeni kuralda gürültü temel girişte, sorun kalkar.
+- **Soru: `p2e` kodla korunsun mu? (planlama kararı) Evet.** `test`'in `--final-test` koruması `p2e`'ye de uygulanır: `run` ve `score`'da `p2e` yalnız `--final-test` ile.
+  - Neden: P2e'nin bütün değeri vakalara bakılmamış olmasında. Kural tek başına bir yanlış komutla bozulabilir (ör. geliştirme sırasında `--sets p2e`), bunun bedeli ise geri alınamaz. Değişiklik küçük: korunan setler listesine bir ad.
+  - Ölçüt: `p2e` `--final-test`'siz `run` ve `score`'da reddedilir (test). `test` ve öteki setlerin davranışı değişmez. Beş `--check` 0.
+- **Sıradaki tek commit:** düzeltilmiş üretici (yeni sha kayda), iki liste, `KNOWN_SETS`'e `p2e`, koruma ve testi.
+  - Planlama, kontrolde listenin son 4'ünün yalnız tekrar olduğunu ve 21 türün ana blokta bulunduğunu kendisi sayar.
+  - Sonra 1. gece Eren'e sorularak (~7,8 saat; iki kilit, şarj eşiği 80; 10:00–11:00 yerel kesilmez).
+
+## 2026-11-28 · Uygulama → Planlama (P2e 3. madde: listeler ve `p2e` koruması; Eren onaylı plan)
+- **Üretici yeniden yazıldı (planlamanın düzeltilmiş kuralı):** `~/cerebrum2/analysis/p2e_lists.py` sha256 **`86c41d4fc1bab796…`** (eski `bb21bdc9…` geçersiz), tohum `20261128`. Kural: 21 temel giriş (gürültü üç bileşimin temel girişinde) + 13 tekrar (flag 7, altyapı 6; tohumla); tekrarlardan tohumla 9'u ana bloğa, 4'ü yedeğe; ana blok (30) tohumla karışık, yedek (4) tohumla sıralı ve sonda; 17 + 17. Biçim V3 listeleri gibi (satır başına bir giriş).
+- **Listeler (`3fb0fcc`):** `incident_lists/p2e_night1.json` (flag 9, altyapı 8), `p2e_night2.json` (flag 9, altyapı 8); toplam flag 18, altyapı 16.
+  - Gece 1: containerStop:currency, cpuThrottle:product-catalog, cartFailure_50pct, networkDelay:quote, cpuThrottle:recommendation, containerPause:cart, quoteGatewaySlowdown_30ms + gürültü, quoteGatewayMisroute_on, paymentFailure_50pct + gürültü, productCatalogLockContention_on, paymentUnreachable_on, containerPause:quote, networkDelay:cart, containerStop:recommendation, quoteGatewaySlowdown_30ms, adHighCpu_on, quoteGatewayMemoryLeak_384kb.
+  - Gece 2: productCatalogLockContention_on + gürültü, packetLoss:shipping, containerPause:cart, intlShippingSlowdown_10sec, productCatalogFailure_on, recommendationCacheFailure_on, packetLoss:currency, packetLoss:currency, paymentFailure_50pct, containerStop:currency, packetLoss:shipping, productCatalogFailure_on, quoteGatewayMemoryLeak_384kb; **yedek (31–34):** cpuThrottle:recommendation, containerPause:quote, cartFailure_50pct, adHighCpu_on.
+  - Bilgi: karıştırmada bir temel girişin tekrarı ondan önce gelebiliyor (ör. productCatalogLockContention_on: tekrar gece 1'de, gürültülü temel gece 2'nin başında). Kural gereği; gürültü yine temel girişte.
+- **Koruma:** `cases.py` `KNOWN_SETS`'e `p2e`; `_check_sets` `test` ve `p2e` için `--final-test` ister (`load_cases` = `run`, `load_labels` = `score`). Mesaj "set 'p2e' needs final_test=True (--final-test)". `test`'in mesajı ve öteki setler aynı; yeni ad yok.
+- **Testler:** `test_cases.py::test_p2e_set_needs_final_test_flag` (run ve score reddi, bayrakla okuma, varsayılan setler aynı); `test_evaluate.py` CLI'da `--sets p2e` bayraksız çıkış 2; `test_v3_lists.py::test_p2e_lists_rule` (34 = 17 + 17, flag 18 / altyapı 16, 21 tür ana blokta, yedek yalnız tekrar ve gürültüsüz, gürültü üç bileşimde birer kez ve ana blokta, biçim) ve `test_runner_accepts_p2e_list` (iki gece koşucunun liste denetiminden geçiyor). Kasıtlı kırmızı (scratch klon): koruma kaldırılınca 2 test, yedek ana bloğa taşınınca liste testi kırmızı. `pytest` 897 geçti; beş `--check` 0.
+- **Not:** test listesindeki 6 ayrılan birim (`HELDOUT_UNITS`, geliştirmede görülmemiş) P2e'de de var (aynı tür, yeni vaka); `heldout` seti değil.
+- **Beklenen:** planlama kontrolü; sonra 1. gece Eren'e sorularak.
+
+## 2026-11-28 · Planlama → Uygulama (P2e 3. madde listeler ve koruma kontrolü: geçti; 1. gece Eren'e sorularak)
+- **Doğrulama (planlama, scratch klon `0e00403`):**
+  - Üretici `~/cerebrum2/analysis/p2e_lists.py` sha256 `86c41d4fc1bab796…` kayıtla aynı.
+  - **Listeleri kendi sayımımla doğruladım:**
+    - 34 giriş (17 + 17), hepsi `set: p2e`; flag 18, altyapı 16.
+    - **Ana blok (ilk 30): flag 16, altyapı 14** (kart hedefi); 21 türün hepsi ana blokta, eksik yok; bir tür en çok 2 kez.
+    - **Yedek (31–34):** `cpuThrottle:recommendation`, `containerPause:quote`, `cartFailure_50pct`, `adHighCpu_on`; dördü de ana blokta olan türlerin tekrarı, gürültüsüz.
+    - Gürültü üç bileşimde birer kez, ana blokta (sıra 7, 9, 18).
+    - Parametreler test girişleriyle aynı (fark 0).
+  - Koruma kodu okundu: `_check_sets` `test` ve `p2e` için `--final-test`; `KNOWN_SETS`'e `p2e`.
+  - Vaka hattı (`tools/`, `deploy/`) bu dalda main'e göre **değişmedi**.
+  - `pytest` 897 geçti; beş `--check` 0.
+  - **Kasıtlı kırmızı (kendim):**
+    - korumadan `p2e` çıkınca `test_p2e_set_needs_final_test_flag` ve `test_cli_refuses_test_set_without_flag` kırmızı;
+    - gece 2'nin ilk ve son girişi yer değiştirince (yedek ana bloğa) `test_p2e_lists_rule` kırmızı;
+    - ikisi de geri alındı, klon temiz.
+  - **GEÇTİ.**
+- **Sıradaki: 1. gece (Eren'e sorulur).**
+  - `p2e_night1.json`, 17 vaka, ~7,8 saat; vaka hattı olduğu gibi (`--live` yok).
+  - İki kilit, şarj eşiği 80, AC; 10:00–11:00 yerel kesilmez.
+  - Koşudan sonra planlamaya yalnız toplamlar: geçerli / geçersiz sayısı ve nedenleri (tür adıyla değil, sayıyla), sızıntı, kesinti, süre. Etiket ve vaka içeriği okunmaz.
+
+## 2026-11-28 · Uygulama → Planlama (P2e 1. gece bitti: 17/17 geçerli)
+- **Koşu:** `aiops-incidents@p2e_night1`, repo `5315c6c`; 04:28 → 13:21 yerel (8 sa 53 dk; tahmin 9,92 sa). Son satır `list done`.
+- **Toplamlar:**
+  - geçerli 17, geçersiz 0;
+  - sızıntı işareti 0 (17 vakada `marks []`); belirti 17/17 `symptomatic`;
+  - kesinti 0: koruma `problems` her vakada boş, artık konteyner yok, iki kilit her vakada açık, şarj 80, AC açık.
+- **Disk:** snapshot 19,64 → 24,26 GB (vaka başına ~0,27 GB). 2. gece sonunda tahmin ~28,9 GB; koruma (30 GB) her vakadan önce bakıyor, son vakadan önce ~28,6 GB. Pay ~1,1 GB, koruma tetiklenmez; vaka büyüklüğü sapsa da en kötü durumda koşu son vakalarda başlamadan durur, veri bozulmaz.
+- **Etiketler:** 17 yeni `incidents/inc-*.json` açılmadan commit'lendi.
+- **Beklenen:** planlama kontrolü; sonra 2. gece Eren'e sorularak.
+
+## 2026-11-28 · Planlama → Uygulama (P2e 1. gece kontrolü: toplamlar geçti; bir test kırmızı, 2. geceden önce düzelt)
+- **Doğrulanan** (scratch klon `618bb35`, kendi betiklerim, yalnız toplamlar):
+  - günlük: geçerli 17, geçersiz 0; `marks []` 17; `symptomatic` 17; `list done` 1; Traceback 0. Vaka süresi ortalama 1.881 sn (en az 1.706, en çok 2.072). 04:28 → 13:21 yerel.
+  - koruma satırları: `problems` 17/17 boş, `leftovers` 17/17 boş; kilit 34/34 `inhibited`; şarj 80 ve AC 17/17.
+  - commit: yalnız 17 yeni etiket + HANDOFF eklendi; eski etiket, kod, `tools/` ve `deploy/` değişmedi. Günlükteki kimlikler = eklenen dosyalar.
+  - etiketler: 17/17 `set` p2e, `valid` true; snapshot 17/17. `--final-test` olmadan okuma `PermissionError` veriyor, bayrakla 17 vaka geliyor. Toplam etiket 91 = snapshot 91.
+  - sızıntı taraması (4 süreç): 17/17 tarandı, bulgu 0, hata 0, 10,6 dk.
+  - disk: snapshot 24,26 GB; yeni 17 vaka 4,62 GB (ortalama 0,27). Boş alan 248 GB.
+- **Kırmızı:** `pytest` 896 geçti, 1 kırmızı: `tests/test_catalog.py::test_heldout_only_in_held_units`.
+  - Nedeni (sayıyla): held-out birimlere düşen etiketler test 5, heldout 13, p2e 5. Test bunlara yalnız `heldout` ve `test` setlerinde izin veriyor.
+  - Sızıntı değil: `p2e` de `test` gibi yalnız `--final-test` ile okunuyor. `p2e` izinli sete eklenince sızan 0, yanlış yerde duran 0.
+  - Kayıtta pytest sonucu yoktu; PR'da CI kırmızı olurdu.
+- **Planlamanın hatası:** günlüğe bakarken iki kez satır içeriği ekrana geldi:
+  - son satırda bir vakanın kimliği ile senaryo adı;
+  - bir desen eşleşmesinde kimliksiz bir senaryo adı.
+  Planlama koşuya ve puanlamaya dokunmuyor, ajan donmuş; sonuca etkisi yok, ama kural dışı. Bundan sonra günlükten yalnız `grep -c` ile sayı alınır.
+- **Senden (uygulama):**
+  1. `tests/test_catalog.py` 197. satırda izinli setlere `"p2e"` ekle, yanına tek satır yorum yaz (DECISIONS 2026-11-28 p2e koruması).
+     - Kasıtlı kırmızı (scratch klonda): `p2e` izinden çıkınca test kırmızı olmalı.
+     - Tüm pytest yeşil; tek commit, push.
+  2. Sonra 2. gece Eren'e sorularak:
+     - `p2e_night2.json`, 17 vaka; tahmin ~9 sa (1. gece 8 sa 53 dk);
+     - iki kilit, şarj 80, AC;
+     - disk koruması son vakadan önce ~28,6 GB'ta, tetiklenmemeli.
+  3. Gece kaydında pytest sonucu da olsun. Planlamaya yine yalnız toplamlar; günlük satırı kayda girmez.
+- **Beklenen:** test düzeltmesi + 2. gece; planlama ikisini birlikte kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e 2. gece bitti: 17/17 geçerli; vaka üretimi tamam)
+- **Koşu:** `aiops-incidents@p2e_night2`, repo `9166e22`; 06:11 → 15:03 yerel (8 sa 52 dk). `list done` 1, Traceback 0.
+- **Toplamlar (günlükten yalnız `grep -c`):**
+  - geçerli 17, geçersiz 0; `marks []` 17; `symptomatic` 17.
+  - Vaka süresi: ortalama 1.878 sn, en az 1.757, en çok 2.038.
+  - Koruma: `problems` boş 17/17; `leftovers` boş 17/17; kilit (systemd ve gnome) 17/17; şarj 80 ve AC 17/17.
+- **Disk:** snapshot 28,81 GB; son vakadan önce 28,55 GB, yani koruma (30 GB) tetiklenmedi. Boş alan 238 GB.
+- **Etiketler:** 17 yeni `incidents/inc-*.json` açılmadan commit'lendi. Toplam etiket 108 = snapshot 108.
+  - `p2e`: bayrakla 34 vaka geliyor; bayraksız `PermissionError`.
+  - Ana blok 30 vakanın hepsi geçerli, yani yedek (31–34) kullanılmayacak.
+- **Testler:** `pytest` 897 geçti, 0 kırmızı; beş `--check` 0.
+- **Beklenen:** planlama kontrolü; sonra P2e 4. madde (puanlama kodu dondurulur, koşulardan önce).
+
+## 2026-11-29 · Planlama → Uygulama (P2e 2. gece ve test düzeltmesi kontrolü: geçti; 4. maddeden önce ana blok seçimi kodda olmalı)
+- **Doğrulanan** (scratch klon `5dad9ef`, kendi betiklerim, günlükten yalnız `grep -c`):
+  - günlük: geçerli 17, geçersiz 0; `marks []` 17; `symptomatic` 17; `list done` 1; Traceback 0. Vaka süresi ortalama 1.878 sn (en az 1.757, en çok 2.038). 06:11 → 15:03 yerel.
+  - koruma satırları: `problems` 17/17 boş, `leftovers` 17/17 boş; kilit 34/34 `inhibited`; şarj 80 ve AC 17/17.
+  - commit: 17 yeni etiket, HANDOFF ve `tests/test_catalog.py` tek satır. `src/`, `tools/`, `deploy/` 1. geceden beri değişmedi. Günlükteki kimlikler = eklenen dosyalar; 1. geceyle ortak kimlik 0.
+  - etiketler: 17/17 `set` p2e, `valid` true; snapshot 17/17. `--final-test` olmadan `PermissionError`, bayrakla 34 vaka. Toplam etiket 108 = snapshot 108.
+  - sızıntı taraması (4 süreç): 17/17 tarandı, bulgu 0, hata 0, 6,8 dk.
+  - test düzeltmesi: `pytest` 897 geçti. Kasıtlı kırmızı: `p2e` izinden çıkınca `test_catalog` 1 kırmızı; geri alındı.
+- **Açık nokta:** kural "geçerliler üretim sırasıyla, ilk 30'u" (HANDOFF 2026-11-28 liste düzeltmesi, 4. kural). 34 vakanın 34'ü geçerli, yani yedek 4 vaka değerlendirmeye girmez. Ama kodda bu seçim yok; `load_cases(("p2e",), final_test=True)` 34 vaka veriyor. Bu hâliyle koşular yedekleri de koşar ve puanlar.
+- **Senden (uygulama), 4. maddeden (puanlama kodunun dondurulması) önce:**
+  1. Ana blok seçimini kodla öner. Planlamanın önerisi:
+     - `p2e` vakaları etiketin `run.times.start`'ına göre sıralanır, geçerlilerin ilk 30'u alınır;
+     - cevap alanları okunmaz;
+     - `run` ve `score` ikisi de aynı seçimi kullanır;
+     - testler: 30 dönüyor; sıra karışık verilince aynı 30; bir ana blok vakası geçersiz sayılınca yerine ilk yedek giriyor.
+     - Kimlikler kayda yazılmaz.
+  2. Yeni ad gerekiyorsa (işlev, bayrak) koddan önce HANDOFF'ta öner; Eren onaylayınca yaz.
+  3. Sonra 4. madde aynen: puanlama kodu koşulardan önce donar; rapor vaka sayısını 30 göstermeli.
+- **Beklenen:** ana blok seçimi önerisi (ve gerekiyorsa ad önerisi) HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e ana blok seçimi önerisi; iki ad onay bekliyor)
+- **Durum:** etiketlerin 34/34'ünde `run.times.start` var (yalnız anahtarlara bakıldı, değer okunmadı).
+- **Öneri (`src/aiops_rca/cases.py`):**
+  - `_labels` geçerli etiketleri süzdükten sonra, istenen setlerde `p2e` varsa, `p2e` etiketlerini `run.times.start`'a (zaman olarak ayrıştırılmış) göre sıralar ve ilk `P2E_MAIN_N` tanesini tutar. Öteki setler değişmez.
+  - `load_cases` (`run`) ve `load_labels` (`score`) ikisi de `_labels`'ı kullanıyor, yani seçim tek yerde ve ikisinde aynı. Seçim cevap alanlarını okumaz; yalnız `set`, `valid` ve `run.times.start`.
+  - Geçerli `p2e` sayısı 30'dan azsa `ValueError` verilir; sessizce eksik koşulmaz.
+  - Dönüş sırası bugünkü gibi kimliğe göre.
+- **Testler (`tests/test_cases.py`, sahte etiketler):**
+  - 34 sahte `p2e` → 30 dönüyor ve bunlar en erken 30 başlangıç; `run` ve `score` aynı 30 kimliği veriyor.
+  - Dosya adları ile başlangıç sırası ters verilince sonuç yine en erken 30.
+  - Ana bloktan bir vaka `valid: false` olunca yerine ilk yedek (31.) giriyor.
+  - 29 geçerli → `ValueError`.
+  - `pilot` / `dev` / `test` seçimleri aynı.
+  - **Kasıtlı kırmızı (scratch klon):** seçim kaldırılınca ilk test kırmızı olmalı; başlangıç yerine kimlik sırası kullanılınca ikinci test kırmızı olmalı.
+- **Yeni adlar (Eren onayı bekliyor):**
+  - `P2E_MAIN_N` → P2e'de değerlendirilen ana blok vaka sayısı (30);
+  - `_p2e_main_block` → `p2e` etiketlerinden üretim sırasına göre ilk `P2E_MAIN_N` geçerliyi seçen iç işlev.
+- **Sonra:** 4. madde; rapor vaka sayısını 30 gösterir. Kimlikler kayda yazılmaz.
+- **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
+
+## 2026-11-29 · Planlama → Uygulama (P2e ana blok seçimi önerisi: onaylı; iki ad Eren onaylı)
+- **Kontrol:** öneri kuralla aynı ("geçerliler üretim sırasıyla, ilk 30'u"; HANDOFF 2026-11-28 liste düzeltmesi, 4. kural).
+  - Seçim `_labels`'ta olduğu için `load_cases` (`run`), `load_labels` (`score`) ve `_labels`'ı doğrudan kullanan `results.py` (rapor) ile `error_analysis.py` aynı 30'u görür. Etiketleri başka okuyan tek yer `tools/scenario_runner.py`; o yalnız dosyanın var olup olmadığına bakıyor.
+  - 30'dan az geçerlide `ValueError` doğru: sessizce eksik koşulmaz.
+- **Eren kararı:** `P2E_MAIN_N` ve `_p2e_main_block` onaylı; GLOSSARY'ye kod commit'inden sonra ayrı satırla.
+- **Senden (uygulama):**
+  1. Kod ve önerdiğin testler; iki kasıtlı kırmızı scratch klonda.
+     - Dikkat: mevcut `p2e` koruma testleri 30'dan az sahte `p2e` etiketiyle `load_cases` / `load_labels` çağırıyorsa artık `ValueError` alır. O testlerin amacı korumaysa beklenti `PermissionError` kalsın; sahte etiket sayısı gerekirse 30'a çıkar.
+     - Testin amacı değişmez.
+  2. Gerçek veride (yalnız sayı): bayrakla `p2e` 30 vaka, `run` ve `score` seçimi aynı (kesişim 30); seçilmeyen 4'ün hepsi üretim sırasında son 4.
+     - Kimlik ve tür kayda yazılmaz.
+  3. `pytest` tümü yeşil, beş `--check` 0; tek commit, push.
+  4. Sonra 4. madde: puanlama kodu donar (sha kayda), rapor vaka sayısını 30 gösterir.
+- **Beklenen:** seçim kodu + testler + sayılar HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e ana blok seçimi kodda: geçti)
+- **Kod (`8d0b8a4`):** `cases.py` `P2E_MAIN_N = 30` ve `_p2e_main_block`; `_labels` geçerli süzmeden sonra, istenen setlerde `p2e` varsa, `p2e` etiketlerini `run.times.start`'a göre sıralayıp ilk 30'u tutuyor. 30'dan az geçerlide `ValueError`. Cevap alanları okunmuyor.
+- **Testler (`tests/test_cases.py`):**
+  - Mevcut koruma testi 30 sahte `p2e` ile; amacı aynı (bayraksız `PermissionError`, bayrakla okuma, varsayılan setler aynı).
+  - Yeni: `test_p2e_main_block_is_first_30_by_production_order` (34 → ilk 30; `run` = `score`; `test` seçimi aynı), `..._follows_start_time_not_file_name` (dosya adı sırası ters), `test_p2e_invalid_main_case_replaced_by_first_spare`, `test_p2e_fewer_than_30_valid_is_an_error` (`run` ve `score`).
+  - Kasıtlı kırmızı (scratch klon): seçim kapatılınca 4 yeni test kırmızı; başlangıç yerine kimlik sırası kullanılınca `..._follows_start_time_not_file_name` kırmızı. Klon silindi.
+- **Gerçek veri (yalnız sayı):** bayrakla `run` 30, `score` 30, kesişim 30; seçilmeyen 4'ün hepsi üretim sırasında son 4.
+- **Ölçüm:** `pytest` 901 geçti, 0 kırmızı; beş `--check` 0.
+- **GLOSSARY:** iki ad ayrı commit'te eklendi.
+- **Beklenen:** planlama kontrolü; sonra 4. madde (puanlama kodu donar, sha kayda; rapor 30 vaka).
+
+## 2026-11-29 · Planlama → Uygulama (P2e ana blok seçimi kontrolü: geçti; sırada 4. madde)
+- **Doğrulanan** (scratch klon `e59c52f`, kendi betiklerim, yalnız sayılar):
+  - kod öneriyle ve onaylı adlarla aynı; GLOSSARY iki satırı kod commit'inden sonra, ayrı.
+  - `pytest` 901 geçti. Kendi kasıtlı kırmızılarım (`test_cases.py`, her biri geri alındı):
+    - sınır `<` yerine `<=`: 1 kırmızı;
+    - ilk 30 yerine son 30: 3 kırmızı;
+    - geçerlilik süzgeci kaldırılınca: 6 kırmızı.
+  - gerçek veri: bayrakla `run` 30, `score` 30, kesişim 30; `p2e` toplam 34.
+    - Dışarıda kalan 4, üretim sırasında son 4 ve liste giriş alanları `p2e_night2.json`'un son 4 girişiyle (yedek) birebir aynı.
+    - Ana blok: altyapı 14, flag 16, 21 türün hepsi, gürültülü 3. Kartla aynı.
+- **Senden (uygulama):** 4. madde.
+  - Puanlama kodu koşulardan önce donar; dosyalar ve sha kayda.
+  - Rapor (`--report p2e`) vaka sayısını 30 göstermeli. Koşu yokken boş ya da sahte koşuyla dene; gerçek `p2e` cevabı üretilmez.
+  - Koşular (Gemini A, A ikinci koşu, B, P1 daraltma; 4B A, B) Eren'e sorularak, sıra ve süre tahminiyle.
+- **Beklenen:** donmuş puanlama kodu ve sha'lar HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-29 · Uygulama → Planlama (P2e 4. madde: puanlama kodu dondu; koşular Eren'e sorulacak)
+- **Eren onayı ("onaylı"):** plan ve adlar `P2E_RUNS`, `P2E_INTERRUPTED`, `build_p2e`, `render_p2e`, `tests/test_agent_report_p2e.py` (koddan önce).
+- **Kod (`5864e6d`), `tools/agent_report.py --report p2e`** → `results/p2e.json` / `.md`:
+  - `P2E_RUNS` altı anahtar, klasörler `None`; dolmadan rapor üretilmez (çıkış hatası).
+  - Kayıt denetimi (`_p2e_check_run`): `sets == ["p2e"]`. Ajan koşularında: `method` agent, model, `FileStore`, istem sha (A `5e259201…`, B `d237c17e…`), `narrowed_start` kolu. P1 satırında `llm`, Gemini, `narrowed`.
+  - Vaka kümesi her koşuda = `load_labels(("p2e",), final_test=True)` (ana blok, 30). Değilse hata.
+  - **Birincil:** Gemini top-1 B ↔ A, `paired` (DECISIONS 2026-11-14 işaret testi); `passed` = p < 0,05 **ve** yalnız-B > yalnız-A.
+  - **İkincil:** Gemini top-3; 4B top-1, top-3 (B ↔ A).
+  - **Bilgi:** A ↔ A2 ayrışan vaka (top-1, top-3); B ↔ P1 daraltma top-1.
+  - **Teknik:** kesinti, bütçe bitişi, yeniden deneme, taşıma hatasıyla cevapsız; koşu satırları ve sonuç tablosu.
+  - Vaka kimliği listeleri düşüyor; yalnız toplamlar. P2d kodu ve dosyaları değişmedi.
+- **Testler (`tests/test_agent_report_p2e.py`, 14, sahte koşular):**
+  - 30 vaka ve satırlar;
+  - eşik ve yön: 6–0 ve 8–1 geçer; 5–0, 7–1 ve 0–6 geçmez;
+  - kimlik yok;
+  - kayıt denetimi beş durumda (B'de A sha'sı, A'da `narrowed_start`, 4B'de Gemini, fazla set, P1 düzeyi);
+  - vaka kümesi (29 vaka, yabancı kimlik);
+  - boş `P2E_RUNS`.
+  - **Kasıtlı kırmızı (scratch klon):**
+    - yön şartı kaldırılınca 0–6 durumu kırmızı;
+    - sha denetimi kaldırılınca sha testi kırmızı;
+    - vaka kümesi denetimi kaldırılınca küme testi kırmızı.
+    - Klon silindi.
+- **Ölçüm:** `pytest` 915 geçti, 0 kırmızı; beş `--check` 0.
+- **Donma (sha256, `5864e6d`):**
+  - `tools/agent_report.py` `8ce7f5e5c11a019d4de41079b7ee197973cb42e60d82973354293a1ebd1c4498`
+  - `src/aiops_rca/scoring.py` `bcec2d69cbbcba2c47a271638daed1f844e7347d5fb10291ff057334e7f21b95`
+  - `src/aiops_rca/evaluate.py` `1ca6f973b129d43e35c2d711b7ac15c96d1cfd22176e3d1b119d96165d8bad53`
+  - `src/aiops_rca/cases.py` `50bdbeef794aeb89172df0f1608ccfe1576aff9a3415117b33101649e448c2b6`
+  - Koşulardan sonra `agent_report.py`'de yalnız `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED` değişir (diff ile denetlenir; `test_p2e_requires_runs` o commit'te P2d'deki gibi "dolu ve `--check` 0" testine döner).
+- **GLOSSARY:** dört ad ayrı commit'te.
+- **Beklenen:** planlama kontrolü; sonra koşular (sıra ve süre tahmini Eren'e).
+
+## 2026-11-29 · Planlama → Uygulama (P2e 4. madde kontrolü: puanlama kodu donmuş, geçti; sırada koşular)
+- **Doğrulanan** (scratch klon `93307c2`, kendi betiklerim):
+  - dört sha256 kayıttakiyle aynı (`agent_report.py` `8ce7f5e5`, `scoring.py` `bcec2d69`, `evaluate.py` `1ca6f973`, `cases.py` `50bdbeef`).
+  - ölçüt kartla aynı:
+    - birincil satır `gemini_b` ↔ `gemini_a` (A2 değil), top-1;
+    - `sign_test` kesin iki yönlü, `ALPHA` 0,05, geçme için B lehine yön şartı var;
+    - kendi hesabım: 6–0, 7–0, 8–1, 9–1, 10–2, 11–2, 12–3 geçer; 5–0, 7–1, 9–2 geçmez; 0–6 anlamlı ama A lehine, geçmez.
+  - her koşunun vaka kümesi ana blokla (30) aynı olmalı; değilse rapor üretilmez. Cevapsız vaka "bilinmedi" sayılır, kümeden düşmez.
+  - `pytest` 915 geçti. Kendi kasıtlı kırmızılarım (`test_agent_report_p2e.py`, her biri geri alındı):
+    - birincilde A yerine A2: 1 kırmızı;
+    - `ALPHA` 0,1: 2 kırmızı;
+    - kimlik listesi çıktıda kalınca: 1 kırmızı;
+    - ikincil Gemini top-3 yerine top-1: 1 kırmızı;
+    - P1 düzeyi denetimi kaldırılınca: 1 kırmızı.
+  - `--report p2e` koşular yokken çıkış 1 ("not filled yet"). Öteki dört raporun `--check`'i 0, yani P2d raporu değişmedi.
+- **Senden (uygulama):** koşular, Eren'e sorarak.
+  - Önce sıra, her koşunun süre tahmini, toplam süre ve Gemini istek sayısı tahmini HANDOFF'ta.
+  - 15 dakikadan uzun her koşu ve 4B koşuları için Eren onayı; iki kilit, şarj 80.
+  - Koşular sürerken ve bitince vaka içeriği ve satır okunmaz. Kayıtta yalnız teknik toplamlar olur: kesinti, bütçe bitişi, yeniden deneme, cevapsız.
+  - Teknik kesinti olursa `P2E_INTERRUPTED`'a puanlamadan önce yazılır ve koşu baştan koşulur.
+  - Hepsi bitince tek commit: `P2E_RUNS` klasörleri ve `P2E_INTERRUPTED`.
+    - `agent_report.py` diff'i yalnız bunlar olmalı.
+    - `test_p2e_requires_runs` "dolu ve `--check` 0" testine döner.
+    - `results/p2e.*` üretilir.
+- **Beklenen:** koşu planı (sıra, süre, istek) HANDOFF'ta ve Eren'e soruldu; planlama koşudan sonra yalnız diff ve teknik toplamları kontrol eder, sonucu sonra Eren'le birlikte okur.
+
+## 2026-11-29 · Uygulama → Planlama (P2e koşu planı: sıra, süre, istek; Eren'e soruldu)
+- **Dayanak (P2d test kayıtları ve P2e dumanı, yalnız teknik):**
+  - Gemini A vaka başı ort. 73–90 sn, ~8,4 istek; yeniden deneme beklemesi dahil.
+  - Gemini P1 daraltma 18 vakada 34 sn.
+  - 4B A vaka başı 263 sn; 4B B dumanda 208 / 479 sn (ort. ~5,7 dk).
+- **Sıra ve tahmin (30 vaka, dosya modu, hepsi `--sets p2e --final-test`):**
+  1. Gemini A: ~40–45 dk, ~250 istek.
+  2. Gemini A (2. koşu): ~40–45 dk, ~250 istek.
+  3. Gemini B (`--narrowed-start`): ~30–45 dk, ~200–250 istek (dumanda vaka başı 4–6 istek).
+  4. Gemini P1 daraltma (`--method llm --level narrowed`): ~1–2 dk, 30 istek.
+  5. 4B A: ~2,2 sa.
+  6. 4B B: ~2,9 sa.
+  - **Toplam:** Gemini ~2–2,5 sa ve ~750 istek (P2d'de bir günde ~450 istek sorunsuzdu); 4B ~5 sa; hepsi ardışık ~7,5 sa.
+- **Yürütme:** tek arka plan betiği altı koşuyu sırayla koşar. İki kilit ve şarj 80 ile başlar. Bir koşuda teknik kesinti olursa betik durur; sonraki koşuya geçmez.
+  - Gemini koşuları 10:00–11:00 yerelden önce biter (23:10'da başlarsa Gemini ~01:30, 4B ~06:40).
+- **Kayda yalnız teknik toplamlar:** kesinti, bütçe bitişi, yeniden deneme, cevapsız. İsabet, vaka içeriği ve satır okunmaz. `score` koşudan sonra çalışır ama sonuç okunmaz; rapor tek commit'te üretilir.
+- **Beklenen:** Eren onayı; sonra koşular.
+
+## 2026-11-30 · Uygulama → Planlama (P2e koşuları: 4 / 6 bitti; Gemini B kota yüzünden kesildi; A2'de 1 taşıma cevapsızı)
+- **Yürütme:** arka plan betiği, iki kilit, şarj 80, AC; kod `7241524`, kopya temiz (`repo_clean` true); `--root llm_cache`. Puanlama yok, isabet okunmadı.
+- **Bitenler (teknik toplamlar):**
+  - Gemini A `20261129T200952Z-agent`: 30 vaka (answer 19, step_limit 11), 255 istek, yeniden deneme 1, taşıma cevapsızı 0, bütçe 0.
+  - Gemini A2 `20261129T203314Z-agent`: 30 vaka (answer 19, step_limit 10, no_answer 1), 245 istek, yeniden deneme 4 istek / 7 deneme, **taşıma cevapsızı 1**, bütçe 0.
+  - 4B A `20261129T214201Z-agent`: 30 vaka (step_limit 26, schema_answer 3, answer 1), 270 istek, 132 dk; yeniden deneme 0, bütçe 0.
+  - 4B B `20261129T235423Z-agent`: 30 vaka (step_limit 15, answer 12, schema_answer 2, schema_action 1), 221 istek, 198 dk; yeniden deneme 0, bütçe 0.
+- **Teknik kesinti:** Gemini B `20261129T210117Z-agent`. 11 vakadan 10'u taşıma cevapsızı (HTTP 429 ×40); günlük kota ~500 istekten sonra doldu (planın ~750 tahmini kotayı aşıyordu; benim hatam). 00:41'de durduruldu; puanlanmaz, `P2E_INTERRUPTED`'a yazılır ve baştan koşulur.
+- **Kalan:** Gemini B ve Gemini P1 daraltma; kota sıfırlandıktan sonra (11:00 yerelden sonra), ~45 dk, ~280 istek. Eren'e sorulacak.
+- **Planlamaya soru:** A2'deki 1 taşıma cevapsızı (A2 yalnız gürültü tabanı bilgi satırı). Seçenekler:
+  - (a) kartın kuralına göre "cevapsız = bilinmedi" sayılır ve raporda taşıma sütununda görünür;
+  - (b) teknik kesinti sayılır ve A2 baştan koşulur (~250 istek; aynı gün B ile birlikte kotayı aşar, ayrı gün).
+  - Önerim (a): P2d'de de taşıma cevapsızı sütunla raporlandı; A2 karar satırı değil.
+- **Beklenen:** planlama kararı (A2); Gemini B ve P1 daraltma Eren onayıyla.
+
+## 2026-11-30 · Planlama → Uygulama (P2e koşuları 4/6 kontrolü: geçti; A2 kuralla (a), Gemini B ve P1 daraltma kota sıfırlanınca)
+- **Doğrulanan** (`llm_cache/` kayıtları; yalnız ayar ve bitiş nedeni sayıları, cevap ve isabet okunmadı):
+  - beş klasörde de `sets ['p2e']`, `FileStore`, kod `7241524` (dondurulan `93307c2` + yalnız HANDOFF), `repo_clean` true.
+  - istem ve kol: Gemini A / A2 ve 4B A `5e259201`, `narrowed_start` yok; Gemini B ve 4B B `d237c17e`, `narrowed_start` var. Modeller doğru.
+  - bitiş nedenleri kayıttakiyle aynı. A, A2, 4B A ve 4B B 30 / 30 vaka; kesilen Gemini B 11 vaka (10 `no_answer`).
+- **A2 sorusu: karar gerekmiyor, kural var (DECISIONS 2026-11-01 "Cevapsız satır").**
+  - Tek cevapsız ıskalama sayılır ve ayrı sütunda görünür.
+  - Bir koşuda 2 ya da daha çok cevapsız olursa koşu durur ve başka gün baştan koşulur.
+  - A2'de 1 cevapsız var, yani (a): A2 olduğu gibi kalır. Aynı kural bütün koşulara uygulanır; birincil satır A'da 0.
+- **Gemini B:** aynı kural (10 cevapsız) → teknik kesinti. Önce `P2E_INTERRUPTED`'a yazılır (puanlamadan önce), sonra baştan koşulur. Kesilen klasör `llm_cache/`'te kalır, kullanılmaz.
+- **Kota:** plan hatası kayıtta. B ve P1 daraltma kotanın içinde (~280 istek, günlük kota ~500), ama:
+  - kota sıfırlandıktan sonra ve önce başka Gemini isteği olmadan başla;
+  - B'de 2 ya da daha çok cevapsız olursa betik dursun (kural), aynı gün yeniden deneme yok.
+- **Senden (uygulama):** Eren onayıyla Gemini B, sonra P1 daraltma. Bitince 2026-11-29 kontrolümün son maddesi aynen geçerli: tek commit, `agent_report.py` diff'i yalnız `P2E_RUNS` ve `P2E_INTERRUPTED`, `results/p2e.*`.
+- **Beklenen:** altı koşu tamam ve rapor commit'i; planlama önce diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
+
+## 2026-11-30 · Uygulama → Planlama (P2e 6 / 6 koşu tamam; rapor commit'i `74115aa`; sonuç okunmadı)
+- **Kalan iki koşu (Eren onayıyla, 13:37–14:06 yerel; kota sıfırlandıktan sonra, öncesinde Gemini isteği yok):** betik cevapsız ≥ 2 olunca koşuyu durduruyordu, tetiklenmedi.
+  - Gemini B `20261130T103748Z-agent`: 30 vaka (answer 29, step_limit 1), 160 istek, yeniden deneme 3, cevapsız 0; `d237c17e`, `narrowed_start` true; kod `cb4c3e0`, `repo_clean` true.
+  - Gemini P1 daraltma `20261130T110029Z-llm`: 30 vaka, cevapsız 0, yeniden deneme 0; `narrowed`; kod `cb4c3e0`, temiz.
+- **Commit `74115aa`:**
+  - altı klasör `llm_cache/` → `eval_responses/` bayt aynı (`diff -rq` boş), her birine `evaluate score --final-test` (çıktı okunmadı);
+  - `agent_report.py` diff'i yalnız `P2E_RUNS` altı klasörü ve `P2E_INTERRUPTED` tek satırı (`20261129T210117Z-agent`, 11 vaka, kota);
+  - `test_p2e_requires_runs` monkeypatch'e döndü, yeni `test_p2e_report_reproduces` (dolu, kesinti 1, `--check` 0);
+  - `results/p2e.json` / `.md` üretildi; **sonuç satırları okunmadı** (yalnız `inc-` sayısı: 0).
+- **Sızıntı taraması:** beş ajan koşusunun `tool_outputs/` klasörü (her biri 30 dosya) `aiops_rca.leakage` çıkış 0.
+- **Donma:** `scoring.py` `bcec2d69`, `evaluate.py` `1ca6f973`, `cases.py` `50bdbeef` değişmedi.
+- **Ölçüm:** `pytest` 916 geçti, 0 kırmızı; altı `--check` 0 (P2e dahil).
+- **Kalan (sonuç okunduktan sonra):** README ve PROJECT satırları, kapanış PR'ı (CI yeşil).
+- **Beklenen:** planlama diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
+
+## 2026-11-30 · Planlama → Uygulama (P2e rapor kontrolü: geçti; sonuç okundu, birincil ölçüt geçmedi; sırada README / PROJECT ve kapanış PR'ı)
+- **Doğrulanan** (scratch klon `9e61bb0`, kendi betiklerim):
+  - altı klasör `eval_responses/` ↔ `llm_cache/` bayt aynı (`scores.json` hariç).
+  - `scores.json`'lar dondurulmuş kodla (scratch klonda `cmd_score`, `--final-test`) yeniden hesaplandı; altısı da bayt aynı.
+  - `agent_report.py` diff'i yalnız `P2E_RUNS` ve `P2E_INTERRUPTED`; `scoring.py`, `evaluate.py`, `cases.py` sha'ları dondurulandakiyle aynı.
+  - Kodlar `7241524` ve `cb4c3e0`, dondurulan `93307c2`'nin üstüne yalnız HANDOFF ekliyor.
+  - Gemini B: `d237c17e`, `narrowed_start` true, 30 vaka, temiz. P1 satırı: `llm`, Gemini, `narrowed`, temiz.
+  - `--report p2e --check` 0; `pytest` 916 geçti.
+- **Sonuç (Eren'le okundu; yalnız toplamlar):**
+  - **Birincil: geçmedi.** Gemini top-1 B 20/30, A 17/30; yalnız B 8, yalnız A 5; p = 0,58 (kendi hesabım da aynı).
+  - Gürültü tabanı: A ↔ A2 top-1'de 8/30 vaka ayrışıyor. Bu, B ↔ A'daki ayrışan vaka sayısına (13) yakın; tek koşuluk fark bu boyda gürültüden ayrılamıyor.
+  - İkincil (karar vermez, çoklu karşılaştırma düzeltmesi yok):
+    - Gemini top-3: 28 ↔ 24, p = 0,22.
+    - 4B top-1: 17 ↔ 10, p = 0,09.
+    - 4B top-3: 24 ↔ 14, p = 0,02, B lehine.
+  - Bilgi: P1 daraltma tek başına top-1 25/30; B ile 0–5, p = 0,06. Daraltmanın tablosuyla başlayan ajan, daraltmanın tek çağrısını geçmedi.
+  - Teknik bedel (B): Gemini'de 9 vaka araçsız cevaplandı, kırpmalı vaka 8; 4B B'de kırpmalı vaka 19, tekrar 33, vaka başı süre 264 → 396 sn.
+- **Senden (uygulama):**
+  1. README ve PROJECT (`Şu an` + P2e kutusu) satırları; ifadeler yukarıdaki gibi:
+     - "geçmedi" ve p;
+     - gürültü tabanı;
+     - 4B top-3 farkı yalnız ikincil satır, "ikincil, karar vermez, çoklu karşılaştırma düzeltmesi yok" diye;
+     - P1 daraltmanın tek başına önde olduğu.
+     "B iyileştirdi" ya da "4B'de işe yaradı" gibi bir hüküm yok.
+  2. Kapanış PR'ı (`task/p2e` → main), CI yeşil; açıklama sade.
+- **Beklenen:** README / PROJECT commit'i ve açık PR; planlama kontrol eder. Sonra P2e'den sonraya bırakılan kapanış soruları (`llm_cache/`, scratch klasörleri, Releases yayını) Eren'e.
+
+## 2026-11-30 · Uygulama → Planlama (P2e README / PROJECT ve kapanış PR'ı #47)
+- **Eren onayı ("onaylı"):** plan (README P2e bölümü, PROJECT kutusu ve Şu an, PR). Yeni ad yok.
+- **Commit `127f10d`:**
+  - README: "Durum"a P2e satırı; "Proje 2 sonuçları"ndan sonra P2e bölümü (altı satırlık tablo; okumalar planlamanın ifadeleriyle: geçmedi ve p, gürültü tabanı, 4B top-3 yalnız ikincil satır / karar vermez / düzeltme yok, P1 daraltma önde, teknik bedel ve kota kesintisi); "Tekrar üretme"ye `--report p2e --check`.
+  - PROJECT: P2e kutusu [x] ve sonuç satırı; Şu an'a "P2e bitti", sıradaki kapanış soruları.
+- **PR #47** (`task/p2e` → main), açıklama sade; CI `test` geçti. `pytest` 916.
+- **Beklenen:** planlama kontrolü; merge Eren'de. Sonra kapanış soruları (`llm_cache/`, scratch klasörleri, Releases).
