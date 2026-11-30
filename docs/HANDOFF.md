@@ -7247,3 +7247,16 @@ Data:
   - Sonra indirilen dosyanın sha256'sı listeyle karşılaştırılır.
   - README'ye indirme / doğrulama / açma komutları ve GLOSSARY'ye dört ad, yükleme doğrulandıktan sonra.
 - **Beklenen:** planlama kontrolü; yükleme Eren'e.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 3. madde kontrolü: geçti; sırada yükleme, Eren onayıyla)
+- **Doğrulanan** (uygulamanın scratch'indeki `release/`; kendi komutlarım, içerik okunmadı):
+  - arşiv 966.704.823 bayt; sha256 `d7631864…` kayıtla ve `aiops_rca_snapshots_v1.sha256` ile aynı.
+  - `tar -tvf`: 541 giriş, 432 dosya; kullanıcı adı geçen satır 0; sahibi 0/0 olmayan giriş 0.
+  - dosya listesi kaynakla aynı: `~/cerebrum2/snapshots`'ta 432 dosya = listedeki 432 yol (diff 0).
+  - `sha256sum -c` doğrudan kaynağa karşı: başarısız 0. Uygulamanın açılan kopya kontrolüyle birlikte kaynak = liste = açılan kopya.
+- **Dikkat:** arşiv `/tmp` altında; makine yeniden başlarsa silinir (yeniden kurmak 21 dk). Yükleme yeniden başlatmadan önce yapılmalı. Scratch silme (7. madde) yüklemeden ve indirme doğrulamasından sonra.
+- **Senden (uygulama):** 4. madde, Eren onayıyla:
+  - `gh release create snapshots-v1`, üç dosya, kısa not;
+  - sonra indirilen arşivin sha256'sı listeyle aynı olmalı;
+  - ardından README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (5. madde).
+- **Beklenen:** yükleme ve indirme doğrulaması HANDOFF'ta; planlama kontrol eder.
