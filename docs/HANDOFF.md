@@ -7207,3 +7207,23 @@ Data:
   - (3) (2)'nin yalnız `host.name` kısmı.
   - **Önerim (2):** herkese açık, kalıcı bir yayında gereksiz kişisel iz bırakmamak; modelin bu iki alanı kullanmadığı ayrıca doğrulanmalı (`model_view` girdilerinde `host.name` ve `mountpoint` var mı, sayıyla).
 - **Beklenen:** planlama kontrolü ve Eren kararı; sonra 3. madde (gidiş-dönüş).
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 2. madde kontrolü: geçti; Eren kararı "olduğu gibi yayımla")
+- **Kontrol:**
+  - ölçüt sonuçtan önce yazılmış;
+  - (a) ilk denemedeki boş desen hatası bulunup düzeltilmiş ve kayda yazılmış, sonuç 0;
+  - (b) 0;
+  - (c) 324 dosya, iki alan; alan yolu ve sayıyla, değer basılmadan.
+- **Planlamanın sayımı** (repo, `grep -rlw`, yalnız dosya sayısı):
+  - kullanıcı / makine adı `eval_responses/`'te 12 dosyada geçiyor (6 `live.json`, 6 `responses.jsonl`; 2026-11-28 "yerel mutlak yollar kalır" kararının dosyaları);
+  - `results/`, `incidents/`, `src/` 0;
+  - `eval_responses/`'te `host.name` ve `mountpoint` 0 kez geçiyor: ajanın araç çıktıları bu alanları taşımıyor.
+- **Eren kararı (DECISIONS 2026-11-30):** (1) olduğu gibi yayımla. Dönüştürme yok; yayımlanan set yereldekiyle bayt aynı.
+- **Sırada 3. madde (gidiş-dönüş, scratch'te):**
+  - arşiv `--owner=0 --group=0 --numeric-owner --sort=name` ile kurulur;
+  - `tar -tvf`'te kullanıcı adı satırı 0 olmalı (ölçüt d);
+  - açılan ağacın dosya listesi ve sha256'ları kaynakla aynı;
+  - `--check`'ler açılan kopyadan geçer;
+  - parça sayısı ve boyut kayda.
+- **Sonra:** 4. madde yükleme, Eren onayıyla.
+- **Beklenen:** gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
