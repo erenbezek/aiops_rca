@@ -7108,3 +7108,38 @@ Data:
   - PROJECT: P2e kutusu [x] ve sonuç satırı; Şu an'a "P2e bitti", sıradaki kapanış soruları.
 - **PR #47** (`task/p2e` → main), açıklama sade; CI `test` geçti. `pytest` 916.
 - **Beklenen:** planlama kontrolü; merge Eren'de. Sonra kapanış soruları (`llm_cache/`, scratch klasörleri, Releases).
+
+## 2026-11-30 · Planlama → Uygulama (PR #47 kontrolü: geçti; kapanış kartı, `task/kapanis-2`)
+- **PR #47 kontrolü** (birleşmişti; kayıt bu dalda, Eren'in kuralı):
+  - README ve PROJECT'teki sayılar `results/p2e.md` ile aynı;
+  - ifadeler planlama kaydındaki gibi: "geçmedi" ve p, gürültü tabanı, 4B top-3 yalnız ikincil satır, P1 daraltma önde; hüküm yok;
+  - PR CI `test` yeşil; main `6bff971` push CI yeşil.
+- **Eren kararları (DECISIONS 2026-11-30):**
+  - `llm_cache/` kalır;
+  - scratch klasörleri en sonda silinir;
+  - snapshot setinin tamamı Releases'te;
+  - kapanış dalı `task/kapanis-2`.
+- **Kapanış kartı. Amaç: PROJECT'in bitti ölçütlerinin hepsi kapanır. Sıra:**
+  1. **Releases planı (koddan ve yüklemeden önce HANDOFF'ta, Eren'e):**
+     - arşiv biçimi: makinede `zstd`, `xz`, `pigz` var, yeni paket yok;
+     - sıkıştırma oranı ve süre tahmini (bir örnek vakada ölçülür);
+     - parça boyutu < 2 GB, parça sayısı;
+     - sürüm etiketi ve dosya adları (yeni adlar Eren'e);
+     - sha256 listesi;
+     - README'de indirme → birleştirme → doğrulama → açma komutları.
+  2. **Yayından önce tarama.** Ölçüt sonuçtan önce yazılır; snapshot içeriği okunmaz, yalnız sayılar:
+     - `keys.env`'deki değerler hiçbir snapshot'ta yok. `grep -F -f` ile; anahtar değeri ekrana, kayda ya da sohbete basılmaz.
+     - Kullanıcı adı, ev dizini yolu ve makine adı geçen dosya sayısı. 0 değilse ne olduğunu sayıyla planlamaya yaz; karar Eren'de.
+  3. **Gidiş-dönüş denemesi** (scratch'te):
+     - arşivle → parçala → birleştir → aç;
+     - açılan ağacın dosya listesi ve sha256'ları kaynakla aynı;
+     - `--check`'ler açılan kopyadan geçer.
+  4. **Yükleme:** Eren onayıyla `gh release create`. Sonra indirilen parçaların sha256'ları listeyle aynı.
+  5. **PROJECT:**
+     - "Otomatik vaka üretimi" kutusu, kanıtıyla (koşucu, systemd birimi, P2e'nin iki gecesi);
+     - DevOps listesindeki 4 boş satır (OTel instrumentation, Compose kaynak sınırları, collector hattı, saklama), her biri "gerçekten yaptım mı" sorusuyla, dosya ve commit kanıtıyla.
+     - Saklama satırı: saklamanın eski veriyi sildiği bugünkü durumdan gözlenebiliyorsa (Prometheus / Jaeger / OpenSearch en eski veri zamanı ↔ 7 gün) sayıyla yaz; gözlenemiyorsa "gözlenmedi" diye kalır. Uzun koşu yok.
+     - Tekrarlanabilirlik kutusu yükleme doğrulanınca; `Şu an`.
+  6. **Kapanış PR'ı** (`task/kapanis-2` → main), CI yeşil, açıklama sade.
+  7. **En son:** PR birleştikten sonra scratch klasörleri silinir (planlama, açık oturum kalmayınca).
+- **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
