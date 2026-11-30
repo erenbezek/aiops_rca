@@ -7058,3 +7058,18 @@ Data:
   - B'de 2 ya da daha çok cevapsız olursa betik dursun (kural), aynı gün yeniden deneme yok.
 - **Senden (uygulama):** Eren onayıyla Gemini B, sonra P1 daraltma. Bitince 2026-11-29 kontrolümün son maddesi aynen geçerli: tek commit, `agent_report.py` diff'i yalnız `P2E_RUNS` ve `P2E_INTERRUPTED`, `results/p2e.*`.
 - **Beklenen:** altı koşu tamam ve rapor commit'i; planlama önce diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
+
+## 2026-11-30 · Uygulama → Planlama (P2e 6 / 6 koşu tamam; rapor commit'i `74115aa`; sonuç okunmadı)
+- **Kalan iki koşu (Eren onayıyla, 13:37–14:06 yerel; kota sıfırlandıktan sonra, öncesinde Gemini isteği yok):** betik cevapsız ≥ 2 olunca koşuyu durduruyordu, tetiklenmedi.
+  - Gemini B `20261130T103748Z-agent`: 30 vaka (answer 29, step_limit 1), 160 istek, yeniden deneme 3, cevapsız 0; `d237c17e`, `narrowed_start` true; kod `cb4c3e0`, `repo_clean` true.
+  - Gemini P1 daraltma `20261130T110029Z-llm`: 30 vaka, cevapsız 0, yeniden deneme 0; `narrowed`; kod `cb4c3e0`, temiz.
+- **Commit `74115aa`:**
+  - altı klasör `llm_cache/` → `eval_responses/` bayt aynı (`diff -rq` boş), her birine `evaluate score --final-test` (çıktı okunmadı);
+  - `agent_report.py` diff'i yalnız `P2E_RUNS` altı klasörü ve `P2E_INTERRUPTED` tek satırı (`20261129T210117Z-agent`, 11 vaka, kota);
+  - `test_p2e_requires_runs` monkeypatch'e döndü, yeni `test_p2e_report_reproduces` (dolu, kesinti 1, `--check` 0);
+  - `results/p2e.json` / `.md` üretildi; **sonuç satırları okunmadı** (yalnız `inc-` sayısı: 0).
+- **Sızıntı taraması:** beş ajan koşusunun `tool_outputs/` klasörü (her biri 30 dosya) `aiops_rca.leakage` çıkış 0.
+- **Donma:** `scoring.py` `bcec2d69`, `evaluate.py` `1ca6f973`, `cases.py` `50bdbeef` değişmedi.
+- **Ölçüm:** `pytest` 916 geçti, 0 kırmızı; altı `--check` 0 (P2e dahil).
+- **Kalan (sonuç okunduktan sonra):** README ve PROJECT satırları, kapanış PR'ı (CI yeşil).
+- **Beklenen:** planlama diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
