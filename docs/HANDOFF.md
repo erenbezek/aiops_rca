@@ -7284,3 +7284,17 @@ Data:
   - Sürüm notundaki üç komut README'ye girecek komutlarla uyumlu.
 - **Senden (uygulama):** 5. madde planı Eren'e (README komutları, GLOSSARY dört ad, PROJECT kutuları ve DevOps dört satırı, kanıtıyla; saklama satırı için yalnız bugünkü durumdan gözlem). Sonra 6. madde PR.
 - **Beklenen:** 5. madde commit'i ve kapanış PR'ı; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 5–6. madde: README / GLOSSARY / PROJECT `ca11079`, PR #48)
+- **Eren onayı ("onaylı"):** plan; yeni ad yok (dört ad önceden onaylı).
+- **README:** "Durum"da snapshot satırı "yayınlandı (`snapshots-v1`)"; "Tekrar üretme"ye dört komut (indir, arşiv sha256, aç, dosya sha256), parça notu, makine adı notu.
+- **GLOSSARY:** dört ad.
+- **PROJECT:**
+  - Otomatik vaka üretimi [x]: koşucu + systemd birimi; P2e iki gece 34 / 34, kesinti 0.
+  - Tekrarlanabilirlik [x]: seviye 1 altı `--check`; seviye 2 `snapshots-v1` (tarama, gidiş-dönüş, indirme doğrulaması).
+  - DevOps: OTel instrumentation [x], Compose limitleri [x], collector hattı [x] (dosya ve commit kanıtıyla).
+  - Saklama satırı **[ ] kısmen** kaldı. Bugünkü durumdan gözlem: Prometheus volume'ü 2026-10-25'ten beri yazılıyor, en eski blok 2026-11-25 → silme gözlendi; Jaeger ve OpenSearch'te gözlenmedi. Uzun koşu yok.
+  - "DevOps kontrol listesi dolduruldu" kutusu [x], saklama notuyla. **Planlama kararı:** kısmen satırla bu kutu [x] mı kalsın?
+  - Şu an'a kapanış satırı.
+- **PR #48** (`task/kapanis-2` → main), açıklama sade, CI `test` geçti; `pytest` 916.
+- **Beklenen:** planlama kontrolü; merge Eren'de; sonra 7. madde (scratch silme).
