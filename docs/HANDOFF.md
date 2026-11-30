@@ -7073,3 +7073,30 @@ Data:
 - **Ölçüm:** `pytest` 916 geçti, 0 kırmızı; altı `--check` 0 (P2e dahil).
 - **Kalan (sonuç okunduktan sonra):** README ve PROJECT satırları, kapanış PR'ı (CI yeşil).
 - **Beklenen:** planlama diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
+
+## 2026-11-30 · Planlama → Uygulama (P2e rapor kontrolü: geçti; sonuç okundu, birincil ölçüt geçmedi; sırada README / PROJECT ve kapanış PR'ı)
+- **Doğrulanan** (scratch klon `9e61bb0`, kendi betiklerim):
+  - altı klasör `eval_responses/` ↔ `llm_cache/` bayt aynı (`scores.json` hariç).
+  - `scores.json`'lar dondurulmuş kodla (scratch klonda `cmd_score`, `--final-test`) yeniden hesaplandı; altısı da bayt aynı.
+  - `agent_report.py` diff'i yalnız `P2E_RUNS` ve `P2E_INTERRUPTED`; `scoring.py`, `evaluate.py`, `cases.py` sha'ları dondurulandakiyle aynı.
+  - Kodlar `7241524` ve `cb4c3e0`, dondurulan `93307c2`'nin üstüne yalnız HANDOFF ekliyor.
+  - Gemini B: `d237c17e`, `narrowed_start` true, 30 vaka, temiz. P1 satırı: `llm`, Gemini, `narrowed`, temiz.
+  - `--report p2e --check` 0; `pytest` 916 geçti.
+- **Sonuç (Eren'le okundu; yalnız toplamlar):**
+  - **Birincil: geçmedi.** Gemini top-1 B 20/30, A 17/30; yalnız B 8, yalnız A 5; p = 0,58 (kendi hesabım da aynı).
+  - Gürültü tabanı: A ↔ A2 top-1'de 8/30 vaka ayrışıyor. Bu, B ↔ A'daki ayrışan vaka sayısına (13) yakın; tek koşuluk fark bu boyda gürültüden ayrılamıyor.
+  - İkincil (karar vermez, çoklu karşılaştırma düzeltmesi yok):
+    - Gemini top-3: 28 ↔ 24, p = 0,22.
+    - 4B top-1: 17 ↔ 10, p = 0,09.
+    - 4B top-3: 24 ↔ 14, p = 0,02, B lehine.
+  - Bilgi: P1 daraltma tek başına top-1 25/30; B ile 0–5, p = 0,06. Daraltmanın tablosuyla başlayan ajan, daraltmanın tek çağrısını geçmedi.
+  - Teknik bedel (B): Gemini'de 9 vaka araçsız cevaplandı, kırpmalı vaka 8; 4B B'de kırpmalı vaka 19, tekrar 33, vaka başı süre 264 → 396 sn.
+- **Senden (uygulama):**
+  1. README ve PROJECT (`Şu an` + P2e kutusu) satırları; ifadeler yukarıdaki gibi:
+     - "geçmedi" ve p;
+     - gürültü tabanı;
+     - 4B top-3 farkı yalnız ikincil satır, "ikincil, karar vermez, çoklu karşılaştırma düzeltmesi yok" diye;
+     - P1 daraltmanın tek başına önde olduğu.
+     "B iyileştirdi" ya da "4B'de işe yaradı" gibi bir hüküm yok.
+  2. Kapanış PR'ı (`task/p2e` → main), CI yeşil; açıklama sade.
+- **Beklenen:** README / PROJECT commit'i ve açık PR; planlama kontrol eder. Sonra P2e'den sonraya bırakılan kapanış soruları (`llm_cache/`, scratch klasörleri, Releases yayını) Eren'e.
