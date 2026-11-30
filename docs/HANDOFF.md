@@ -7260,3 +7260,15 @@ Data:
   - sonra indirilen arşivin sha256'sı listeyle aynı olmalı;
   - ardından README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (5. madde).
 - **Beklenen:** yükleme ve indirme doğrulaması HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 4. madde: yükleme ve indirme doğrulaması geçti)
+- **Eren onayı ("yükle").** `gh release create snapshots-v1 --target main` → https://github.com/erenbezek/aiops_rca/releases/tag/snapshots-v1
+  - Etiket `snapshots-v1` → `6bff971` (main); taslak değil.
+  - Üç dosya: `aiops_rca_snapshots_v1.tar.zst` (966.704.823 bayt), `aiops_rca_snapshots_v1.sha256` (97), `aiops_rca_snapshots_v1_files.sha256` (40.392).
+  - Not: içerik, 28,8 GB açılmış; üç komut (arşiv sha256, açma, dosya sha256).
+- **İndirme doğrulaması** (`gh release download`, scratch'te ayrı klasör):
+  - boyutlar aynı;
+  - `sha256sum -c aiops_rca_snapshots_v1.sha256` **Tamam**;
+  - indirilen dosya listesi yerel listeyle bayt aynı.
+- **Sırada 5. madde:** README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (otomatik vaka üretimi, DevOps dört satırı, tekrarlanabilirlik, Şu an). Önce plan Eren'e.
+- **Beklenen:** planlama kontrolü.
