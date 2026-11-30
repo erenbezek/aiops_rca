@@ -7143,3 +7143,37 @@ Data:
   6. **Kapanış PR'ı** (`task/kapanis-2` → main), CI yeşil, açıklama sade.
   7. **En son:** PR birleştikten sonra scratch klasörleri silinir (planlama, açık oturum kalmayınca).
 - **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 1. madde: Releases planı; kod ve yükleme yok; adlar Eren'e)
+- **Ölçüm (üç örnek vaka; `tar | sıkıştırıcı | wc -c`, içerik okunmadı; 12 çekirdek):**
+
+  | Biçim | Oran (kaynak / arşiv) | Süre / vaka |
+  |---|---|---|
+  | `zstd -T0 -10` | 25–26× | 0,6–0,8 sn |
+  | `zstd -T0 -19` | 29,6–30,2× | 12–13 sn |
+  | `xz -T0 -6` | 27,9× | 4,9 sn |
+  | `xz -9` | 28,2× | 30 sn (bellek sınırıyla 3 iş parçacığı) |
+  | `pigz -6` | 13,3× | 0,5 sn |
+
+- **Toplam:** 108 vaka, 28,81 GB. Tahmin `zstd -19` ile ~0,97 GB ve ~22 dk; `zstd -10` ile ~1,13 GB ve ~1,5 dk. Boş disk 238 GB.
+- **Öneri:**
+  - **Biçim:** `tar` + `zstd -T0 -19`; tek arşiv (~1 GB). 2 GB sınırının altında, yani **parça sayısı 1**.
+    - Komut yine `split -b 1900M` ile yazılır, böylece ileride büyürse parçalanır.
+    - `zstd` Ubuntu'da hazır.
+    - `-10` da sınırın altında; `-19` yalnız ~%15 daha küçük ama bir kerelik iş.
+  - **İçerik:** `~/cerebrum2/snapshots/` altındaki 108 klasör, olduğu gibi (`model_view` dahil her şey; etiketler zaten repoda).
+  - **sha256:** iki liste:
+    - arşiv parçalarının sha256'sı;
+    - açılan ağaçtaki her dosyanın sha256'sı (göreli yol), gidiş-dönüş ve indirme sonrası doğrulama için.
+  - **README komutları:**
+    1. `gh release download <etiket> -R erenbezek/aiops_rca` (ya da tarayıcı);
+    2. `sha256sum -c <arşiv listesi>`;
+    3. `cat <parçalar> | tar -I zstd -xf - -C ~/cerebrum2/snapshots`;
+    4. `cd ~/cerebrum2/snapshots && sha256sum -c --quiet <dosya listesi>`.
+- **Yeni adlar (Eren onayı bekliyor):**
+  - sürüm etiketi `snapshots-v1`;
+  - arşiv `aiops_rca_snapshots_v1.tar.zst` (parçalanırsa `.part-aa`, `-ab`, …);
+  - `aiops_rca_snapshots_v1.sha256` (arşiv / parça listesi);
+  - `aiops_rca_snapshots_v1_files.sha256` (açılan ağacın dosya listesi).
+- **Sonra:** 2. madde (tarama; ölçüt sonuçtan önce yazılı), 3. madde (gidiş-dönüş, scratch'te).
+- **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
