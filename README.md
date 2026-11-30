@@ -12,7 +12,7 @@ Mikroservis ortamına (OpenTelemetry Demo ve kendi Python servisimiz) bilerek ha
 - **Proje 2 bitti:** sabit sorgu araçlarıyla çalışan tek ajan, dosyadan ve canlı izleme sisteminden koşuldu; test raporu, iki test hata analizi ve sınırlamalar `results/` altında (aşağıda).
 - **P2e bitti:** ajana P1 daraltmasının tablosuyla başlatma, 30 yeni vakada denendi; birincil ölçüt geçmedi, donmuş P2 ajanı tek ajan satırı kalır (aşağıda).
 - **Canlı demo bitti:** çalışan yığına hata uygulanır, ajan canlı izleme sisteminden kanıtlı bir rapor ve sonraki adım önerisi verir; komut ve web arayüzü (aşağıda).
-- **Snapshot seti henüz yayınlanmadı.** Vakaların ham kayıtları repo dışında; proje sonunda GitHub Releases'te sıkıştırılmış olarak yayınlanacak (tekrarlanabilirlik seviye 2). O zamana kadar deneyi baştan koşmak mümkün değil; aşağıdaki komutlar repodaki kayıtlardan sonuçları yeniden üretir.
+- **Snapshot seti yayınlandı:** 108 vakanın model görünümü GitHub Releases'te, [`snapshots-v1`](https://github.com/erenbezek/aiops_rca/releases/tag/snapshots-v1) (0,97 GB arşiv, açılmış 28,8 GB; tekrarlanabilirlik seviye 2). İndirme ve doğrulama aşağıda, "Tekrar üretme"de.
 
 ## Akış
 
@@ -217,6 +217,17 @@ python -m pytest
 ```
 
 `--check` komutları sonuç tablolarını ve hata analizi özetlerini repodaki kayıtlardan yeniden üretip repodakilerle karşılaştırır; CI hepsini bayt aynı üretir. Snapshot, API anahtarı ve ağ gerekmez.
+
+Snapshot seti (deneyi vakalardan yeniden koşmak ya da puanlamak için; `cases.py` onu `~/cerebrum2/snapshots/` altında arar):
+
+```
+gh release download snapshots-v1 -R erenbezek/aiops_rca      # ya da Releases sayfasından üç dosya
+sha256sum -c aiops_rca_snapshots_v1.sha256
+mkdir -p ~/cerebrum2/snapshots && tar -I zstd -xf aiops_rca_snapshots_v1.tar.zst -C ~/cerebrum2/snapshots
+cd ~/cerebrum2/snapshots && sha256sum -c --quiet <indirme yeri>/aiops_rca_snapshots_v1_files.sha256
+```
+
+Arşiv tek parça; ileride 2 GB'ı aşarsa `.part-aa`, `.part-ab`, … parçaları `cat aiops_rca_snapshots_v1.tar.zst.part-* | tar -I zstd -xf - -C ~/cerebrum2/snapshots` ile açılır. Snapshot'larda telemetrinin makine adı (`host.name`) ve bir bağlama noktası yolu olduğu gibi durur (DECISIONS 2026-11-30); API anahtarı ve ev dizini yolu yok (yayından önce tarandı).
 
 Sınır: bazı resmî kayıtlarda (`eval_responses/` altındaki canlı koşuların `live.json` ve `responses.jsonl` dosyaları) koşunun yapıldığı makinenin yerel mutlak yolu geçer. Bu yollar yalnız kayıttır; yeniden üretme ve `--check` komutları onları kullanmaz.
 

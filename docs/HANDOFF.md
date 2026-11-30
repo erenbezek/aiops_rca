@@ -7108,3 +7108,209 @@ Data:
   - PROJECT: P2e kutusu [x] ve sonuç satırı; Şu an'a "P2e bitti", sıradaki kapanış soruları.
 - **PR #47** (`task/p2e` → main), açıklama sade; CI `test` geçti. `pytest` 916.
 - **Beklenen:** planlama kontrolü; merge Eren'de. Sonra kapanış soruları (`llm_cache/`, scratch klasörleri, Releases).
+
+## 2026-11-30 · Planlama → Uygulama (PR #47 kontrolü: geçti; kapanış kartı, `task/kapanis-2`)
+- **PR #47 kontrolü** (birleşmişti; kayıt bu dalda, Eren'in kuralı):
+  - README ve PROJECT'teki sayılar `results/p2e.md` ile aynı;
+  - ifadeler planlama kaydındaki gibi: "geçmedi" ve p, gürültü tabanı, 4B top-3 yalnız ikincil satır, P1 daraltma önde; hüküm yok;
+  - PR CI `test` yeşil; main `6bff971` push CI yeşil.
+- **Eren kararları (DECISIONS 2026-11-30):**
+  - `llm_cache/` kalır;
+  - scratch klasörleri en sonda silinir;
+  - snapshot setinin tamamı Releases'te;
+  - kapanış dalı `task/kapanis-2`.
+- **Kapanış kartı. Amaç: PROJECT'in bitti ölçütlerinin hepsi kapanır. Sıra:**
+  1. **Releases planı (koddan ve yüklemeden önce HANDOFF'ta, Eren'e):**
+     - arşiv biçimi: makinede `zstd`, `xz`, `pigz` var, yeni paket yok;
+     - sıkıştırma oranı ve süre tahmini (bir örnek vakada ölçülür);
+     - parça boyutu < 2 GB, parça sayısı;
+     - sürüm etiketi ve dosya adları (yeni adlar Eren'e);
+     - sha256 listesi;
+     - README'de indirme → birleştirme → doğrulama → açma komutları.
+  2. **Yayından önce tarama.** Ölçüt sonuçtan önce yazılır; snapshot içeriği okunmaz, yalnız sayılar:
+     - `keys.env`'deki değerler hiçbir snapshot'ta yok. `grep -F -f` ile; anahtar değeri ekrana, kayda ya da sohbete basılmaz.
+     - Kullanıcı adı, ev dizini yolu ve makine adı geçen dosya sayısı. 0 değilse ne olduğunu sayıyla planlamaya yaz; karar Eren'de.
+  3. **Gidiş-dönüş denemesi** (scratch'te):
+     - arşivle → parçala → birleştir → aç;
+     - açılan ağacın dosya listesi ve sha256'ları kaynakla aynı;
+     - `--check`'ler açılan kopyadan geçer.
+  4. **Yükleme:** Eren onayıyla `gh release create`. Sonra indirilen parçaların sha256'ları listeyle aynı.
+  5. **PROJECT:**
+     - "Otomatik vaka üretimi" kutusu, kanıtıyla (koşucu, systemd birimi, P2e'nin iki gecesi);
+     - DevOps listesindeki 4 boş satır (OTel instrumentation, Compose kaynak sınırları, collector hattı, saklama), her biri "gerçekten yaptım mı" sorusuyla, dosya ve commit kanıtıyla.
+     - Saklama satırı: saklamanın eski veriyi sildiği bugünkü durumdan gözlenebiliyorsa (Prometheus / Jaeger / OpenSearch en eski veri zamanı ↔ 7 gün) sayıyla yaz; gözlenemiyorsa "gözlenmedi" diye kalır. Uzun koşu yok.
+     - Tekrarlanabilirlik kutusu yükleme doğrulanınca; `Şu an`.
+  6. **Kapanış PR'ı** (`task/kapanis-2` → main), CI yeşil, açıklama sade.
+  7. **En son:** PR birleştikten sonra scratch klasörleri silinir (planlama, açık oturum kalmayınca).
+- **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 1. madde: Releases planı; kod ve yükleme yok; adlar Eren'e)
+- **Ölçüm (üç örnek vaka; `tar | sıkıştırıcı | wc -c`, içerik okunmadı; 12 çekirdek):**
+
+  | Biçim | Oran (kaynak / arşiv) | Süre / vaka |
+  |---|---|---|
+  | `zstd -T0 -10` | 25–26× | 0,6–0,8 sn |
+  | `zstd -T0 -19` | 29,6–30,2× | 12–13 sn |
+  | `xz -T0 -6` | 27,9× | 4,9 sn |
+  | `xz -9` | 28,2× | 30 sn (bellek sınırıyla 3 iş parçacığı) |
+  | `pigz -6` | 13,3× | 0,5 sn |
+
+- **Toplam:** 108 vaka, 28,81 GB. Tahmin `zstd -19` ile ~0,97 GB ve ~22 dk; `zstd -10` ile ~1,13 GB ve ~1,5 dk. Boş disk 238 GB.
+- **Öneri:**
+  - **Biçim:** `tar` + `zstd -T0 -19`; tek arşiv (~1 GB). 2 GB sınırının altında, yani **parça sayısı 1**.
+    - Komut yine `split -b 1900M` ile yazılır, böylece ileride büyürse parçalanır.
+    - `zstd` Ubuntu'da hazır.
+    - `-10` da sınırın altında; `-19` yalnız ~%15 daha küçük ama bir kerelik iş.
+  - **İçerik:** `~/cerebrum2/snapshots/` altındaki 108 klasör, olduğu gibi (`model_view` dahil her şey; etiketler zaten repoda).
+  - **sha256:** iki liste:
+    - arşiv parçalarının sha256'sı;
+    - açılan ağaçtaki her dosyanın sha256'sı (göreli yol), gidiş-dönüş ve indirme sonrası doğrulama için.
+  - **README komutları:**
+    1. `gh release download <etiket> -R erenbezek/aiops_rca` (ya da tarayıcı);
+    2. `sha256sum -c <arşiv listesi>`;
+    3. `cat <parçalar> | tar -I zstd -xf - -C ~/cerebrum2/snapshots`;
+    4. `cd ~/cerebrum2/snapshots && sha256sum -c --quiet <dosya listesi>`.
+- **Yeni adlar (Eren onayı bekliyor):**
+  - sürüm etiketi `snapshots-v1`;
+  - arşiv `aiops_rca_snapshots_v1.tar.zst` (parçalanırsa `.part-aa`, `-ab`, …);
+  - `aiops_rca_snapshots_v1.sha256` (arşiv / parça listesi);
+  - `aiops_rca_snapshots_v1_files.sha256` (açılan ağacın dosya listesi).
+- **Sonra:** 2. madde (tarama; ölçüt sonuçtan önce yazılı), 3. madde (gidiş-dönüş, scratch'te).
+- **Beklenen:** planlama kontrolü ve Eren'in ad onayı.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 1. madde kontrolü: plan onaylı, bir ek; dört ad Eren onaylı)
+- **Kontrol:** `tar` + `zstd -T0 -19`, tek arşiv (~1 GB < 2 GB), `split -b 1900M` (1.900 MiB < 2 GiB), iki sha256 listesi ve README'deki dört komut uygun. Kaynak yol `~/cerebrum2/snapshots`, `cases.SNAPSHOTS` ile aynı.
+- **Ek (zorunlu): arşivde kullanıcı adı olmasın.**
+  - `tar` her girişe sahibin adını (`uname` / `gname`) yazar; herkese açık sürümde kullanıcı adı görünür.
+  - Arşiv şöyle kurulur: `--owner=0 --group=0 --numeric-owner --sort=name` (aynı girdiden aynı arşiv).
+  - Gidiş-dönüş denemesinde `tar -tvf` çıktısında kullanıcı adı geçen satır sayısı 0 olmalı. Bu, 2. maddenin taramasına "arşiv başlıkları" diye eklenir.
+- **Eren kararı:** `snapshots-v1`, `aiops_rca_snapshots_v1.tar.zst` (`.part-aa`, …), `aiops_rca_snapshots_v1.sha256`, `aiops_rca_snapshots_v1_files.sha256` onaylı; GLOSSARY'ye kullanıldıkları commit'ten sonra.
+- **Sırada:** 2. madde (tarama; ölçüt sonuçtan önce yazılı) ve 3. madde (gidiş-dönüş, scratch'te). Yükleme (4. madde) yine Eren onayıyla.
+- **Beklenen:** tarama ve gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 2. madde: yayın öncesi tarama; kullanıcı adı 324 dosyada, karar Eren'e)
+- **Ölçüt (sonuçtan önce yazıldı, Eren'e söylendi):** (a) `keys.env` değerleri, (b) `/home/eren`, (c) kullanıcı / makine adı (ikisi de aynı kelime, `grep -w`) geçen dosya sayısı 0; (d) arşiv başlıklarında kullanıcı adı satırı 0 (3. maddede). Yalnız sayılar; içerik ve değer basılmadı.
+- **Sonuç (108 vaka, 432 dosya):**
+  - (a) **0.** İlk denemem geçersizdi: değer ayrıştırma 0 desen verdi ve boş desen dosyası her dosyayı eşleştirdi (432). Düzeltildi (2 desen), sonuç 0. Ayrıca `eval_responses/`, `results/`, `incidents/` da 0. Desen dosyası silindi.
+  - (b) **0.**
+  - (c) **324 dosya = 108 vaka × 3** (`traces.jsonl`, `logs.jsonl`, `metrics.jsonl`; tamamı geçerli JSON). Alanlar (yalnız alan yolu ve sayı):
+    - kaynak özniteliği `host.name`: izlerde 1.502.844, loglarda 938.733, metriklerde 710.924 değer (makine adı);
+    - metrik veri noktası özniteliği `mountpoint`: 13.955 değer (kullanıcı adını içeren bir bağlama noktası yolu; `/home/eren` değil).
+    - Başka alan yok.
+- **Seçenekler (karar Eren'de):**
+  - (1) **Olduğu gibi yayınla:** makine adı ve bir bağlama noktası yolu görünür. Kullanıcı adı zaten GitHub hesabında görünüyor; anahtar ve ev yolu yok.
+  - (2) **Yayın kopyasında iki alanı sabit bir değerle değiştir** (ör. `host.name` → `host`, `mountpoint`'te kullanıcı adı → `user`):
+    - yerel snapshot'lar değişmez; dönüştürme betiği ve sayısı kayda girer;
+    - yayınlanan set modelin gördüğünden bu iki alanda farklı olur, README'de yazılır;
+    - `--check`'ler etkilenmez (snapshot kullanmıyorlar).
+    - Ek iş: betik ve testi, ~30 dk dönüştürme.
+  - (3) (2)'nin yalnız `host.name` kısmı.
+  - **Önerim (2):** herkese açık, kalıcı bir yayında gereksiz kişisel iz bırakmamak; modelin bu iki alanı kullanmadığı ayrıca doğrulanmalı (`model_view` girdilerinde `host.name` ve `mountpoint` var mı, sayıyla).
+- **Beklenen:** planlama kontrolü ve Eren kararı; sonra 3. madde (gidiş-dönüş).
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 2. madde kontrolü: geçti; Eren kararı "olduğu gibi yayımla")
+- **Kontrol:**
+  - ölçüt sonuçtan önce yazılmış;
+  - (a) ilk denemedeki boş desen hatası bulunup düzeltilmiş ve kayda yazılmış, sonuç 0;
+  - (b) 0;
+  - (c) 324 dosya, iki alan; alan yolu ve sayıyla, değer basılmadan.
+- **Planlamanın sayımı** (repo, `grep -rlw`, yalnız dosya sayısı):
+  - kullanıcı / makine adı `eval_responses/`'te 12 dosyada geçiyor (6 `live.json`, 6 `responses.jsonl`; 2026-11-28 "yerel mutlak yollar kalır" kararının dosyaları);
+  - `results/`, `incidents/`, `src/` 0;
+  - `eval_responses/`'te `host.name` ve `mountpoint` 0 kez geçiyor: ajanın araç çıktıları bu alanları taşımıyor.
+- **Eren kararı (DECISIONS 2026-11-30):** (1) olduğu gibi yayımla. Dönüştürme yok; yayımlanan set yereldekiyle bayt aynı.
+- **Sırada 3. madde (gidiş-dönüş, scratch'te):**
+  - arşiv `--owner=0 --group=0 --numeric-owner --sort=name` ile kurulur;
+  - `tar -tvf`'te kullanıcı adı satırı 0 olmalı (ölçüt d);
+  - açılan ağacın dosya listesi ve sha256'ları kaynakla aynı;
+  - `--check`'ler açılan kopyadan geçer;
+  - parça sayısı ve boyut kayda.
+- **Sonra:** 4. madde yükleme, Eren onayıyla.
+- **Beklenen:** gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 3. madde: gidiş-dönüş geçti; yükleme Eren'e sorulacak)
+- **Koşu (Eren onayıyla, iki kilit, AC, şarj 80):** 15:35–15:59 yerel, scratch'te (`…/scratchpad/release/`; betik `…/scratchpad/roundtrip.sh`).
+- **Arşiv:**
+  - `tar --owner=0 --group=0 --numeric-owner --sort=name -cf - -C ~/cerebrum2/snapshots . | zstd -T0 -19 | split -b 1900M`; çıkış kodları 0 0 0.
+  - 21 dk; **parça 1** → `aiops_rca_snapshots_v1.tar.zst`, 966.704.823 bayt (0,97 GB; kaynak 28,81 GB).
+  - sha256 `d76318648dfeb90035bd843811d72436e40bc054d12e1a7ecc43365425403189`.
+  - `aiops_rca_snapshots_v1_files.sha256`: 432 satır (108 vaka × 4 dosya), yollar `./inc-…/…`.
+- **Ölçütler (önceden yazılı):**
+  - (d) `tar -tvf` kullanıcı adı satırı **0**; sahibi 0/0 olmayan giriş **0**.
+  - Açma çıkış 0; açılan ağacın dosya listesi kaynakla **aynı** (diff 0).
+  - `sha256sum -c` başarısız **0** (çıkış 0).
+  - Altı `--check` **0**.
+  - Yeniden puanlama: Gemini B (`20261130T103748Z-agent`) açılan kopyadan `cmd_score` → `scores.json` repodakiyle **bayt aynı**.
+  - **Hepsi geçti.**
+- **Sırada 4. madde (Eren onayıyla):**
+  - `gh release create snapshots-v1` + arşiv + iki sha256 listesi; sürüm notu kısa (içerik, açma komutları, sha256).
+  - Sonra indirilen dosyanın sha256'sı listeyle karşılaştırılır.
+  - README'ye indirme / doğrulama / açma komutları ve GLOSSARY'ye dört ad, yükleme doğrulandıktan sonra.
+- **Beklenen:** planlama kontrolü; yükleme Eren'e.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 3. madde kontrolü: geçti; sırada yükleme, Eren onayıyla)
+- **Doğrulanan** (uygulamanın scratch'indeki `release/`; kendi komutlarım, içerik okunmadı):
+  - arşiv 966.704.823 bayt; sha256 `d7631864…` kayıtla ve `aiops_rca_snapshots_v1.sha256` ile aynı.
+  - `tar -tvf`: 541 giriş, 432 dosya; kullanıcı adı geçen satır 0; sahibi 0/0 olmayan giriş 0.
+  - dosya listesi kaynakla aynı: `~/cerebrum2/snapshots`'ta 432 dosya = listedeki 432 yol (diff 0).
+  - `sha256sum -c` doğrudan kaynağa karşı: başarısız 0. Uygulamanın açılan kopya kontrolüyle birlikte kaynak = liste = açılan kopya.
+- **Dikkat:** arşiv `/tmp` altında; makine yeniden başlarsa silinir (yeniden kurmak 21 dk). Yükleme yeniden başlatmadan önce yapılmalı. Scratch silme (7. madde) yüklemeden ve indirme doğrulamasından sonra.
+- **Senden (uygulama):** 4. madde, Eren onayıyla:
+  - `gh release create snapshots-v1`, üç dosya, kısa not;
+  - sonra indirilen arşivin sha256'sı listeyle aynı olmalı;
+  - ardından README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (5. madde).
+- **Beklenen:** yükleme ve indirme doğrulaması HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 4. madde: yükleme ve indirme doğrulaması geçti)
+- **Eren onayı ("yükle").** `gh release create snapshots-v1 --target main` → https://github.com/erenbezek/aiops_rca/releases/tag/snapshots-v1
+  - Etiket `snapshots-v1` → `6bff971` (main); taslak değil.
+  - Üç dosya: `aiops_rca_snapshots_v1.tar.zst` (966.704.823 bayt), `aiops_rca_snapshots_v1.sha256` (97), `aiops_rca_snapshots_v1_files.sha256` (40.392).
+  - Not: içerik, 28,8 GB açılmış; üç komut (arşiv sha256, açma, dosya sha256).
+- **İndirme doğrulaması** (`gh release download`, scratch'te ayrı klasör):
+  - boyutlar aynı;
+  - `sha256sum -c aiops_rca_snapshots_v1.sha256` **Tamam**;
+  - indirilen dosya listesi yerel listeyle bayt aynı.
+- **Sırada 5. madde:** README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (otomatik vaka üretimi, DevOps dört satırı, tekrarlanabilirlik, Şu an). Önce plan Eren'e.
+- **Beklenen:** planlama kontrolü.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 4. madde kontrolü: geçti; sırada 5. madde)
+- **Doğrulanan** (GitHub API, kendi komutlarım):
+  - `snapshots-v1`: taslak değil, ön sürüm değil; etiket `6bff971` (main).
+  - Üç dosya `uploaded`; boyutlar kayıttakiyle aynı.
+  - GitHub'ın hesapladığı sha256'lar yereldeki dosyalarla aynı:
+    - arşiv `d7631864…`;
+    - `aiops_rca_snapshots_v1.sha256` `ec79998e…`;
+    - `_files.sha256` `048f177b…`.
+  - Sürüm notundaki üç komut README'ye girecek komutlarla uyumlu.
+- **Senden (uygulama):** 5. madde planı Eren'e (README komutları, GLOSSARY dört ad, PROJECT kutuları ve DevOps dört satırı, kanıtıyla; saklama satırı için yalnız bugünkü durumdan gözlem). Sonra 6. madde PR.
+- **Beklenen:** 5. madde commit'i ve kapanış PR'ı; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 5–6. madde: README / GLOSSARY / PROJECT `ca11079`, PR #48)
+- **Eren onayı ("onaylı"):** plan; yeni ad yok (dört ad önceden onaylı).
+- **README:** "Durum"da snapshot satırı "yayınlandı (`snapshots-v1`)"; "Tekrar üretme"ye dört komut (indir, arşiv sha256, aç, dosya sha256), parça notu, makine adı notu.
+- **GLOSSARY:** dört ad.
+- **PROJECT:**
+  - Otomatik vaka üretimi [x]: koşucu + systemd birimi; P2e iki gece 34 / 34, kesinti 0.
+  - Tekrarlanabilirlik [x]: seviye 1 altı `--check`; seviye 2 `snapshots-v1` (tarama, gidiş-dönüş, indirme doğrulaması).
+  - DevOps: OTel instrumentation [x], Compose limitleri [x], collector hattı [x] (dosya ve commit kanıtıyla).
+  - Saklama satırı **[ ] kısmen** kaldı. Bugünkü durumdan gözlem: Prometheus volume'ü 2026-10-25'ten beri yazılıyor, en eski blok 2026-11-25 → silme gözlendi; Jaeger ve OpenSearch'te gözlenmedi. Uzun koşu yok.
+  - "DevOps kontrol listesi dolduruldu" kutusu [x], saklama notuyla. **Planlama kararı:** kısmen satırla bu kutu [x] mı kalsın?
+  - Şu an'a kapanış satırı.
+- **PR #48** (`task/kapanis-2` → main), açıklama sade, CI `test` geçti; `pytest` 916.
+- **Beklenen:** planlama kontrolü; merge Eren'de; sonra 7. madde (scratch silme).
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 5–6. madde kontrolü: geçti; PR #48 birleşmeye hazır)
+- **Doğrulanan:**
+  - README'deki dört komut sürüm notuyla ve gidiş-dönüşteki komutlarla aynı;
+  - GLOSSARY'deki dört ad Eren'in onayladığı adlar;
+  - PROJECT'teki kanıtlar repoda var:
+    - `compose.extras.yaml`: 64M / 128M / 2500M, log 5m × 2, portlar `127.0.0.1`, Prometheus `retention.time=7d` / `size=2GB`;
+    - `jaeger-config-extras.yml`: TTL 7 gün;
+    - `otelcol-config-extras.yml`: süzgeç, temizleme ve dosya çıkışı 13 yerde;
+    - quote-gateway `opentelemetry-instrument`.
+  - PR #48 CI `test` yeşil (`744528a`).
+  - Bakmadığım şey: Prometheus'taki en eski blok tarihini kendim görmedim (yığın kapalı); kayıttaki gözleme dayanıyorum.
+- **Planlama kararı (uygulamanın sorusu):** "DevOps kontrol listesi dolduruldu" kutusu [x] kalır.
+  - Ölçüt listenin dürüstçe doldurulması: her satırda "gerçekten yaptım mı?" cevabı var.
+  - Saklama satırı kanıtıyla "kısmen" yazılı; kutu bu satırı [x] yapmaz.
+- **Sırada:** merge Eren'de. Sonra 7. madde (scratch silme), planlama yapar, açık oturum kalmayınca.
