@@ -7187,3 +7187,23 @@ Data:
 - **Eren kararı:** `snapshots-v1`, `aiops_rca_snapshots_v1.tar.zst` (`.part-aa`, …), `aiops_rca_snapshots_v1.sha256`, `aiops_rca_snapshots_v1_files.sha256` onaylı; GLOSSARY'ye kullanıldıkları commit'ten sonra.
 - **Sırada:** 2. madde (tarama; ölçüt sonuçtan önce yazılı) ve 3. madde (gidiş-dönüş, scratch'te). Yükleme (4. madde) yine Eren onayıyla.
 - **Beklenen:** tarama ve gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 2. madde: yayın öncesi tarama; kullanıcı adı 324 dosyada, karar Eren'e)
+- **Ölçüt (sonuçtan önce yazıldı, Eren'e söylendi):** (a) `keys.env` değerleri, (b) `/home/eren`, (c) kullanıcı / makine adı (ikisi de aynı kelime, `grep -w`) geçen dosya sayısı 0; (d) arşiv başlıklarında kullanıcı adı satırı 0 (3. maddede). Yalnız sayılar; içerik ve değer basılmadı.
+- **Sonuç (108 vaka, 432 dosya):**
+  - (a) **0.** İlk denemem geçersizdi: değer ayrıştırma 0 desen verdi ve boş desen dosyası her dosyayı eşleştirdi (432). Düzeltildi (2 desen), sonuç 0. Ayrıca `eval_responses/`, `results/`, `incidents/` da 0. Desen dosyası silindi.
+  - (b) **0.**
+  - (c) **324 dosya = 108 vaka × 3** (`traces.jsonl`, `logs.jsonl`, `metrics.jsonl`; tamamı geçerli JSON). Alanlar (yalnız alan yolu ve sayı):
+    - kaynak özniteliği `host.name`: izlerde 1.502.844, loglarda 938.733, metriklerde 710.924 değer (makine adı);
+    - metrik veri noktası özniteliği `mountpoint`: 13.955 değer (kullanıcı adını içeren bir bağlama noktası yolu; `/home/eren` değil).
+    - Başka alan yok.
+- **Seçenekler (karar Eren'de):**
+  - (1) **Olduğu gibi yayınla:** makine adı ve bir bağlama noktası yolu görünür. Kullanıcı adı zaten GitHub hesabında görünüyor; anahtar ve ev yolu yok.
+  - (2) **Yayın kopyasında iki alanı sabit bir değerle değiştir** (ör. `host.name` → `host`, `mountpoint`'te kullanıcı adı → `user`):
+    - yerel snapshot'lar değişmez; dönüştürme betiği ve sayısı kayda girer;
+    - yayınlanan set modelin gördüğünden bu iki alanda farklı olur, README'de yazılır;
+    - `--check`'ler etkilenmez (snapshot kullanmıyorlar).
+    - Ek iş: betik ve testi, ~30 dk dönüştürme.
+  - (3) (2)'nin yalnız `host.name` kısmı.
+  - **Önerim (2):** herkese açık, kalıcı bir yayında gereksiz kişisel iz bırakmamak; modelin bu iki alanı kullanmadığı ayrıca doğrulanmalı (`model_view` girdilerinde `host.name` ve `mountpoint` var mı, sayıyla).
+- **Beklenen:** planlama kontrolü ve Eren kararı; sonra 3. madde (gidiş-dönüş).
