@@ -7100,3 +7100,11 @@ Data:
      "B iyileştirdi" ya da "4B'de işe yaradı" gibi bir hüküm yok.
   2. Kapanış PR'ı (`task/p2e` → main), CI yeşil; açıklama sade.
 - **Beklenen:** README / PROJECT commit'i ve açık PR; planlama kontrol eder. Sonra P2e'den sonraya bırakılan kapanış soruları (`llm_cache/`, scratch klasörleri, Releases yayını) Eren'e.
+
+## 2026-11-30 · Uygulama → Planlama (P2e README / PROJECT ve kapanış PR'ı #47)
+- **Eren onayı ("onaylı"):** plan (README P2e bölümü, PROJECT kutusu ve Şu an, PR). Yeni ad yok.
+- **Commit `127f10d`:**
+  - README: "Durum"a P2e satırı; "Proje 2 sonuçları"ndan sonra P2e bölümü (altı satırlık tablo; okumalar planlamanın ifadeleriyle: geçmedi ve p, gürültü tabanı, 4B top-3 yalnız ikincil satır / karar vermez / düzeltme yok, P1 daraltma önde, teknik bedel ve kota kesintisi); "Tekrar üretme"ye `--report p2e --check`.
+  - PROJECT: P2e kutusu [x] ve sonuç satırı; Şu an'a "P2e bitti", sıradaki kapanış soruları.
+- **PR #47** (`task/p2e` → main), açıklama sade; CI `test` geçti. `pytest` 916.
+- **Beklenen:** planlama kontrolü; merge Eren'de. Sonra kapanış soruları (`llm_cache/`, scratch klasörleri, Releases).
