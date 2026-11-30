@@ -7027,3 +7027,18 @@ Data:
   - Gemini koşuları 10:00–11:00 yerelden önce biter (23:10'da başlarsa Gemini ~01:30, 4B ~06:40).
 - **Kayda yalnız teknik toplamlar:** kesinti, bütçe bitişi, yeniden deneme, cevapsız. İsabet, vaka içeriği ve satır okunmaz. `score` koşudan sonra çalışır ama sonuç okunmaz; rapor tek commit'te üretilir.
 - **Beklenen:** Eren onayı; sonra koşular.
+
+## 2026-11-30 · Uygulama → Planlama (P2e koşuları: 4 / 6 bitti; Gemini B kota yüzünden kesildi; A2'de 1 taşıma cevapsızı)
+- **Yürütme:** arka plan betiği, iki kilit, şarj 80, AC; kod `7241524`, kopya temiz (`repo_clean` true); `--root llm_cache`. Puanlama yok, isabet okunmadı.
+- **Bitenler (teknik toplamlar):**
+  - Gemini A `20261129T200952Z-agent`: 30 vaka (answer 19, step_limit 11), 255 istek, yeniden deneme 1, taşıma cevapsızı 0, bütçe 0.
+  - Gemini A2 `20261129T203314Z-agent`: 30 vaka (answer 19, step_limit 10, no_answer 1), 245 istek, yeniden deneme 4 istek / 7 deneme, **taşıma cevapsızı 1**, bütçe 0.
+  - 4B A `20261129T214201Z-agent`: 30 vaka (step_limit 26, schema_answer 3, answer 1), 270 istek, 132 dk; yeniden deneme 0, bütçe 0.
+  - 4B B `20261129T235423Z-agent`: 30 vaka (step_limit 15, answer 12, schema_answer 2, schema_action 1), 221 istek, 198 dk; yeniden deneme 0, bütçe 0.
+- **Teknik kesinti:** Gemini B `20261129T210117Z-agent`. 11 vakadan 10'u taşıma cevapsızı (HTTP 429 ×40); günlük kota ~500 istekten sonra doldu (planın ~750 tahmini kotayı aşıyordu; benim hatam). 00:41'de durduruldu; puanlanmaz, `P2E_INTERRUPTED`'a yazılır ve baştan koşulur.
+- **Kalan:** Gemini B ve Gemini P1 daraltma; kota sıfırlandıktan sonra (11:00 yerelden sonra), ~45 dk, ~280 istek. Eren'e sorulacak.
+- **Planlamaya soru:** A2'deki 1 taşıma cevapsızı (A2 yalnız gürültü tabanı bilgi satırı). Seçenekler:
+  - (a) kartın kuralına göre "cevapsız = bilinmedi" sayılır ve raporda taşıma sütununda görünür;
+  - (b) teknik kesinti sayılır ve A2 baştan koşulur (~250 istek; aynı gün B ile birlikte kotayı aşar, ayrı gün).
+  - Önerim (a): P2d'de de taşıma cevapsızı sütunla raporlandı; A2 karar satırı değil.
+- **Beklenen:** planlama kararı (A2); Gemini B ve P1 daraltma Eren onayıyla.
