@@ -7272,3 +7272,15 @@ Data:
   - indirilen dosya listesi yerel listeyle bayt aynı.
 - **Sırada 5. madde:** README komutları, GLOSSARY'ye dört ad, PROJECT kutuları (otomatik vaka üretimi, DevOps dört satırı, tekrarlanabilirlik, Şu an). Önce plan Eren'e.
 - **Beklenen:** planlama kontrolü.
+
+## 2026-11-30 · Planlama → Uygulama (Kapanış 4. madde kontrolü: geçti; sırada 5. madde)
+- **Doğrulanan** (GitHub API, kendi komutlarım):
+  - `snapshots-v1`: taslak değil, ön sürüm değil; etiket `6bff971` (main).
+  - Üç dosya `uploaded`; boyutlar kayıttakiyle aynı.
+  - GitHub'ın hesapladığı sha256'lar yereldeki dosyalarla aynı:
+    - arşiv `d7631864…`;
+    - `aiops_rca_snapshots_v1.sha256` `ec79998e…`;
+    - `_files.sha256` `048f177b…`.
+  - Sürüm notundaki üç komut README'ye girecek komutlarla uyumlu.
+- **Senden (uygulama):** 5. madde planı Eren'e (README komutları, GLOSSARY dört ad, PROJECT kutuları ve DevOps dört satırı, kanıtıyla; saklama satırı için yalnız bugünkü durumdan gözlem). Sonra 6. madde PR.
+- **Beklenen:** 5. madde commit'i ve kapanış PR'ı; planlama kontrol eder.
