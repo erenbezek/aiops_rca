@@ -16,7 +16,8 @@ Logların dışarı çıkamadığı bir ortamda küçük lokal model, doğru des
 kök neden analizinde ne kadar iş görür?
 
 ## Bitti sayılması için
-- [ ] Otomatik vaka üretimi: enjekte et → kaydet → temizle (gece boyu çalışabilir)
+- [x] Otomatik vaka üretimi: enjekte et → kaydet → temizle (gece boyu çalışabilir)
+  - Kapanış (2026-11-30): koşucu `tools/scenario_runner.py incidents` (korumalar, enjeksiyon, geri alma ve doğrulama, snapshot, etiket, sızıntı taraması) + `deploy/systemd/aiops-incidents@.service`; tek komutla başlar. P2e'nin iki gecesi gözetimsiz koştu (2026-11-28 04:28–13:21, 2026-11-29 06:11–15:03): 34 / 34 geçerli, kesinti 0, kalıntı 0.
 - [x] En az 30 vakalık snapshot seti; bir kısmı geliştirmede hiç görülmemiş test seti
   - V3 (2026-10-30): 36 geçerli vaka, dev 18 / test 18. Testte 5 birim geliştirmede hiç görülmedi (ayrılan). Düşen 4 giriş ve boşluklar DECISIONS 2026-10-30'da.
 - [x] Sonuç tablosu: baseline'lar, `small_local_model` / `large_api_model` × ham log / daraltma
@@ -32,8 +33,9 @@ kök neden analizinde ne kadar iş görür?
   - Tam tarama (planlama, 2026-11-28): `aiops_rca.leakage.scan_model_view` (commit `98ed9ad`) bütün snapshot'larda; taranan 74 / etiket 74, okuma hatası 0, bulgu 0 (yalnız toplamlar görüldü; ölçüt taramadan önce yazıldı). Ayrıca vaka hattı her vakada, P2 ajan koşuları araç çıktılarında taradı (0); sızıntı testi CI'da.
 - [x] Vaka çeşitliliği: set en az zincirleme hata, sessiz hata (log yok, sadece metrik) ve yanıltıcı gürültü içeriyor
   - V3 test: cascading 17, silent 8, partial 3, noisy 1. Dev: cascading 17, silent 10, partial 3, noisy 2.
-- [ ] Tekrarlanabilirlik:
+- [x] Tekrarlanabilirlik:
   - Not (P1e): seviye 1 P1 için tamam; CI tabloyu kayıtlardan yeniden üretip bayt aynı buluyor (`tests/test_results.py`). Seviye 2 proje sonunda.
+  - Kapanış (2026-11-30): seviye 1 altı `--check` (P1, P1 / P2 hata analizleri, P2d, P2e) CI'da bayt aynı. Seviye 2 `snapshots-v1` (108 vaka, 0,97 GB, tek parça): yayından önce tarama (anahtar 0, ev dizini 0; makine adı olduğu gibi, Eren kararı), gidiş-dönüş (432 dosya sha256 aynı, `--check`'ler ve yeniden puanlama açılan kopyadan bayt aynı), indirme sonrası sha256 aynı.
   - Seviye 1 (her makinede ve CI'da): Sonuç tablosu, repodaki resmî koşu cevapları + etiketler + baseline çıktılarından tek komutla yeniden üretilir
   - Seviye 2 (deneyi baştan koşmak): Tam snapshot seti proje sonunda GitHub Releases'te sıkıştırılmış olarak yayınlandı
 - [x] Sonuç tablosu geliştirme ve test setini yan yana gösteriyor
@@ -41,7 +43,8 @@ kök neden analizinde ne kadar iş görür?
 - [x] Hata analizi: başarısız vakalar 12'li hata sınıflandırmasıyla etiketlendi (arXiv 2602.09937)
   - Not (P1e): kısmen. Yalnız dev (29 satır) ve 12 tuzağın P1'e uyan 6'sı (T1–T6); Eren 10 satırı doğruladı (`results/p1_error_summary.md`). Test analizi ve 12'nin tamamı P2'de (DECISIONS 2026-11-04).
   - P2d (2026-11-18): P1 test başarısızları 54 satır, P1e'nin 6 sorusuyla (`results/p1_test_error_summary.md`); ajan test ıskaları 22 satır, P2'nin 12 sorusuyla (11'i uygulanır, T10 uygulanamaz; `results/p2d_error_summary.md`). İkisinde de Eren doğrulaması: 1. tur düştü, yeniden etiketleme, 2. tur (örneklem dışı satırların tümü) geçti. Okuma düzeltmesi DECISIONS 2026-11-18. Sınır: dev P1e T1 etiketleri eski okumayla (dev ↔ test T1 doğrudan karşılaştırılamaz).
-- [ ] DevOps kontrol listesi dolduruldu (aşağıda)
+- [x] DevOps kontrol listesi dolduruldu (aşağıda)
+  - Kapanış (2026-11-30): her satır kanıtıyla dolu; saklama satırı "kısmen" (Prometheus'ta silme gözlendi, Jaeger ve OpenSearch'te gözlenmedi).
 - [x] Proje 2 (ajan): Proje 1 bittikten sonra
   - Ajan aynı vakalarda hem dosyadan hem canlı izleme sisteminden (Prometheus, Jaeger, OpenSearch) koşuldu, iki satır tabloda yan yana
   - Aynı araç çağrılarının dosya ve canlı çıktıları karşılaştırıldı, farklar açıklandı
@@ -57,10 +60,10 @@ Proje sonunda her satır için: gerçekten yaptım mı?
 | Beceri | Projede nerede | Yapıldı |
 |---|---|---|
 | Dockerfile, imaj oluşturma | Kendi Python servisim | [x] quote-gateway ve netem: sabit taban (digest) ve sabit bağımlılıklar, root olmayan kullanıcı; CI'da derleme ve kontrol (`pip freeze` = requirements, `tc -V`), GHCR'da açık paket, koşular digest'le |
-| OTel instrumentation | Kendi Python servisim | [ ] |
-| Docker Compose, kaynak limitleri | OTel Demo yığını | [ ] |
-| Telemetri hattı (collector) | Sızıntı süzmesi, dosyaya ve izleme sistemine çift çıkış | [ ] |
-| Kalıcı depolama, saklama süresi | Jaeger diske, Prometheus/OpenSearch saklama | [ ] kısmen: isimli volume, Jaeger diske, 7 gün + boyut sınırları, canlı = dosya doğrulandı; saklamanın silmesi henüz gözlenmedi |
+| OTel instrumentation | Kendi Python servisim | [x] quote-gateway: `opentelemetry-instrument` (sıfır kod; Flask, requests, loglar ve iz–log bağı), OpenFeature izleme kancası; OTel paketleri demodaki sürümlere sabit (`services/quote-gateway/requirements.txt`), `OTEL_SERVICE_NAME` ve kaynak öznitelikleri compose'ta; izleri, metrikleri ve logları vakalarda görünüyor |
+| Docker Compose, kaynak limitleri | OTel Demo yığını | [x] `deploy/otel-demo/compose.extras.yaml` (upstream değişmeden üstüne): bellek sınırları product-catalog 64M (yavaşlığın kökü 20M'di), quote-gateway 128M, Jaeger 2500M; log sınırı json-file 5 MB × 2; portlar yalnız `127.0.0.1`; isimli volume'ler; imaj sürümleri sabit |
+| Telemetri hattı (collector) | Sızıntı süzmesi, dosyaya ve izleme sistemine çift çıkış | [x] `deploy/otel-demo/otelcol-config-extras.yml`: üç hatta `filter/sim_world` (flag / flagd / load-generator izleri), iz ve log hatlarında ayrıca `transform/scrub`; her hat hem izleme sistemine (Jaeger, Prometheus, OpenSearch) hem dosyaya (`file/traces`, `file/metrics`, `file/logs`); `--raw` süzülmemiş kopya, `--live` span metrikleri. Sızıntı taraması vaka hattında ve tam sette 0 |
+| Kalıcı depolama, saklama süresi | Jaeger diske, Prometheus/OpenSearch saklama | [ ] kısmen: isimli volume, Jaeger diske (badger, TTL 7 gün), Prometheus 7 gün + 2 GB, canlı = dosya doğrulandı. Kapanış gözlemi (2026-11-30, yalnız bugünkü durum): Prometheus volume'ü 2026-10-25'ten beri yazılıyor, en eski blok 2026-11-25 → 7 günden eski veri silinmiş (gözlendi). Jaeger ve OpenSearch'te silme gözlenmedi |
 | PromQL, Jaeger ve log sorguları | Snapshot kaydedici, ajan araçları | [x] P2a (2026-11-12): Jaeger API v3 araması (zaman dilimleme, derinlik sınırında bölme) ve tek iz, OpenSearch sorguları (sayfalama, servis süzgeci), Prometheus ham aralık sorguları; canlı = dosya doğrulandı (`results/p2a_compare.md`). Canlı demo (2026-11-27): PromQL işlevleri (`rate`, `histogram_quantile`, `sum by`) Grafana panosunda ve panel denetiminde `query_range` ile |
 | Linux ağ/kaynak hataları (tc netem, CPU/bellek, kill) | Hata enjeksiyonu | [x] tc netem (gecikme, kayıp; kendi yardımcı imajla), CPU sınırı, durdurma, dondurma; uygula, geri al, doğrula; bellek sınırı denendi, bu demoda belirti vermediği için çıktı (INCIDENT_CATALOG) |
 | Otomasyon betikleri | Gece boyu vaka üretim hattı | [x] koşucu (`scenario_runner.py incidents`: korumalar, enjeksiyon, geri alma ve doğrulama, snapshot, etiket) ve systemd birim şablonu (`deploy/systemd/aiops-incidents@.service`): tek komutla başlar; `systemctl stop`'ta yarıdaki vaka temizlenir (SIGTERM → hata geri alınır, flag kapanır, demo kapanır); kapanmada ya da oturumdan çıkışta temizlik kesilir (kullanıcı yöneticisi 5 sn verir), sonraki koşu kalıntı denetiminde başlamaz; zamanlayıcı yok |
@@ -122,3 +125,4 @@ Canlı demo kartı yazıldı (`task/canli-demo`, HANDOFF 2026-11-18). Kartın ka
 Canlı demo bitti (`task/canli-demo`, 2026-11-27): product-catalog yavaşlığının kökü 20M bellek sınırı (64M'e çıktı); Grafana panosu; `tools/live_demo.py run` / `serve` (FastAPI, `127.0.0.1`); canlı demo katmanı `up --live` (span metrikleri 15 sn). Kabul koşusu 8 demo (D1 ×2, D2, D3, D4 ×3, D5 4B): ölçüt 1–5 sekiz demonun hepsinde, 7 (4B bellek) ve 8 (arayüzden uçtan uca) kendi demolarında tuttu (iki deneme enjeksiyondan önce korumada durdu, sayılmadı: 22 konteyner; uyku kilidi adı); panel ölçütü D4 dışında hatanın kendi belirtisiyle tuttu, D4 (`paymentFailure_10pct`, ~30 istek / 10 dk) üç denemede panelde görünmedi (README sınırları, DECISIONS 2026-11-27). Sıradaki: Eren kararları (`paymentFailure_10pct` kabul listesinde kalsın mı, sahipsiz volume'ler, `llm_cache/` denemeleri, `analysis/` klonları, scratch klasörleri, `task/p2d` dalı), kapanış işleri, en sonda P2e.
 Kapanış işleri bitti (`task/demo-liste`, 2026-11-28): `paymentFailure_10pct` demonun listesinden çıktı (`DEMO_EXCLUDED`); sızıntı tam taraması 74 / 74 snapshot, 0 bulgu; 17 adsız Docker volume, iki kasıtlı-kırmızı klonu (`analysis/p2b_red`, `p2d_red`) ve `task/p2d`, `task/kapanis` dalları silindi; README'ye volume ve yerel yol notları. Sıradaki: P2e kartı (planlama; aday ve geçme ölçütü önce Eren'e). P2e'den sonra: `llm_cache/`, scratch klasörleri, snapshot setinin Releases'te yayını.
 P2e bitti (`task/p2e`, 2026-11-30): 30 yeni vaka (set `p2e`, iki gece, 34 / 34 geçerli, ilk 30 ana blok); altı koşu (Gemini A, A2, B, P1 daraltma; 4B A, B), bir kota kesintisi puanlanmadı ve baştan koşuldu; sızıntı 0. Birincil ölçüt geçmedi (Gemini top-1 20 ↔ 17, p = 0,58); donmuş P2 ajanı tek ajan satırı kalır (`results/p2e.md`, CI bayt aynı). Sıradaki: kapanış soruları (`llm_cache/`, scratch klasörleri, snapshot setinin Releases'te yayını).
+Kapanış bitti (`task/kapanis-2`, 2026-11-30): snapshot seti `snapshots-v1` olarak GitHub Releases'te (108 vaka, 0,97 GB; yayından önce tarama, gidiş-dönüş ve indirme doğrulaması geçti); README'de indirme / doğrulama / açma komutları; otomatik vaka üretimi, tekrarlanabilirlik ve DevOps listesi kutuları kanıtıyla kapandı (saklama satırı kısmen: Prometheus'ta silme gözlendi). `llm_cache/` kalır. Sıradaki: PR birleşince oturum scratch klasörlerinin silinmesi (planlama, açık oturum kalmayınca).

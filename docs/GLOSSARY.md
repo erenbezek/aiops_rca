@@ -398,3 +398,7 @@ Sadece Eren'in onayladığı isimler.
 | `_p2e_main_block` | `cases.py` iç işlevi: geçerli `p2e` etiketlerinden üretim sırasıyla (`run.times.start`) ilk `P2E_MAIN_N`'in kimlikleri; `_labels` üzerinden `run`, `score`, rapor aynı seçimi görür (Eren onaylı 2026-11-29) |
 | `P2E_RUNS`, `P2E_INTERRUPTED` | `tools/agent_report.py`: P2e'nin altı koşusu (anahtar → klasör, etiket; `gemini_a`, `gemini_a2`, `gemini_b`, `gemini_p1_narrowed`, `qwen_a`, `qwen_b`) / P2e koşularının teknik kesintileri (puanlanmaz) (Eren onaylı 2026-11-29) |
 | `build_p2e`, `render_p2e` | `tools/agent_report.py`: `--report p2e` hesabı (kayıt denetimi, birincil / ikincil / bilgi satırları, yalnız toplamlar) ve metni (Eren onaylı 2026-11-29) |
+| `snapshots-v1` | GitHub Releases sürüm etiketi: 108 vakanın snapshot seti (tekrarlanabilirlik seviye 2), etiket main `6bff971` (Eren onaylı 2026-11-30) |
+| `aiops_rca_snapshots_v1.tar.zst` | `snapshots-v1` arşivi: `~/cerebrum2/snapshots` ağacı, `tar` (sahip 0/0, ada göre sıralı) + `zstd -19`; 2 GB'ı aşarsa `.part-aa`, … (Eren onaylı 2026-11-30) |
+| `aiops_rca_snapshots_v1.sha256` | arşivin (ya da parçalarının) sha256 listesi (Eren onaylı 2026-11-30) |
+| `aiops_rca_snapshots_v1_files.sha256` | açılan ağaçtaki her dosyanın sha256 listesi (`./inc-…/…`, 432 satır) (Eren onaylı 2026-11-30) |
