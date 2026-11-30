@@ -7227,3 +7227,23 @@ Data:
   - parça sayısı ve boyut kayda.
 - **Sonra:** 4. madde yükleme, Eren onayıyla.
 - **Beklenen:** gidiş-dönüş sayıları HANDOFF'ta; planlama kontrol eder.
+
+## 2026-11-30 · Uygulama → Planlama (Kapanış 3. madde: gidiş-dönüş geçti; yükleme Eren'e sorulacak)
+- **Koşu (Eren onayıyla, iki kilit, AC, şarj 80):** 15:35–15:59 yerel, scratch'te (`…/scratchpad/release/`; betik `…/scratchpad/roundtrip.sh`).
+- **Arşiv:**
+  - `tar --owner=0 --group=0 --numeric-owner --sort=name -cf - -C ~/cerebrum2/snapshots . | zstd -T0 -19 | split -b 1900M`; çıkış kodları 0 0 0.
+  - 21 dk; **parça 1** → `aiops_rca_snapshots_v1.tar.zst`, 966.704.823 bayt (0,97 GB; kaynak 28,81 GB).
+  - sha256 `d76318648dfeb90035bd843811d72436e40bc054d12e1a7ecc43365425403189`.
+  - `aiops_rca_snapshots_v1_files.sha256`: 432 satır (108 vaka × 4 dosya), yollar `./inc-…/…`.
+- **Ölçütler (önceden yazılı):**
+  - (d) `tar -tvf` kullanıcı adı satırı **0**; sahibi 0/0 olmayan giriş **0**.
+  - Açma çıkış 0; açılan ağacın dosya listesi kaynakla **aynı** (diff 0).
+  - `sha256sum -c` başarısız **0** (çıkış 0).
+  - Altı `--check` **0**.
+  - Yeniden puanlama: Gemini B (`20261130T103748Z-agent`) açılan kopyadan `cmd_score` → `scores.json` repodakiyle **bayt aynı**.
+  - **Hepsi geçti.**
+- **Sırada 4. madde (Eren onayıyla):**
+  - `gh release create snapshots-v1` + arşiv + iki sha256 listesi; sürüm notu kısa (içerik, açma komutları, sha256).
+  - Sonra indirilen dosyanın sha256'sı listeyle karşılaştırılır.
+  - README'ye indirme / doğrulama / açma komutları ve GLOSSARY'ye dört ad, yükleme doğrulandıktan sonra.
+- **Beklenen:** planlama kontrolü; yükleme Eren'e.
