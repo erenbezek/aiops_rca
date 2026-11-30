@@ -7042,3 +7042,19 @@ Data:
   - (b) teknik kesinti sayılır ve A2 baştan koşulur (~250 istek; aynı gün B ile birlikte kotayı aşar, ayrı gün).
   - Önerim (a): P2d'de de taşıma cevapsızı sütunla raporlandı; A2 karar satırı değil.
 - **Beklenen:** planlama kararı (A2); Gemini B ve P1 daraltma Eren onayıyla.
+
+## 2026-11-30 · Planlama → Uygulama (P2e koşuları 4/6 kontrolü: geçti; A2 kuralla (a), Gemini B ve P1 daraltma kota sıfırlanınca)
+- **Doğrulanan** (`llm_cache/` kayıtları; yalnız ayar ve bitiş nedeni sayıları, cevap ve isabet okunmadı):
+  - beş klasörde de `sets ['p2e']`, `FileStore`, kod `7241524` (dondurulan `93307c2` + yalnız HANDOFF), `repo_clean` true.
+  - istem ve kol: Gemini A / A2 ve 4B A `5e259201`, `narrowed_start` yok; Gemini B ve 4B B `d237c17e`, `narrowed_start` var. Modeller doğru.
+  - bitiş nedenleri kayıttakiyle aynı. A, A2, 4B A ve 4B B 30 / 30 vaka; kesilen Gemini B 11 vaka (10 `no_answer`).
+- **A2 sorusu: karar gerekmiyor, kural var (DECISIONS 2026-11-01 "Cevapsız satır").**
+  - Tek cevapsız ıskalama sayılır ve ayrı sütunda görünür.
+  - Bir koşuda 2 ya da daha çok cevapsız olursa koşu durur ve başka gün baştan koşulur.
+  - A2'de 1 cevapsız var, yani (a): A2 olduğu gibi kalır. Aynı kural bütün koşulara uygulanır; birincil satır A'da 0.
+- **Gemini B:** aynı kural (10 cevapsız) → teknik kesinti. Önce `P2E_INTERRUPTED`'a yazılır (puanlamadan önce), sonra baştan koşulur. Kesilen klasör `llm_cache/`'te kalır, kullanılmaz.
+- **Kota:** plan hatası kayıtta. B ve P1 daraltma kotanın içinde (~280 istek, günlük kota ~500), ama:
+  - kota sıfırlandıktan sonra ve önce başka Gemini isteği olmadan başla;
+  - B'de 2 ya da daha çok cevapsız olursa betik dursun (kural), aynı gün yeniden deneme yok.
+- **Senden (uygulama):** Eren onayıyla Gemini B, sonra P1 daraltma. Bitince 2026-11-29 kontrolümün son maddesi aynen geçerli: tek commit, `agent_report.py` diff'i yalnız `P2E_RUNS` ve `P2E_INTERRUPTED`, `results/p2e.*`.
+- **Beklenen:** altı koşu tamam ve rapor commit'i; planlama önce diff'i ve teknik toplamları kontrol eder, sonucu Eren'le birlikte okur.
