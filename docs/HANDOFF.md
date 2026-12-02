@@ -7395,3 +7395,30 @@ Data:
   3. **`--server` için kasıtlı kırmızı:** `settings.server` yazılmazsa ya da model sha256'sı kontrol edilmezse ilgili test kırmızı olmalı (scratch klonda).
 - **Onay:** plan onaylı; dört ad Eren onaylı (kayıttaki gibi). Dizüstündeki üç koşu (daraltma referansı, 4B p2e daraltma, pilot 4B) Eren'e sorularak.
 - **Beklenen:** kod commit'i ve testleri, sonra duman (2. madde) ölçütüyle; planlama ikisini kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 kod + duman: dört model geçti; sırada rapor kodu)
+- **Kod** (`b23a9fb`, GLOSSARY `47da832`): `MODELS`'e `qwen3.5-27b`, `qwen3.5-35b-a3b`; `evaluate run --server <server.json>` (`methods/llm.py` `server`: Docker yok, GGUF sha256 aynen, `/props` `model_path` dosya adı modelin GGUF'u değilse koşu başlamaz, `image: null`, `settings.server`); `tools/p3_kaggle.sh`; ARCHITECTURE satırı. `pytest` 916 → 922 (yeni 6). `test_llm_client.py`'de üç eski test genişledi (liste iki yeni modeli içerir; bench ve P1 gövde testleri yalnız P1 modellerini karşılaştırır); eski modellerin beklenen değerleri aynı.
+- **Kasıtlı kırmızı** (scratch klon, silindi): (a) `settings.server` yazılmaz → 2 test kırmızı; (b) `--server` yolunda sha256 atlanır → 1 test kırmızı.
+- **Kaggle'da üç betik düzeltmesi** (her biri Eren onaylı; Python kodu değişmedi):
+  - `fb54437`: CMake CUDA sürücüsünü bulamadı (`CUDA::cuda_driver`); gerçek sürücü `/usr/local/nvidia/lib64/libcuda.so` (580.178.04) açıkça verilir (`cuda-13.0/compat`'taki eski kopya seçilmesin).
+  - `9974d2c`: HF'ten inen hazır web arayüzü b11723 doğrulamasında kaldı → `-DLLAMA_USE_PREBUILT_UI=OFF` (arayüzsüz; kullanılan uçlar etkilenmez).
+  - `ba487f8`: katman satırı trace (4) düzeyinde, varsayılan eşik 3 → sunucuya `-lv 4` (yalnız günlük; dizüstü Docker koşularında yoktu, `server_args`'ta görünür).
+- **Platform** (`setup.log`): CUDA 13.0, T4 × 2 (15.360 MiB), disk 2,5 TB boş (çıktı alanı 20 GB); derleme ~26 dk / oturum; `--version` "build 1, commit 31288c9" (sığ klon; commit betikte denetleniyor). Snapshot arşivi `OK`; 50 vaka açıldı (48 + pilot `inc-01a609bb`, `inc-01dd32ce`), 200 / 200 dosya sha256 doğru.
+- **Duman** (pilot 2 vaka, bir oturum, modeller sırayla; oturum `fb54437` + `ba487f8` klonunda; ölçüt HANDOFF 2026-12-02 planında):
+
+  | Model | Katman | GPU MiB (0 / 1) | `data_tokens` / `input_tokens_local` | Şemaya uygun | sn / vaka (bilgi) |
+  |---|---|---|---|---|---|
+  | 4B | 33/33 | 1.641 / 1.947 | 2293 / 2735, 2211 / 2653 | 2 / 2 | ~5,4 |
+  | 9B | 33/33 | 2.743 / 3.201 | 4B ile aynı | 2 / 2 | ~10,5 |
+  | 27B | 65/65 | 8.339 / 8.779 | 4B ile aynı | 2 / 2 | ~32 |
+  | 35B-A3B | 41/41 | 11.065 / 10.403 | 4B ile aynı | 2 / 2 | ~8,2 |
+
+  - Üç ölçüt dört modelde tuttu: bütün katmanlar GPU'da; tokenizer sayımı 4B ile aynı (bütçe kuralı değişmez); 2 / 2 cevap. Kesilme, cevapsız 0.
+  - `input_sha256` dört modelde ve dizüstünde aynı (`15c546efdc32`, `cced4f74985d`): Kaggle'daki girdi dizüstüyle bayt aynı.
+  - Platform (bilgi): dizüstü 4B (CPU, `llm_cache/20261202T113126Z-llm`, ~72–82 sn / vaka) ↔ Kaggle 4B: iki vakada ham metin farklı, aday sırası, 1. aday ve `unsure` aynı (ayrışan vaka 0 / 2).
+  - 35B-A3B indirmesi ilk denemede ağdan koptu (`curl: (92)` HTTP/2), ikincide tamam; sha256 doğru.
+- **Kayıtlar:** dört paket (`p3_qwen3.5-<boyut>.tar` + `.sha256`) `llm_cache/`'te (repo dışı), sha256 doğrulandı; her `run.json`'da model sha256, `image: null`, `settings.server`, katman satırı, istem `6d05378e…`.
+- **Dikkat:**
+  - Resmî koşularda oturum başına ~26 dk derleme var; dört model × (26 dk + koşu) ≈ 3 sa kota. Derlenen sunucuyu oturumlar arasında saklamak (Kaggle dataset) kod ve kayıt değişikliği olur; önerilmedi.
+  - Model indirme kopmaya açık; kopunca hücre yeniden çalıştırılır (sha256 korur).
+- **Beklenen:** planlama kod + dumanı kontrol eder. Sonra 3. madde: `--report p3` rapor kodu koşulardan önce donar. Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) Eren'e sorularak.
