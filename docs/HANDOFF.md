@@ -7451,3 +7451,14 @@ Data:
   - vaka başına sonuç yok.
 - **Sonra:** resmî koşular donmuş commit'le, her oturumda tek model. Dizüstündeki koşular (4B p2e daraltma ~35 dk, daraltma referansı) başlamadan Eren'e sorulur.
 - **Beklenen:** rapor kodu ve testleri (sahte koşu klasörleriyle); planlama kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 3. madde: rapor kodu dondu, `66b40af`)
+- **Onay notu (önceki kayda):** dizüstü pilot 4B koşusu (`llm_cache/20261202T113126Z-llm`, ~3 dk) Eren onayıyla başladı ("başlat", 2026-12-02).
+- **Rapor kodu** (`66b40af`, `tools/agent_report.py` `--report p3`; GLOSSARY ayrı commit, adlar Eren onaylı):
+  - `P3_RUNS` (boş; klasörler koşulardan sonra): `kaggle_27b`, `kaggle_4b`, `kaggle_9b`, `kaggle_35b_a3b`, `laptop_4b` (iki klasör: P1e test `20261104T200033Z-llm` + p2e koşusu), `narrowing`. Boşken rapor üretilmez.
+  - Kart denetimi (`_p3_check_run`): set ⊆ {test, p2e}; LLM satırında yöntem `llm`, model, `narrowed`, takma adsız, istem `6d05378e…`; Kaggle'da `image` boş ve `server.platform == kaggle`, `server.model` aynı; dizüstünde Docker imajı ve `server` yok; daraltma satırında yöntem `narrowing`. Her satır tam 48 vaka (test + p2e ana blok), klasörler arası tekrar yok.
+  - Birincil: 27B ↔ Kaggle 4B top-1, `paired` / `sign_test`, geçer = p < 0,05 ve 27B lehine. İkincil: 27B ↔ daraltma top-1, 27B ↔ 4B top-3. Bilgi: 9B / 35B-A3B satırları, platform (Kaggle 4B ↔ dizüstü 4B top-1 / top-3 ayrışan vaka), hız (ortanca / ortalama sn, donanım), teknik (kesinti, şema dışı, cevapsız, bütçe aşımı, boş girdi). Vaka kimliği yok.
+  - Gerçek kayıtla denetim: P1e dizüstü 4B test koşusu ve P1e test daraltma koşusu kart denetiminden hatasız geçiyor.
+- **Testler:** `pytest` 922 → 941 (`tests/test_agent_report_p3.py`, 19); eski testler değişmedi. Kasıtlı kırmızı (scratch, silindi): (a) "27B lehine" şartı yok → 1; (b) vaka kümesi denetimi yok → 1; (c) Kaggle `server` denetimi yok → 2.
+- **Sırada (4. madde, Eren onayıyla):** resmî koşular donmuş commit'le (`66b40af` ya da sonraki docs commit'i; kod aynı), her Kaggle oturumunda tek model (`setup`, `model`, `serve`, `run <etiket> test,p2e`, `pack`). Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) başlamadan Eren'e sorulur. Puanlama yerelde `evaluate score --final-test`; planlama yalnız toplamları görür.
+- **Beklenen:** planlama rapor kodunu kontrol eder.
