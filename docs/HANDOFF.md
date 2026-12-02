@@ -7348,3 +7348,36 @@ Data:
   - GPU'nun hesabı CPU'dan birkaç cevapta farklı olabilir; 4B'nin Kaggle'da yeniden koşulmasının nedeni bu.
   - Bulguda isabet "şu boyuttaki açık model" diye, hız "bilgi, Kaggle T4" diye yazılır.
 - **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 1. madde: Kaggle planı; kod yok; dört ad Eren onaylı)
+- **Akış** (`tools/p3_kaggle.sh` alt komutları; defter yalnız betiği çağıran birkaç hücre, repoya girmez, hücreler betiğin başında yazılı):
+  1. Hazırlık: ilk hücre `df -h` ve `nvidia-smi` kayda; repo (açık) `task/p3`'ün donmuş commit'iyle anahtarsız klonlanır; `pip install -e .`, yeni bağımlılık yok.
+  2. llama.cpp `b11723` (commit `31288c9c6`, dizüstü imajıyla aynı) kaynaktan: `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75`, yalnız `llama-server`; oturum başına ~10–20 dk (tahmin).
+  3. Snapshot: `snapshots-v1` (0,97 GB) indirilir, arşiv sha256 doğrulanır; yalnız 48 + 2 pilot vaka açılır (`tar … ./inc-…`; 48 vaka yerelde 12,95 GB), dosyalar `_files.sha256`'nın bu vakalara düşen satırlarıyla doğrulanır.
+  4. Model: `unsloth/Qwen3.5-<boyut>-GGUF` sabit commit'ten anahtarsız, `~/cerebrum2/models/`'e; `_checked_gguf` sha256 uyuşmazsa koşu başlamaz (değişmiyor).
+  5. Sunucu: `llama-server` dizüstü ayarlarıyla (`-c 8192 -t 4`, port 8081) + yalnız GPU: `-ngl 99 --split-mode layer -ts 1,1`; 4B dahil her model aynı ayarla iki T4'e bölünür.
+  6. Koşu: `python -m aiops_rca.evaluate run --method llm --model <etiket> --level narrowed --sets test,p2e --final-test --server server.json`.
+  7. Sonuç: koşu klasörü `/kaggle/working/p3_<etiket>.tar`, sha256 defterde; Eren Output'tan indirir; uygulama yerelde sha256 doğrular, `eval_responses/`'e açar, puanlama yerelde `evaluate score --final-test`.
+- **Modeller** (HF API, 2026-12-02):
+
+  | Etiket | Dosya | Repo commit | Boyut | SHA256 |
+  |---|---|---|---|---|
+  | `qwen3.5-27b` (birincil) | `Qwen3.5-27B-Q4_K_M.gguf` | `3221f178a6b842d04f1fb42f1c413534adcc0a6a` | 16,74 GB | `84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806` |
+  | `qwen3.5-35b-a3b` (bilgi) | `Qwen3.5-35B-A3B-Q4_K_M.gguf` | `bc014a17be43adabd7066b7a86075ff935c6a4e2` | 22,02 GB | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
+
+  4B ve 9B'nin HF commit'i `LOCAL_MODEL_BENCH.md` ile aynı (`e87f176…`, `3885219…`).
+- **Kod değişikliği:**
+  1. `llm_client.MODELS`'e iki giriş (yukarıdaki sha256'larla).
+  2. `evaluate run --server <server.json>`: betiğin yazdığı dosya (adres, llama.cpp commit'i, derleme bayrakları, sunucu argümanları, GPU adları); kod Docker açmaz, o adrese bağlanır (`llm_method`'un `base` parametresi var); `run.json`'da `image` boş, `settings.server` dosyanın içeriği. Neden: Kaggle'da Docker yok; değişiklik olmadan `run.json` yanlış imaj digest'i yazardı.
+  3. CI testi: sahte sunucuyla `--server` yolu, iki yeni sha256 girişi.
+  - İstem, şema, `max_tokens`, sıcaklık, bütçe ve sayım aynı.
+- **Duman ölçütü** (2. madde, önceden yazılı; pilot 2 vaka):
+  - 27B iki T4'te sağlıklı açılır, bütün katmanlar GPU'da, 2/2 cevap; değilse planlamaya.
+  - Tokenizer: aynı girdide (`input_sha256` aynı) 27B / 35B-A3B / 9B'nin `data_tokens` ve `input_tokens_local`'ı 4B ile aynı; farklıysa koşu yok, planlamaya.
+  - Bilgi: vaka başı süre; Kaggle 4B ↔ dizüstü 4B pilot cevap farkı (dizüstünde pilot daraltma 4B kaydı yok; 2 vaka dizüstünde koşulur, ~3 dk).
+- **Kota:** duman ~1,5 sa; dört model × 48 vaka ~1–1,5 sa / oturum; toplam ~6–8 sa (haftalık 30). Hız T4 bant genişliğinden çıkarım, ölçülmedi.
+- **Dikkat:**
+  - Kaggle disk alanı bilinmiyor: 13 GB snapshot + 22 GB model + derleme ≈ 37 GB; hazırlık hücresi ölçer. Yetmezse yedek: daraltma metni tokenizer'dan bağımsız (`narrowed_input`), girdiler dizüstünde üretilip yalnız metin gönderilir; yeni kod yolu olduğu için o zaman planlamaya.
+  - Dizüstünde: daraltma referansı (test + p2e, LLM'siz), 4B p2e daraltma (~35 dk), pilot 2 vaka 4B; her biri başlamadan Eren'e sorulur.
+- **Adlar (Eren onaylı, 2026-12-02):** `qwen3.5-27b`, `qwen3.5-35b-a3b`, `--server` (+ `server.json`), `tools/p3_kaggle.sh`. GLOSSARY'ye kod adımında ayrı commit'le.
+- **Beklenen:** planlama planı kontrol eder; onaydan sonra kod (2. madde öncesi).
