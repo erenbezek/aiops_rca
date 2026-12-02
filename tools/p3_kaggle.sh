@@ -51,7 +51,8 @@ CMAKE_FLAGS=(-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Rel
 LLAMA_DIR="$WORK/llama.cpp"
 SERVER_BIN="$LLAMA_DIR/build/bin/llama-server"
 PORT=8081
-SERVER_ARGS=(-t 4 -c 8192 --host 127.0.0.1 --port "$PORT" -ngl 99 --split-mode layer -ts 1,1)
+# -lv 4: yalnız günlük; kütüphanenin "offloaded N/N layers to GPU" satırı trace (4) düzeyinde, varsayılan eşik 3.
+SERVER_ARGS=(-t 4 -c 8192 --host 127.0.0.1 --port "$PORT" -ngl 99 --split-mode layer -ts 1,1 -lv 4)
 
 RELEASE_URL="https://github.com/erenbezek/aiops_rca/releases/download/snapshots-v1"
 ARCHIVE="aiops_rca_snapshots_v1.tar.zst"
