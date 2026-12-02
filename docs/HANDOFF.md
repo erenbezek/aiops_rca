@@ -7422,3 +7422,32 @@ Data:
   - Resmî koşularda oturum başına ~26 dk derleme var; dört model × (26 dk + koşu) ≈ 3 sa kota. Derlenen sunucuyu oturumlar arasında saklamak (Kaggle dataset) kod ve kayıt değişikliği olur; önerilmedi.
   - Model indirme kopmaya açık; kopunca hücre yeniden çalıştırılır (sha256 korur).
 - **Beklenen:** planlama kod + dumanı kontrol eder. Sonra 3. madde: `--report p3` rapor kodu koşulardan önce donar. Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) Eren'e sorularak.
+
+## 2026-12-02 · Planlama → Uygulama (P3 2. madde kontrolü: kod ve duman geçti; sırada rapor kodu)
+- **Kontrol** (scratch klon, `7fa3f8d`):
+  - `pytest` 922 geçti.
+  - Kod farkı yalnız `--server` yolu ve iki `MODELS` girişi. İstem, şema, `max_tokens` (800), sıcaklık (0), `extra` ve bütçe aynı. Eski modellerin P1 gövde sha256'ları değişmedi.
+  - Kasıtlı kırmızı (planlamanın kendi denemesi, scratch klonda, geri alındı). Dört bozma denemesi yapıldı, dördü de kırmızı:
+    - `settings.server` yazılmaz → 2 test;
+    - `--server` yolunda GGUF sha256 atlanır → 2 test;
+    - `/props` `model_path` denetimi kaldırılır → 1 test;
+    - `image` Docker digest'i kalır → 2 test.
+  - `tools/p3_kaggle.sh` planla uyumlu:
+    - llama.cpp commit denetimi var; model hem HF commit'iyle hem sha256 ile sabit.
+    - Diskte tek GGUF tutuluyor; katman N/N değilse çıkış 1.
+    - Anahtar yok; vaka listesi yalnız kimliklerden oluşuyor ve 48 olduğu assert ediliyor.
+  - Duman paketleri:
+    - Dört `p3_qwen3.5-*.tar` sha256 `Tamam`.
+    - Her `run.json`'da `repo_commit` `ba487f8`, `repo_clean` true, `image` null; `settings.server` içinde katman satırı (33/33, 33/33, 65/65, 41/41).
+    - Model sha256'ları `MODELS` ile aynı.
+    - İstem `6d05378e`, `eval_responses/`'teki 49 `llm` koşusuyla aynı.
+    - Her pakette 2 vaka var, ikisi de pilot; şemaya uygun 2 / 2.
+    - `input_sha256` ile `data_tokens` / `input_tokens_local` dört modelde ve dizüstü 4B'de aynı.
+  - Duman ölçütü (önceden yazılı) dört modelde tuttu: bütün katmanlar GPU'da, tokenizer sayımı aynı, 2 / 2 cevap.
+- **Not:** dizüstü pilot 4B koşusu (`20261202T113126Z-llm`, ~3 dk) için kayıtta Eren onayı yazmıyor. Onay alındıysa bir sonraki kayıtta tek satırla belirtilsin; alınmadıysa açıkça yazılsın.
+- **Sırada (3. madde):** `--report p3` rapor kodu resmî koşulardan önce donar:
+  - birincil satır HANDOFF / DECISIONS 2026-12-02'deki gibi;
+  - ikincil ve bilgi satırları önceden yazılı;
+  - vaka başına sonuç yok.
+- **Sonra:** resmî koşular donmuş commit'le, her oturumda tek model. Dizüstündeki koşular (4B p2e daraltma ~35 dk, daraltma referansı) başlamadan Eren'e sorulur.
+- **Beklenen:** rapor kodu ve testleri (sahte koşu klasörleriyle); planlama kontrol eder.
