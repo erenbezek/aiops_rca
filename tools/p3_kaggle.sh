@@ -44,8 +44,10 @@ LLAMA_COMMIT="31288c9c6"   # LOCAL_MODEL_BENCH.md: dizüstü imajı (full-b11723
 # Sürücü kütüphanesi: CMake yalnız CUDA klasörlerinde arıyor; Kaggle'da gerçek sürücü /usr/local/nvidia/lib64'te
 # (cuda-13.0/compat'taki eski kopya seçilmesin diye yol açıkça verilir).
 CUDA_DRIVER_LIB="${P3_CUDA_DRIVER_LIB:-/usr/local/nvidia/lib64/libcuda.so}"
+# Web arayüzü yok: hazır arayüz paketi HF'ten inmesin (b11723'te inen paket doğrulamada kaldı); kullanılan uçlar
+# (/v1/chat/completions, /tokenize, /apply-template, /props) etkilenmez.
 CMAKE_FLAGS=(-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release
-             "-DCUDA_cuda_driver_LIBRARY=$CUDA_DRIVER_LIB")
+             "-DCUDA_cuda_driver_LIBRARY=$CUDA_DRIVER_LIB" -DLLAMA_USE_PREBUILT_UI=OFF)
 LLAMA_DIR="$WORK/llama.cpp"
 SERVER_BIN="$LLAMA_DIR/build/bin/llama-server"
 PORT=8081
