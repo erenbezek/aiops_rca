@@ -19,6 +19,8 @@
 - Token (girdi, çıktı, akıl yürütme; sağlayıcının `usage`'ı) ve süre kayda. Kaydı yazmak çağıranın işi (`runs.py`).
 - Groq dakikada 8K token: Groq istekleri arasında `GROQ_GAP` sn (`Pacer`).
 - Yerel sunucu bir kez açılır (`LocalServer`): digest'le sabit imaj, bağlam 8192, 4 iş parçacığı, `127.0.0.1`.
+- P3 (HANDOFF 2026-12-02): `qwen3.5-27b` ve `qwen3.5-35b-a3b` dışarıda açılmış sunucuyla koşulur (`evaluate run
+  --server`, Kaggle GPU); ayarlar ve şema aynı.
 - API anahtarları ortamdan, yoksa `~/.config/aiops_rca/keys.env`'den; ekrana ve kayda yazılmaz. CI'da anahtar ve ağ
   yok (testler sahte sunucuyla, `127.0.0.1`).
 Yeni bağımlılık yok (standart kütüphane).
@@ -85,6 +87,11 @@ MODELS = {m.label: m for m in (
               "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"),
     ModelSpec("qwen3.5-9b", "local", "Qwen3.5-9B-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
               "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"),
+    # P3 (HANDOFF 2026-12-02): yalnız `--server` ile (Kaggle GPU); SHA256 HANDOFF'taki model tablosuyla aynı.
+    ModelSpec("qwen3.5-27b", "local", "Qwen3.5-27B-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
+              "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806"),
+    ModelSpec("qwen3.5-35b-a3b", "local", "Qwen3.5-35B-A3B-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
+              "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375"),
     ModelSpec("gpt-oss-120b", "groq", "openai/gpt-oss-120b", API_MAX_TOKENS, {"reasoning_effort": "low"}),
     ModelSpec("gemini-3.5-flash-lite", "gemini", "gemini-3.5-flash-lite", API_MAX_TOKENS, {"reasoning_effort": "minimal"}),
 )}
@@ -264,6 +271,12 @@ class Pacer:
 
     def done(self) -> None:
         self.last_end = self.clock()
+
+
+def server_props(base: str, *, timeout: float = 30) -> dict:
+    """llama-server `GET /props` (yüklü modelin yolu `model_path` dahil)."""
+    with urllib.request.urlopen(f"{base}/props", timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 
 def count_tokens(base: str, text: str, *, timeout: float = 120) -> int:

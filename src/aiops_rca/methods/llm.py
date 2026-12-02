@@ -14,6 +14,11 @@ Bir koşu = bir model × bir girdi seviyesi × gerçek ya da takma ad (`llm_meth
 Yerel sunucu koşu başında bir kez açılır: yerel modelde modelin kendi sunucusu (sorma ve sayım), API modellerinde yalnız
 sayım için Qwen 4B. GGUF dosyalarının SHA256'sı koşu başında `ModelSpec.gguf_sha256` ile karşılaştırılır; uyuşmazsa koşu
 başlamaz (`ValueError`). Yöntem yalnız `Case`'i alır; etiket yönteme gitmez.
+
+Dışarıda açılmış sunucu (P3, HANDOFF 2026-12-02; `server`, CLI `evaluate run --server <server.json>`): Docker açılmaz,
+sorma ve sayım `server["url"]`'e gider. Yalnız yerel modelde. GGUF SHA256 kontrolü aynen yapılır; ayrıca sunucunun
+`/props` `model_path`'inin dosya adı modelin GGUF'u değilse koşu başlamaz (`ValueError`). Kayıtta `image` boş,
+`server` dosyanın içeriği.
 """
 from __future__ import annotations
 
@@ -31,7 +36,7 @@ from aiops_rca import inputs
 from aiops_rca.cases import Case
 from aiops_rca.inputs import DATA_BUDGET, LEVELS
 from aiops_rca.llm_client import (ENDPOINTS, GROQ_GAP, IMAGE, MODELS, MODELS_DIR, LocalServer, Pacer, chat,
-                                  count_tokens, post)
+                                  count_tokens, post, server_props)
 
 TOTAL_BUDGET = 6000  # sohbet şablonu + istem + veri (DECISIONS 2026-10-31 "İstem payı")
 TOKENIZER = "qwen3.5-4b"  # API modellerinde sayım; yerel modelde modelin kendi sunucusu (üç Qwen tokenizer'ı aynı)
@@ -124,20 +129,34 @@ def _template_tokens(base: str, messages: list[dict]) -> int:
 
 @contextmanager
 def llm_method(label: str, level: str, alias: bool, *, models_dir: Path = MODELS_DIR, base: str | None = None,
-               chat_url: str | None = None, key: str | None = None,
+               chat_url: str | None = None, key: str | None = None, server: dict | None = None,
                sleep: Callable[[float], None] = time.sleep) -> Iterator[tuple[Callable[[Case], dict], dict]]:
     """(vaka → kayıt satırının alanları, `run.json` ayarları). `base` verilirse sunucu açılmaz (testler: sahte
-    sunucu; yerel modelde sorma da oraya gider). `chat_url`/`key` API modellerinde uç nokta ve anahtar (testler)."""
+    sunucu; yerel modelde sorma da oraya gider). `chat_url`/`key` API modellerinde uç nokta ve anahtar (testler).
+    `server` (P3): dışarıda açılmış sunucunun kaydı (`url` zorunlu); `base` ile birlikte verilmez."""
     if label not in MODELS:
         raise ValueError(f"unknown model {label!r}")
     if level not in LEVELS:
         raise ValueError(f"unknown level {level!r}")
     spec = MODELS[label]
+    if server is not None:
+        if spec.provider != "local":
+            raise ValueError("--server is only for local models")
+        if base is not None:
+            raise ValueError("server and base are exclusive")
+        if not isinstance(server, dict) or not isinstance(server.get("url"), str) or not server["url"]:
+            raise ValueError("server file needs a non-empty 'url'")
     server_label = label if spec.provider == "local" else TOKENIZER
     settings = {"level": level, "alias": alias, "max_tokens": spec.max_tokens, "extra": spec.extra,
                 "prompt_sha256": prompt_sha256(), "data_budget": DATA_BUDGET, "total_budget": TOTAL_BUDGET,
-                "image": IMAGE, "gguf": MODELS[server_label].gguf,
+                "image": None if server is not None else IMAGE, "gguf": MODELS[server_label].gguf,
                 "gguf_sha256": _checked_gguf(server_label, models_dir)}
+    if server is not None:
+        base = server["url"].rstrip("/")
+        loaded = Path(str(server_props(base).get("model_path", ""))).name
+        if loaded != spec.gguf:
+            raise ValueError(f"server at {base} serves {loaded!r}, not {spec.gguf!r}")
+        settings["server"] = server
     if spec.provider != "local":
         settings["tokenizer"] = TOKENIZER
     source = alias_inputs if alias else inputs
