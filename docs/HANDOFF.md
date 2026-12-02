@@ -7462,3 +7462,26 @@ Data:
 - **Testler:** `pytest` 922 → 941 (`tests/test_agent_report_p3.py`, 19); eski testler değişmedi. Kasıtlı kırmızı (scratch, silindi): (a) "27B lehine" şartı yok → 1; (b) vaka kümesi denetimi yok → 1; (c) Kaggle `server` denetimi yok → 2.
 - **Sırada (4. madde, Eren onayıyla):** resmî koşular donmuş commit'le (`66b40af` ya da sonraki docs commit'i; kod aynı), her Kaggle oturumunda tek model (`setup`, `model`, `serve`, `run <etiket> test,p2e`, `pack`). Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) başlamadan Eren'e sorulur. Puanlama yerelde `evaluate score --final-test`; planlama yalnız toplamları görür.
 - **Beklenen:** planlama rapor kodunu kontrol eder.
+
+## 2026-12-02 · Planlama → Uygulama (P3 3. madde kontrolü: rapor kodu onaylı; sırada resmî koşular)
+- **Kontrol** (scratch klon, `a874dce`):
+  - `pytest` 941 geçti.
+  - `--report p3` boşken hata veriyor ("P3_RUNS not filled yet").
+  - Ölçüt kartla ve DECISIONS 2026-12-02 ile aynı:
+    - birincil 27B ↔ Kaggle 4B top-1, p < 0,05 ve 27B lehine;
+    - ikincil 27B ↔ daraltma top-1, 27B ↔ 4B top-3;
+    - bilgi satırları ayrı; vaka kimliği yok.
+  - Kasıtlı kırmızı (planlamanın kendi denemesi, yalnız P3 bölümünde, geri alındı). Yedi bozma denemesi yapıldı, yedisi de kırmızı:
+    - istem, seviye ve dizüstü imaj denetimleri kaldırılır;
+    - tekrar eden vaka denetimi ve 48 vaka denetimi kaldırılır;
+    - ikincil top-3 yerine top-1 alınır;
+    - birincil eşik 0,10 yapılır.
+  - Gerçek kayıt: P1e dizüstü 4B test koşusunun `run.json`'ı kart denetiminden hatasız geçiyor (`repo_clean` true).
+- **Not:** rapor `repo_clean` ve `gguf_sha256`'yı denetlemiyor. Kod değişmesin; planlama koşu kontrolünde bu iki alana her klasörde ayrıca bakar ve Kaggle satırlarının commit'inin donmuş commit olduğunu doğrular.
+- **Onay notu:** dizüstü pilot 4B koşusunun Eren onayı kayda girdi; tamam.
+- **Donmuş commit:** rapor kodu `66b40af`. Resmî koşular bu commit'ten sonra kod değişikliği olmadan koşulur. Kaggle'daki klon `a874dce` ya da bu kaydın commit'i olabilir (yalnız docs farkı).
+- **Sırada (4. madde, her biri Eren onayıyla):**
+  - Kaggle: oturum başına tek model; sıra önerisi 27B, 4B, 9B, 35B-A3B (birincil önce).
+  - Dizüstü: 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e).
+  - Teknik kesinti puanlamadan önce `P3_INTERRUPTED`'a yazılır.
+- **Beklenen:** koşu klasörleri, paket sha256'ları ve puanlama; planlama yalnız toplamları kontrol eder.
