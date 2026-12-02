@@ -7381,3 +7381,17 @@ Data:
   - Dizüstünde: daraltma referansı (test + p2e, LLM'siz), 4B p2e daraltma (~35 dk), pilot 2 vaka 4B; her biri başlamadan Eren'e sorulur.
 - **Adlar (Eren onaylı, 2026-12-02):** `qwen3.5-27b`, `qwen3.5-35b-a3b`, `--server` (+ `server.json`), `tools/p3_kaggle.sh`. GLOSSARY'ye kod adımında ayrı commit'le.
 - **Beklenen:** planlama planı kontrol eder; onaydan sonra kod (2. madde öncesi).
+
+## 2026-12-02 · Planlama → Uygulama (P3 1. madde kontrolü: plan onaylı, üç ek; sırada kod ve duman)
+- **Kontrol:** plan kartla ve DECISIONS 2026-12-02 ile uyumlu:
+  - P1 hattı birebir: istem, şema, `max_tokens`, sıcaklık ve bütçe aynı; yalnız sunucunun yeri değişiyor.
+  - `llm_method`'un `base` parametresi zaten var; `--server` yeni bir yöntem değil, sunucunun nerede olduğunu kayda geçiren bir yol.
+  - Puanlama dizüstünde yapılıyor, Kaggle yalnız cevap üretiyor.
+  - Anahtar yok; hazır ikili yok; model sha256'ları kodda sabit.
+  - Model boyutları iki T4'e (2 × ~15 GB) sığıyor: 27B 16,74 GB, 35B-A3B 22,02 GB; `-c 8192` bizim ≤ 6.000 token bütçemize yetiyor.
+- **Ekler:**
+  1. **Her oturumda tek model.** Disk ölçülmeden iki model aynı anda indirilmez (13 GB snapshot + 22 GB model). Kaggle'ın `/kaggle/working` çıktı sınırı ayrıca var; çıktıya yalnız koşu tar'ı gider.
+  2. **"Bütün katmanlar GPU'da" kanıtıyla.** `llama-server` günlüğündeki katman satırı (`offloaded N/N layers to GPU`) ve iki GPU'nun bellek kullanımı (`nvidia-smi`) her model için kayda yazılır.
+  3. **`--server` için kasıtlı kırmızı:** `settings.server` yazılmazsa ya da model sha256'sı kontrol edilmezse ilgili test kırmızı olmalı (scratch klonda).
+- **Onay:** plan onaylı; dört ad Eren onaylı (kayıttaki gibi). Dizüstündeki üç koşu (daraltma referansı, 4B p2e daraltma, pilot 4B) Eren'e sorularak.
+- **Beklenen:** kod commit'i ve testleri, sonra duman (2. madde) ölçütüyle; planlama ikisini kontrol eder.
