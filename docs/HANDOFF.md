@@ -7485,3 +7485,12 @@ Data:
   - Dizüstü: 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e).
   - Teknik kesinti puanlamadan önce `P3_INTERRUPTED`'a yazılır.
 - **Beklenen:** koşu klasörleri, paket sha256'ları ve puanlama; planlama yalnız toplamları kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 4. madde: üç resmî koşu bitti; oturum arası)
+- **Koşular** (donmuş commit `d501eb0`, rapor kodu `66b40af`; her biri Eren onayıyla; isabet açılmadı, yalnız teknik):
+  - Daraltma referansı (dizüstü, test + p2e): `20261202T121156Z-narrowing`, 48 vaka, ~2 dk.
+  - Dizüstü 4B p2e: `20261202T121414Z-llm`, 30 vaka; `ok` 30, şemaya uygun 27, cevapsız 0, `stop` 30; ortanca ~73 sn; repo temiz, Docker imajı. Uyku kilitleri iki türlü (systemd + GNOME; GNOME kilidi ilk denemede yanlış PID'e bağlandı, koşu başladıktan saniyeler sonra gerçek PID'le yeniden kuruldu; uyku olmadı).
+  - Kaggle 27B: `20261202T124203Z-llm`, test + p2e 48 vaka; `ok` 48, şemaya uygun 47, cevapsız 0, `stop` 48; ortanca ~29,5 sn; 65/65 katman GPU'da; repo `d501eb0` temiz, `image` boş, model sha256 `84b5f7f1…`, istem `6d05378e`. Paket sha256 `77d1211a46849399f5a91fb00c154b4ffa0c3668d7011c84631b437a88c30a27` (doğrulandı; kopyası `llm_cache/20261202T124203Z-llm_p3_qwen3.5-27b.tar`).
+  - Üçü `evaluate score --final-test` ile puanlandı (çıktı basılmadı). Teknik kesinti 0 (`P3_INTERRUPTED` boş kalır).
+- **Dikkat:** tarayıcı aynı adlı duman paketleri yüzünden yeni indirmeyi "(1)" ekiyle kaydetti; ilk denetim eski paketi gösterdi, yeni paket ayrıca doğrulandı. Sonraki indirmelerde dosya adı ve saat birlikte kontrol edilir.
+- **Sırada:** Kaggle 4B, 9B, 35B-A3B (ayrı oturumlar, Eren onayıyla; hücreler 27B'ninkiyle aynı, etiket değişir). Sonra `P3_RUNS` klasörlerle doldurulur (kod değişikliği değil), `results/p3.*` üretilir, planlama kontrolü.
