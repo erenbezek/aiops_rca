@@ -7314,3 +7314,37 @@ Data:
   - Ölçüt listenin dürüstçe doldurulması: her satırda "gerçekten yaptım mı?" cevabı var.
   - Saklama satırı kanıtıyla "kısmen" yazılı; kutu bu satırı [x] yapmaz.
 - **Sırada:** merge Eren'de. Sonra 7. madde (scratch silme), planlama yapar, açık oturum kalmayınca.
+
+## 2026-12-02 · Planlama → Uygulama (P3 kartı: sunucu modeli eki, `task/p3`)
+- **Amaç:** kurum kendi sunucusunda daha büyük açık model çalıştırırsa dizüstündeki 4B'ye göre ne kazanır. Kararlar DECISIONS 2026-12-02 (iki satır). Biten sonuçlara dokunulmaz; P3 ayrı satır ve ayrı rapor.
+- **Değişmeyenler:** P1 hattı birebir: istem, şema, daraltma girdisi (`inputs.py`, ≤ 5.000 token), sıcaklık 0, `max_tokens`, puanlama. Yeni ayar yok. Yalnız daraltma seviyesi.
+- **Modeller** (Qwen3.5, Q4_K_M, P1'deki kaynak `unsloth/Qwen3.5-<boyut>-GGUF`):
+  - 4B ve 9B: dizüstündeki dosyalarla aynı sha256 (`LOCAL_MODEL_BENCH.md`);
+  - 27B (birincil) ve 35B-A3B (bilgi): dosya, repo commit'i ve sha256 koddan önce önerilir.
+- **Vakalar:** test 18 + p2e ana blok 30 = 48, `--final-test`. Etiket ve vaka içeriği okunmaz; planlama yalnız toplamları görür.
+- **Ölçüt (koşudan önce yazıldı, değişmez):**
+  - **Birincil:** 27B ↔ 4B, ikisi de Kaggle T4'te; top-1; 48 vaka; eşli kesin iki yönlü test (`sign_test`), p < 0,05 **ve** 27B lehine.
+  - **İkincil (karar vermez):** 27B ↔ daraltma referansı (modelsiz), top-1; 27B ↔ 4B, top-3.
+  - **Bilgi:**
+    - 9B ve 35B-A3B satırları;
+    - platform etkisi: Kaggle 4B ↔ dizüstü 4B, ayrışan vaka sayısı. Dizüstü 4B'nin p2e daraltma satırı yok, dizüstünde koşulur (CPU, ~35 dk);
+    - hız: vaka başı süre ve GPU türü; teknik: kesinti, şema dışı, cevapsız.
+  - Daraltma referansı p2e'de koşulmadı; LLM'siz, hızlı, koşulur.
+- **Adımlar:**
+  1. **Plan (koddan önce, HANDOFF'ta; yeni adlar ve yeni dosyalar Eren'e):**
+     - Kaggle defterinin yapısı: hangi commit klonlanır; `snapshots-v1` indirme ve sha256; llama.cpp b11723 CUDA derlemesi; model indirme ve sha256; iki T4'e bölme ayarı; koşu; sonuçların indirilip `eval_responses/`'e alınması.
+     - Kodda değişiklik gerekiyorsa (örneğin sunucu adresi ya da GPU ayarı) ne ve neden.
+     - Defter repoya girecekse yolu.
+  2. **Duman** (yalnız pilot, 2 vaka; teknik):
+     - 27B iki T4'e sığıyor mu;
+     - vaka başı süre;
+     - aynı girdide 27B / 35B-A3B tokenizer'ının saydığı token, 4B'ninkiyle aynı mı (bütçe kuralı buna dayanıyor; değilse planlamaya);
+     - Kaggle 4B'nin pilotta dizüstü 4B ile kaç cevapta ayrıştığı (bilgi).
+  3. **Rapor kodu** (`--report p3`, P2e'deki gibi) koşulardan önce donar, sha'lar kayda.
+  4. **Koşular** Eren onayıyla; her model ayrı oturum (≤ 9 sa). Teknik kesinti P2e kuralıyla: kayda yazılır, puanlanmaz, baştan.
+  5. **Rapor** `results/p3.*`; CI'da `--check` bayt aynı. Sonra planlama kontrolü ve PR.
+- **Dikkat:**
+  - Kaggle'a API anahtarı ya da kişisel bilgi konmaz; defter gizli.
+  - GPU'nun hesabı CPU'dan birkaç cevapta farklı olabilir; 4B'nin Kaggle'da yeniden koşulmasının nedeni bu.
+  - Bulguda isabet "şu boyuttaki açık model" diye, hız "bilgi, Kaggle T4" diye yazılır.
+- **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
