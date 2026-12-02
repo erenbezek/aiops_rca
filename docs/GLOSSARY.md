@@ -407,3 +407,8 @@ Sadece Eren'in onayladığı isimler.
 | `--server`, `server.json` | `evaluate run` bayrağı (yalnız `--method llm`, yerel model): dışarıda açılmış llama-server'a sorar, Docker açılmaz; `server.json` (adres, llama.cpp commit'i ve derleme bayrakları, sunucu argümanları, katman satırı, GPU'lar) `run.json` `settings.server`'a, `image` boş (Eren onaylı 2026-12-02) |
 | `tools/p3_kaggle.sh` | P3 Kaggle betiği: `setup` / `model` / `serve` / `run` / `pack` / `stop` (Eren onaylı 2026-12-02) |
 | `server_props` | `llm_client.py`: llama-server `GET /props`; `--server` koşusunda yüklü modelin dosya adı denetimi (Eren onaylı 2026-12-02) |
+| `P3_RUNS`, `P3_INTERRUPTED` | `tools/agent_report.py`: P3 satırları (anahtar → klasörler, etiket; `kaggle_27b`, `kaggle_4b`, `kaggle_9b`, `kaggle_35b_a3b`, `laptop_4b`, `narrowing`) / P3 teknik kesintileri (puanlanmaz) (Eren onaylı 2026-12-02) |
+| `build_p3`, `render_p3`, `_p3_check_run` | `tools/agent_report.py`: `--report p3` hesabı (birincil / ikincil / bilgi, yalnız toplamlar), metni ve koşu kaydının kart denetimi (Eren onaylı 2026-12-02) |
+| `P3_PROMPT`, `P3_SETS`, `_P3_LLM`, `_P3_ADD`, `_p3_load` | `tools/agent_report.py`: P1 istem sha256'sı / okunan setler (test, p2e) / LLM satırının modeli ve Kaggle mı / klasörler birleşirken toplanan ölçüler / bir satırın klasörlerini okuyup birleştiren iç işlev (Eren onaylı 2026-12-02) |
+| `results/p3.json`, `results/p3.md` | P3 raporunun çıktıları (`--report p3`; `--check` ile bayt aynı) (Eren onaylı 2026-12-02) |
+| `tests/test_agent_report_p3.py` | P3 rapor kodunun testleri (sahte koşu klasörleri) (Eren onaylı 2026-12-02) |
