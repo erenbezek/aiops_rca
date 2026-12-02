@@ -7404,7 +7404,7 @@ Data:
   - `9974d2c`: HF'ten inen hazır web arayüzü b11723 doğrulamasında kaldı → `-DLLAMA_USE_PREBUILT_UI=OFF` (arayüzsüz; kullanılan uçlar etkilenmez).
   - `ba487f8`: katman satırı trace (4) düzeyinde, varsayılan eşik 3 → sunucuya `-lv 4` (yalnız günlük; dizüstü Docker koşularında yoktu, `server_args`'ta görünür).
 - **Platform** (`setup.log`): CUDA 13.0, T4 × 2 (15.360 MiB), disk 2,5 TB boş (çıktı alanı 20 GB); derleme ~26 dk / oturum; `--version` "build 1, commit 31288c9" (sığ klon; commit betikte denetleniyor). Snapshot arşivi `OK`; 50 vaka açıldı (48 + pilot `inc-01a609bb`, `inc-01dd32ce`), 200 / 200 dosya sha256 doğru.
-- **Duman** (pilot 2 vaka, bir oturum, modeller sırayla; oturum `fb54437` + `ba487f8` klonunda; ölçüt HANDOFF 2026-12-02 planında):
+- **Duman** (pilot 2 vaka, bir oturum, modeller sırayla; `setup` `9974d2c`, `serve` / `run` `ba487f8` klonunda (`setup.log`); ölçüt HANDOFF 2026-12-02 planında):
 
   | Model | Katman | GPU MiB (0 / 1) | `data_tokens` / `input_tokens_local` | Şemaya uygun | sn / vaka (bilgi) |
   |---|---|---|---|---|---|
