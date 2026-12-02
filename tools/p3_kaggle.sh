@@ -41,7 +41,11 @@ PY="${P3_PYTHON:-python3}"
 
 LLAMA_TAG="b11723"
 LLAMA_COMMIT="31288c9c6"   # LOCAL_MODEL_BENCH.md: dizüstü imajı (full-b11723) aynı commit
-CMAKE_FLAGS=(-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release)
+# Sürücü kütüphanesi: CMake yalnız CUDA klasörlerinde arıyor; Kaggle'da gerçek sürücü /usr/local/nvidia/lib64'te
+# (cuda-13.0/compat'taki eski kopya seçilmesin diye yol açıkça verilir).
+CUDA_DRIVER_LIB="${P3_CUDA_DRIVER_LIB:-/usr/local/nvidia/lib64/libcuda.so}"
+CMAKE_FLAGS=(-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release
+             "-DCUDA_cuda_driver_LIBRARY=$CUDA_DRIVER_LIB")
 LLAMA_DIR="$WORK/llama.cpp"
 SERVER_BIN="$LLAMA_DIR/build/bin/llama-server"
 PORT=8081
@@ -78,12 +82,14 @@ cmd_setup() {
 
   if [ ! -x "$SERVER_BIN" ]; then
     log "llama.cpp $LLAMA_TAG"
+    [ -e "$CUDA_DRIVER_LIB" ] || { echo "CUDA driver library not found: $CUDA_DRIVER_LIB" >&2; exit 1; }
     rm -rf "$LLAMA_DIR"
     git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$LLAMA_DIR"
     got=$(git -C "$LLAMA_DIR" rev-parse --short=9 HEAD)
     [ "$got" = "$LLAMA_COMMIT" ] || { echo "llama.cpp commit $got != $LLAMA_COMMIT" >&2; exit 1; }
     cmake -S "$LLAMA_DIR" -B "$LLAMA_DIR/build" "${CMAKE_FLAGS[@]}" > "$WORK/cmake.log"
     cmake --build "$LLAMA_DIR/build" --target llama-server -j "$(nproc)" > "$WORK/build.log"
+    printf '%s\n' "${CMAKE_FLAGS[@]}" > "$WORK/cmake_flags.txt"
   fi
   "$SERVER_BIN" --version 2>&1 | tee "$WORK/llama_version.txt"
 
@@ -147,14 +153,15 @@ cmd_serve() {
   nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv | tee "$WORK/gpu_$label.csv"
   log "katman: ${line:-YOK}"
   [ -n "$line" ] && [ "$n" = "$m" ] || { echo "not all layers on GPU" >&2; exit 1; }
-  "$PY" -I - "http://127.0.0.1:$PORT" "$label" "$gguf" "$line" "$WORK/gpu_$label.csv" "$WORK/llama_version.txt" "$WORK/server.json" \
+  "$PY" -I - "http://127.0.0.1:$PORT" "$label" "$gguf" "$line" "$WORK/gpu_$label.csv" "$WORK/llama_version.txt" \
+      "$WORK/cmake_flags.txt" "$WORK/server.json" \
       "${SERVER_ARGS[@]}" <<'EOF'
 import csv, json, sys
-url, label, gguf, line, gpu_csv, version, out, *args = sys.argv[1:]
+url, label, gguf, line, gpu_csv, version, cmake_flags, out, *args = sys.argv[1:]
 gpus = [{k.strip(): v.strip() for k, v in row.items()} for row in csv.DictReader(open(gpu_csv))]
 json.dump({"url": url, "platform": "kaggle", "model": label, "gguf": gguf,
            "llama_cpp": {"tag": "b11723", "commit": "31288c9c6", "version": open(version).read().strip(),
-                         "cmake": ["-DGGML_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=75", "-DCMAKE_BUILD_TYPE=Release"]},
+                         "cmake": open(cmake_flags).read().split("\n")[:-1]},
            "server_args": args, "offload": line.strip(), "gpus": gpus}, open(out, "w"), indent=1, ensure_ascii=False)
 EOF
   log "server.json yazıldı"
@@ -176,7 +183,7 @@ cmd_pack() {
   [ -d "$run" ] || { echo "no run dir for $label" >&2; exit 1; }
   tarf="$OUT/p3_$label.tar"
   tar -cf "$tarf" -C "$WORK" "runs/$(basename "$run")" server.json "server_$label.log" "gpu_$label.csv" \
-      setup.log llama_version.txt
+      setup.log llama_version.txt cmake_flags.txt
   (cd "$OUT" && sha256sum "p3_$label.tar" | tee "p3_$label.tar.sha256")
 }
 
