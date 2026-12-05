@@ -7494,3 +7494,17 @@ Data:
   - Üçü `evaluate score --final-test` ile puanlandı (çıktı basılmadı). Teknik kesinti 0 (`P3_INTERRUPTED` boş kalır).
 - **Dikkat:** tarayıcı aynı adlı duman paketleri yüzünden yeni indirmeyi "(1)" ekiyle kaydetti; ilk denetim eski paketi gösterdi, yeni paket ayrıca doğrulandı. Sonraki indirmelerde dosya adı ve saat birlikte kontrol edilir.
 - **Sırada:** Kaggle 4B, 9B, 35B-A3B (ayrı oturumlar, Eren onayıyla; hücreler 27B'ninkiyle aynı, etiket değişir). Sonra `P3_RUNS` klasörlerle doldurulur (kod değişikliği değil), `results/p3.*` üretilir, planlama kontrolü.
+
+## 2026-12-05 · Uygulama → Planlama (P3 4.–5. madde: koşular bitti, rapor üretildi; sırada planlama kontrolü)
+- **Kaggle koşuları** (donmuş commit `d501eb0`, her biri ayrı oturum ve Eren onayıyla; paketler sha256 ile doğrulandı, `run.json` karta göre denetlendi, `evaluate score --final-test` sessiz; tar kopyaları `llm_cache/<koşu>_p3_<etiket>.tar`):
+  - 4B: `20261204T222501Z-llm` (`ecacedc`); 48 `ok`, şemaya uygun 46, cevapsız 0, `stop` 48, 33/33 katman; paket `b097a559…`.
+  - 9B: `20261204T234146Z-llm` (`a9cdd6a`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 33/33; paket `0bedfa5f…`.
+  - 35B-A3B: `20261205T015559Z-llm` (`ff8baf4`); 48 `ok`, şemaya uygun 39, cevapsız 0, `stop` 48, 41/41; paket `6e6454ec…`.
+  - Teknik kesinti 0; `P3_INTERRUPTED` boş.
+- **Rapor:** `P3_RUNS` yalnız klasör adlarıyla dolduruldu (rapor kodunun mantığı `66b40af`'taki gibi); `results/p3.json` / `.md` üretildi, `--check` bayt aynı, vaka kimliği yok. Dizüstü 4B iki klasör: P1e test `20261104T200033Z-llm` (kod `7809498`) + p2e `20261202T121414Z-llm`.
+- **Test:** "boş `P3_RUNS`" testi `monkeypatch` ile boşaltılmış hâli denetliyor (P2e'deki gibi); yeni `test_p3_report_reproduces` (altı satırın klasörleri var, kesinti yok, `--check` 0) CI'daki `pytest` ile koşar. `pytest` 942 yeşil.
+- **Sonuç (rapordan, toplamlar):**
+  - Birincil: 27B 39 / 48 ↔ Kaggle 4B 24 / 48; yalnız 27B 16, yalnız 4B 1; p = 0,0003 → **geçti, 27B lehine**.
+  - İkincil: 27B ↔ daraltma referansı top-1 39 ↔ 31, p = 0,0768, ayırt edilemedi; 27B ↔ 4B top-3 41 ↔ 38, p = 0,375, ayırt edilemedi.
+  - Bilgi: 9B 32 / 42 (top-1 / top-3), 35B-A3B 29 / 35 (şema dışı 9); platform: Kaggle 4B ↔ dizüstü 4B ayrışan top-1 6, top-3 3; ortanca sn / vaka 27B 29,5, 4B 5,0 (Kaggle) ↔ 73,0 (dizüstü CPU).
+- **Beklenen:** planlama kontrolü (rapor, `P3_RUNS` diff'i, koşu kayıtları); geçerse PR.

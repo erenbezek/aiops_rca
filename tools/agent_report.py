@@ -770,12 +770,12 @@ P3_SETS = frozenset({"test", "p2e"})
 # Anahtar → (klasörler, etiket); klasörler koşulardan sonra yazılır. Dizüstü 4B iki klasör: P1e'nin resmî test koşusu
 # ve P3'te koşulan p2e koşusu.
 P3_RUNS: dict[str, tuple[tuple[str, ...] | None, str]] = {
-    "kaggle_27b": (None, "qwen3.5-27b, Kaggle T4 × 2"),
-    "kaggle_4b": (None, "qwen3.5-4b, Kaggle T4 × 2"),
-    "kaggle_9b": (None, "qwen3.5-9b, Kaggle T4 × 2 (bilgi)"),
-    "kaggle_35b_a3b": (None, "qwen3.5-35b-a3b, Kaggle T4 × 2 (bilgi)"),
-    "laptop_4b": (None, "qwen3.5-4b, dizüstü CPU (bilgi: platform)"),
-    "narrowing": (None, "Daraltma referansı (modelsiz)")}
+    "kaggle_27b": (("20261202T124203Z-llm",), "qwen3.5-27b, Kaggle T4 × 2"),
+    "kaggle_4b": (("20261204T222501Z-llm",), "qwen3.5-4b, Kaggle T4 × 2"),
+    "kaggle_9b": (("20261204T234146Z-llm",), "qwen3.5-9b, Kaggle T4 × 2 (bilgi)"),
+    "kaggle_35b_a3b": (("20261205T015559Z-llm",), "qwen3.5-35b-a3b, Kaggle T4 × 2 (bilgi)"),
+    "laptop_4b": (("20261104T200033Z-llm", "20261202T121414Z-llm"), "qwen3.5-4b, dizüstü CPU (bilgi: platform)"),
+    "narrowing": (("20261202T121156Z-narrowing",), "Daraltma referansı (modelsiz)")}
 # LLM koşusunun beklenen modeli ve Kaggle'da mı (`--server`, `image` boş) yoksa dizüstünde mi (Docker imajı).
 _P3_LLM = {"kaggle_27b": ("qwen3.5-27b", True), "kaggle_4b": ("qwen3.5-4b", True), "kaggle_9b": ("qwen3.5-9b", True),
            "kaggle_35b_a3b": ("qwen3.5-35b-a3b", True), "laptop_4b": ("qwen3.5-4b", False)}

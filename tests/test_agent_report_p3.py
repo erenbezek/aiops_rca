@@ -136,8 +136,16 @@ def test_case_set_must_be_the_48(tmp_path):
         ar.build_p3(**{**w, "expected_cases": set(CASES[1:]) | {"inc-other"}})
 
 
-def test_p3_requires_runs():
-    """Boş `P3_RUNS` ile rapor üretilmez (koşulardan önce donan hâli)."""
-    assert all(d is None for d, _ in ar.P3_RUNS.values()) and ar.P3_INTERRUPTED == []
+def test_p3_report_reproduces():
+    """5. madde: `P3_RUNS` altı satırla dolu ve klasörler `eval_responses/`'te, teknik kesinti yok; `results/p3.*`
+    repodaki kayıtlardan bayt aynı yeniden üretilir."""
+    assert all(ds and all((ar.EVAL / d / "scores.json").exists() for d in ds) for ds, _ in ar.P3_RUNS.values())
+    assert ar.P3_INTERRUPTED == []
+    assert ar.main(["--report", "p3", "--check"]) == 0
+
+
+def test_p3_requires_runs(monkeypatch):
+    """Boş `P3_RUNS` ile rapor üretilmez."""
+    monkeypatch.setattr(ar, "P3_RUNS", {k: (None, n) for k, (_, n) in ar.P3_RUNS.items()})
     with pytest.raises(SystemExit, match="P3_RUNS not filled"):
         ar.main(["--report", "p3", "--check"])
