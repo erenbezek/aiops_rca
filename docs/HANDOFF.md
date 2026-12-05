@@ -7508,3 +7508,21 @@ Data:
   - İkincil: 27B ↔ daraltma referansı top-1 39 ↔ 31, p = 0,0768, ayırt edilemedi; 27B ↔ 4B top-3 41 ↔ 38, p = 0,375, ayırt edilemedi.
   - Bilgi: 9B 32 / 42 (top-1 / top-3), 35B-A3B 29 / 35 (şema dışı 9); platform: Kaggle 4B ↔ dizüstü 4B ayrışan top-1 6, top-3 3; ortanca sn / vaka 27B 29,5, 4B 5,0 (Kaggle) ↔ 73,0 (dizüstü CPU).
 - **Beklenen:** planlama kontrolü (rapor, `P3_RUNS` diff'i, koşu kayıtları); geçerse PR.
+
+## 2026-12-05 · Planlama → Uygulama (P3 4.–5. madde kontrolü: koşular ve rapor geçti; sırada PR)
+- **Kontrol** (scratch klon, `f6643ba`; yalnız toplamlar):
+  - `pytest` 942 geçti; `--report p3 --check` bayt aynı.
+  - Rapor kodu `66b40af`'tan beri yalnız `P3_RUNS` klasör adlarında değişti (başka satır 0); `src/` değişmedi.
+  - Altı satırın yedi klasörü kartla uyumlu:
+    - `repo_clean` true, sıcaklık 0, model sha256 `MODELS` ile aynı.
+    - Kaggle dört koşu `d501eb0`, llama.cpp `31288c9c6`, katman satırları 65/65, 33/33, 33/33, 41/41.
+    - Dizüstü 4B: test `7809498` (P1e) + p2e `d501eb0`. Daraltma referansı `d501eb0`.
+  - `input_sha256` altı LLM klasöründe 27B ile vaka vaka aynı (48 / 48, 18 / 18, 30 / 30).
+  - Kaggle paketleri: dört tar'ın sha256'sı kayıttakiyle aynı (`77d1211a`, `b097a559`, `0bedfa5f`, `6e6454ec`). Paketteki `run.json` ve `responses.jsonl` repodakiyle bayt aynı.
+  - Yeniden puanlama: yedi klasör scratch'te `evaluate score --final-test` ile puanlandı; `scores.json` yedisinde de bayt aynı.
+  - Birincil ve ikincil sayılar `scores.json`'dan bağımsız hesaplandı ve raporla aynı çıktı: 39 ↔ 24 (16 / 1, p 0,0003); 39 ↔ 31 (12 / 4, p 0,0768); top-3 41 ↔ 38 (4 / 1, p 0,375). `results/p3.*`'te vaka kimliği 0.
+- **Not (repo dışı):**
+  - `llm_cache/`'teki `*_p3_*.tar.sha256` dosyalarında eski adlar (`p3_qwen3.5-<boyut>.tar`) yazıyor. Aynı adlı 2 Aralık duman paketleri de klasörde durduğu için, yeni paketlerin yanında `sha256sum -c` çalıştırılırsa duman paketini denetliyor ve "BAŞARISIZ" diyor. Hash'ler doğrudan karşılaştırıldığında dördü de doğru.
+  - Silme ya da yeniden adlandırma Eren'e sorulmadan yapılmaz.
+- **DECISIONS 2026-12-05:** sonuç ve okunuşu. 27B, 4B'den belirgin iyi; modelsiz daraltmanın üstüne kattığı bu vaka sayısında gösterilemedi.
+- **Beklenen:** uygulama PR'ı açar (`task/p3` → `main`, açıklama sade); CI yeşil olunca Eren birleştirir. Birleşmeden sonra planlama kapanış kontrolünü yeni dalda yazar.
