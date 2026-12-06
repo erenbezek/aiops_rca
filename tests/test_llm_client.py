@@ -79,8 +79,9 @@ def run(spec_label, srv, **kw):
 
 def test_models_fixed_settings():
     """DECISIONS 2026-10-30 "LLM ayarları", 2026-10-31 "Çıktı sınırı"."""
-    assert list(MODELS) == ["qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "gpt-oss-120b", "gemini-3.5-flash-lite"]
-    for label in ("qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b"):
+    assert list(MODELS) == ["qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b", "qwen3.5-35b-a3b",
+                            "gpt-oss-120b", "gemini-3.5-flash-lite"]
+    for label in ("qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b", "qwen3.5-35b-a3b"):
         m = MODELS[label]
         assert (m.provider, m.max_tokens, m.extra) == ("local", 800, {"chat_template_kwargs": {"enable_thinking": False}})
         assert m.gguf == m.model_id and m.model_id.endswith("-Q4_K_M.gguf")
@@ -100,8 +101,19 @@ def test_image_and_gguf_match_local_model_bench():
     digest = re.search(r"digest `(sha256:[0-9a-f]{64})`", bench).group(1)
     assert llm_client.IMAGE == f"ghcr.io/ggml-org/llama.cpp@{digest}"
     table = dict(re.findall(r"\| `(Qwen3\.5-\dB-Q4_K_M\.gguf)` \| `[0-9a-f]{40}` \| [^|]+ \| `([0-9a-f]{64})` \|", bench))
-    local = {m.gguf: m.gguf_sha256 for m in MODELS.values() if m.provider == "local"}
+    local = {m.gguf: m.gguf_sha256 for m in MODELS.values() if m.provider == "local" and m.gguf in table}
     assert len(table) == 3 and local == table
+
+
+def test_p3_models_pinned():
+    """P3 (HANDOFF 2026-12-02 model tablosu): yalnız iki yeni yerel model; dosya adı ve SHA256 sabit."""
+    p3 = {m.gguf: m.gguf_sha256 for m in MODELS.values() if m.provider == "local" and m.label in
+          ("qwen3.5-27b", "qwen3.5-35b-a3b")}
+    assert p3 == {
+        "Qwen3.5-27B-Q4_K_M.gguf": "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806",
+        "Qwen3.5-35B-A3B-Q4_K_M.gguf": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
+    }
+    assert sum(m.provider == "local" for m in MODELS.values()) == 5
 
 
 def test_local_server_command_pinned():
@@ -426,7 +438,8 @@ def test_p1_request_body_unchanged():
     from aiops_rca.llm_client import request_body
     from aiops_rca.methods.llm import build_messages
     msgs = build_messages("summary", "2026-01-01T00:15:00+00:00", '{"x": 1}')
-    got = {k: hashlib.sha256(json.dumps(request_body(s, msgs)).encode()).hexdigest() for k, s in MODELS.items()}
+    got = {k: hashlib.sha256(json.dumps(request_body(s, msgs)).encode()).hexdigest() for k, s in MODELS.items()
+           if k in P1_BODY_SHA256}  # P3 modelleri P1'de yoktu
     assert got == P1_BODY_SHA256
 
 

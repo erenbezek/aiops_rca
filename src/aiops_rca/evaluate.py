@@ -2,7 +2,7 @@
 
     python -m aiops_rca.evaluate run --method rule|baro|narrowing [--sets pilot,dev] [--cases inc-…,…] [--final-test] [--root eval_responses]
     python -m aiops_rca.evaluate run --method llm --model <etiket> --level raw|summary|narrowed [--alias] [--sets …]
-                                     [--cases …] [--root llm_cache]
+                                     [--cases …] [--server server.json] [--root llm_cache]
     python -m aiops_rca.evaluate run --method agent --model <etiket> [--narrowed-start] [--sets …] [--cases …] [--root llm_cache]
     python -m aiops_rca.evaluate score <koşu klasörü> [--final-test]
 
@@ -16,7 +16,8 @@ yazar ve set başına tabloyu basar. Sorulmayan girdi (`input_status`
 `agent` yöntemi (`methods/agent.py`, P2b) dosya modunda (`FileStore`) ajanı koşar: satır P1 biçiminde + bitiş nedeni,
 adım ve istek sayısı; koşu klasörüne ayrıca `turns.jsonl` (vaka × tur) ve `tool_outputs/<vaka>.jsonl` (modele giden
 araç çıktılarının metni). `--narrowed-start` (P2e B kolu, yalnız `agent`): ajan görev mesajında P1'in daraltma
-tablosuyla başlar (`methods/agent.py` `NARROWED_START`).
+tablosuyla başlar (`methods/agent.py` `NARROWED_START`). `--server <server.json>` (P3, yalnız `llm` ve yerel model):
+Docker açılmaz, dosyadaki `url`'deki sunucuya sorulur; dosyanın içeriği `run.json` `settings.server`'a (`methods/llm.py`).
 Çıkış: 0 tamam, 2 kullanım hatası.
 """
 from __future__ import annotations
@@ -173,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--cases", help="comma-separated incident ids within the selected sets")
     r.add_argument("--final-test", action="store_true")
     r.add_argument("--root", type=Path, default=EVAL_RESPONSES)
+    r.add_argument("--server", type=Path, help="server.json of an already running llama-server (P3; llm only)")
     s = sub.add_parser("score")
     s.add_argument("run_dir", type=Path)
     s.add_argument("--final-test", action="store_true")
@@ -180,9 +182,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "run":
             cases = tuple(x for x in args.cases.split(",") if x) if args.cases else None
+            llm_options = None
+            if args.server is not None:
+                if args.method != "llm":
+                    raise ValueError("--server is only for --method llm")
+                try:
+                    llm_options = {"server": json.loads(args.server.read_text(encoding="utf-8"))}
+                except (OSError, json.JSONDecodeError) as e:
+                    raise ValueError(f"cannot read --server file: {e}") from e
             run_dir = cmd_run(args.method, tuple(x for x in args.sets.split(",") if x), args.final_test, args.root,
                               cases=cases, model=args.model, level=args.level, alias=args.alias,
-                              narrowed_start=args.narrowed_start)
+                              narrowed_start=args.narrowed_start, llm_options=llm_options)
             print(run_dir)
         else:
             print(markdown_table(cmd_score(args.run_dir, args.final_test)["table"]))

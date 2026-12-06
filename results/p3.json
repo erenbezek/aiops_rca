@@ -1,0 +1,162 @@
+{
+ "n_cases": 48,
+ "interrupted": [],
+ "primary": {
+  "n": 48,
+  "left": 39,
+  "right": 24,
+  "only_left": 16,
+  "only_right": 1,
+  "p": 0.0003,
+  "reading": "fark: 27B lehine",
+  "passed": true
+ },
+ "secondary": {
+  "vs_narrowing_top1": {
+   "n": 48,
+   "left": 39,
+   "right": 31,
+   "only_left": 12,
+   "only_right": 4,
+   "p": 0.0768,
+   "reading": "ayırt edilemedi"
+  },
+  "vs_4b_top3": {
+   "n": 48,
+   "left": 41,
+   "right": 38,
+   "only_left": 4,
+   "only_right": 1,
+   "p": 0.375,
+   "reading": "ayırt edilemedi"
+  }
+ },
+ "platform": {
+  "top1_differs": 6,
+  "top3_differs": 3
+ },
+ "rows": {
+  "kaggle_27b": {
+   "label": "qwen3.5-27b, Kaggle T4 × 2",
+   "runs": [
+    "20261202T124203Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 39,
+   "top3": 41,
+   "schema_invalid": 1,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 1399.101,
+   "median_s": 29.5,
+   "mean_s": 29.1
+  },
+  "kaggle_4b": {
+   "label": "qwen3.5-4b, Kaggle T4 × 2",
+   "runs": [
+    "20261204T222501Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 24,
+   "top3": 38,
+   "schema_invalid": 2,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 243.093,
+   "median_s": 5.0,
+   "mean_s": 5.1
+  },
+  "kaggle_9b": {
+   "label": "qwen3.5-9b, Kaggle T4 × 2 (bilgi)",
+   "runs": [
+    "20261204T234146Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 32,
+   "top3": 42,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 410.189,
+   "median_s": 8.5,
+   "mean_s": 8.5
+  },
+  "kaggle_35b_a3b": {
+   "label": "qwen3.5-35b-a3b, Kaggle T4 × 2 (bilgi)",
+   "runs": [
+    "20261205T015559Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 29,
+   "top3": 35,
+   "schema_invalid": 9,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 365.812,
+   "median_s": 7.6,
+   "mean_s": 7.6
+  },
+  "laptop_4b": {
+   "label": "qwen3.5-4b, dizüstü CPU (bilgi: platform)",
+   "runs": [
+    "20261104T200033Z-llm",
+    "20261202T121414Z-llm"
+   ],
+   "commits": [
+    "7809498",
+    "d501eb0"
+   ],
+   "hardware": "CPU (dizüstü)",
+   "n": 48,
+   "top1": 24,
+   "top3": 37,
+   "schema_invalid": 4,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 3421.312,
+   "median_s": 73.0,
+   "mean_s": 71.3
+  },
+  "narrowing": {
+   "label": "Daraltma referansı (modelsiz)",
+   "runs": [
+    "20261202T121156Z-narrowing"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "—",
+   "n": 48,
+   "top1": 31,
+   "top3": 39,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 126.03,
+   "median_s": 2.7,
+   "mean_s": 2.6
+  }
+ }
+}

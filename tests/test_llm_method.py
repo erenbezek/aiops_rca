@@ -4,6 +4,7 @@ import dataclasses
 import hashlib
 import json
 import threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -35,9 +36,19 @@ class FakeLlama:
 
     def __init__(self, replies=()):
         self.replies, self.requests = list(replies), []
+        self.model_path = "/models/Qwen3.5-2B-Q4_K_M.gguf"  # `GET /props` (P3 `--server`)
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                fake.requests.append((self.path, None))
+                data = json.dumps({"model_path": fake.model_path}).encode()
+                self.send_response(200 if self.path == "/props" else 404)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 fake.requests.append((self.path, body))
@@ -338,3 +349,79 @@ def test_groq_json_validate_failed_row_is_schema_invalid_not_no_answer(world, fa
     _, row, srv, sleeps = no_answer_row(world, fake, (400, body))
     assert (row["no_answer"], row["schema_valid"], len(row["attempts"]), sleeps) == (False, False, 1, [])
     assert row["raw_output"].endswith("0. nine") and row["schema_errors"][0].startswith("json_validate_failed")
+
+
+# --- dışarıda açılmış sunucu (P3 `--server`, HANDOFF 2026-12-02) ---
+
+def server_run(world, srv, server=None, model="qwen3.5-2b"):
+    inc, snaps, models, root = world
+    server = server if server is not None else {"url": srv.base + "/", "llama_cpp": "b11723", "gpus": ["T4", "T4"]}
+    return evaluate.cmd_run("llm", ("pilot", "dev"), False, root, incidents=inc, snapshots=snaps, model=model,
+                            level="summary", llm_options={"models_dir": models, "server": server})
+
+
+def test_server_run_records_server_not_image(world, fake):
+    srv = fake(completion(answer(["payment", "checkout", "frontend"])), completion(answer(["cart", "frontend", "checkout"])))
+    meta, rows = read_run(server_run(world, srv))
+    s = meta["settings"]
+    assert s["image"] is None
+    assert s["server"] == {"url": srv.base + "/", "llama_cpp": "b11723", "gpus": ["T4", "T4"]}
+    assert (s["gguf"], s["gguf_sha256"]) == ("Qwen3.5-2B-Q4_K_M.gguf", llm_client.MODELS["qwen3.5-2b"].gguf_sha256)
+    assert [r["schema_valid"] for r in rows] == [True, True] and len(srv.chats()) == 2
+    assert srv.requests[0] == ("/props", None)  # model kontrolü sormadan önce
+
+
+def test_server_gguf_mismatch_stops_before_any_request(world, fake, monkeypatch):
+    inc, snaps, models, root = world
+    spec = llm_client.MODELS["qwen3.5-2b"]
+    monkeypatch.setitem(llm_client.MODELS, "qwen3.5-2b", dataclasses.replace(spec, gguf_sha256="0" * 64))
+    srv = fake()
+    with pytest.raises(ValueError, match="does not match LOCAL_MODEL_BENCH"):
+        server_run(world, srv)
+    assert srv.requests == [] and not root.exists()
+
+
+def test_server_serving_another_model_stops_before_run_dir(world, fake):
+    inc, snaps, models, root = world
+    srv = fake()
+    srv.model_path = "/models/Qwen3.5-4B-Q4_K_M.gguf"
+    with pytest.raises(ValueError, match="serves 'Qwen3.5-4B-Q4_K_M.gguf'"):
+        server_run(world, srv)
+    assert srv.chats() == [] and not root.exists()
+
+
+def test_server_options_validation(world, fake):
+    srv = fake()
+    with pytest.raises(ValueError, match="only for local models"):
+        server_run(world, srv, model="gemini-3.5-flash-lite")
+    with pytest.raises(ValueError, match="non-empty 'url'"):
+        server_run(world, srv, server={"gpus": ["T4"]})
+    inc, snaps, models, root = world
+    with pytest.raises(ValueError, match="exclusive"):
+        evaluate.cmd_run("llm", ("pilot", "dev"), False, root, incidents=inc, snapshots=snaps, model="qwen3.5-2b",
+                         level="summary", llm_options={"models_dir": models, "server": {"url": srv.base},
+                                                       "base": srv.base})
+    assert srv.requests == [] and not root.exists()
+
+
+def test_server_cli(world, fake, tmp_path, monkeypatch, capsys):
+    inc, snaps, models, root = world
+    srv = fake(completion(answer(["payment", "checkout", "frontend"])), completion(answer(["cart", "frontend", "checkout"])))
+    sj = tmp_path / "server.json"
+    sj.write_text(json.dumps({"url": srv.base, "gpus": ["T4", "T4"]}))
+    real = evaluate.cmd_run
+
+    def cmd_run(*a, **kw):  # CLI'ın verdiği seçeneklere sahte dünyanın yollarını ekler
+        kw.update(incidents=inc, snapshots=snaps)
+        kw["llm_options"] = {**(kw.get("llm_options") or {}), "models_dir": models}
+        return real(*a, **kw)
+    monkeypatch.setattr(evaluate, "cmd_run", cmd_run)
+    assert evaluate.main(["run", "--method", "llm", "--model", "qwen3.5-2b", "--level", "summary",
+                          "--root", str(root), "--server", str(sj)]) == 0
+    meta, _ = read_run(Path(capsys.readouterr().out.strip()))
+    assert meta["settings"]["server"] == {"url": srv.base, "gpus": ["T4", "T4"]} and meta["settings"]["image"] is None
+    assert evaluate.main(["run", "--method", "rule", "--root", str(root), "--server", str(sj)]) == 2
+    assert "only for --method llm" in capsys.readouterr().err
+    assert evaluate.main(["run", "--method", "llm", "--model", "qwen3.5-2b", "--level", "summary",
+                          "--root", str(root), "--server", str(tmp_path / "yok.json")]) == 2
+    assert "cannot read --server file" in capsys.readouterr().err

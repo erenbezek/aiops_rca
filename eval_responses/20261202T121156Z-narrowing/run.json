@@ -1,0 +1,15 @@
+{
+ "method": "narrowing",
+ "model_id": null,
+ "provider": null,
+ "temperature": null,
+ "settings": {},
+ "sets": [
+  "test",
+  "p2e"
+ ],
+ "started_at": "2026-12-02T12:11:56Z",
+ "repo_commit": "d501eb0f89b368c5c4add2f66fa12459f4485a12",
+ "repo_clean": true,
+ "n_cases": 48
+}

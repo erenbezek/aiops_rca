@@ -7314,3 +7314,215 @@ Data:
   - Ölçüt listenin dürüstçe doldurulması: her satırda "gerçekten yaptım mı?" cevabı var.
   - Saklama satırı kanıtıyla "kısmen" yazılı; kutu bu satırı [x] yapmaz.
 - **Sırada:** merge Eren'de. Sonra 7. madde (scratch silme), planlama yapar, açık oturum kalmayınca.
+
+## 2026-12-02 · Planlama → Uygulama (P3 kartı: sunucu modeli eki, `task/p3`)
+- **Amaç:** kurum kendi sunucusunda daha büyük açık model çalıştırırsa dizüstündeki 4B'ye göre ne kazanır. Kararlar DECISIONS 2026-12-02 (iki satır). Biten sonuçlara dokunulmaz; P3 ayrı satır ve ayrı rapor.
+- **Değişmeyenler:** P1 hattı birebir: istem, şema, daraltma girdisi (`inputs.py`, ≤ 5.000 token), sıcaklık 0, `max_tokens`, puanlama. Yeni ayar yok. Yalnız daraltma seviyesi.
+- **Modeller** (Qwen3.5, Q4_K_M, P1'deki kaynak `unsloth/Qwen3.5-<boyut>-GGUF`):
+  - 4B ve 9B: dizüstündeki dosyalarla aynı sha256 (`LOCAL_MODEL_BENCH.md`);
+  - 27B (birincil) ve 35B-A3B (bilgi): dosya, repo commit'i ve sha256 koddan önce önerilir.
+- **Vakalar:** test 18 + p2e ana blok 30 = 48, `--final-test`. Etiket ve vaka içeriği okunmaz; planlama yalnız toplamları görür.
+- **Ölçüt (koşudan önce yazıldı, değişmez):**
+  - **Birincil:** 27B ↔ 4B, ikisi de Kaggle T4'te; top-1; 48 vaka; eşli kesin iki yönlü test (`sign_test`), p < 0,05 **ve** 27B lehine.
+  - **İkincil (karar vermez):** 27B ↔ daraltma referansı (modelsiz), top-1; 27B ↔ 4B, top-3.
+  - **Bilgi:**
+    - 9B ve 35B-A3B satırları;
+    - platform etkisi: Kaggle 4B ↔ dizüstü 4B, ayrışan vaka sayısı. Dizüstü 4B'nin p2e daraltma satırı yok, dizüstünde koşulur (CPU, ~35 dk);
+    - hız: vaka başı süre ve GPU türü; teknik: kesinti, şema dışı, cevapsız.
+  - Daraltma referansı p2e'de koşulmadı; LLM'siz, hızlı, koşulur.
+- **Adımlar:**
+  1. **Plan (koddan önce, HANDOFF'ta; yeni adlar ve yeni dosyalar Eren'e):**
+     - Kaggle defterinin yapısı: hangi commit klonlanır; `snapshots-v1` indirme ve sha256; llama.cpp b11723 CUDA derlemesi; model indirme ve sha256; iki T4'e bölme ayarı; koşu; sonuçların indirilip `eval_responses/`'e alınması.
+     - Kodda değişiklik gerekiyorsa (örneğin sunucu adresi ya da GPU ayarı) ne ve neden.
+     - Defter repoya girecekse yolu.
+  2. **Duman** (yalnız pilot, 2 vaka; teknik):
+     - 27B iki T4'e sığıyor mu;
+     - vaka başı süre;
+     - aynı girdide 27B / 35B-A3B tokenizer'ının saydığı token, 4B'ninkiyle aynı mı (bütçe kuralı buna dayanıyor; değilse planlamaya);
+     - Kaggle 4B'nin pilotta dizüstü 4B ile kaç cevapta ayrıştığı (bilgi).
+  3. **Rapor kodu** (`--report p3`, P2e'deki gibi) koşulardan önce donar, sha'lar kayda.
+  4. **Koşular** Eren onayıyla; her model ayrı oturum (≤ 9 sa). Teknik kesinti P2e kuralıyla: kayda yazılır, puanlanmaz, baştan.
+  5. **Rapor** `results/p3.*`; CI'da `--check` bayt aynı. Sonra planlama kontrolü ve PR.
+- **Dikkat:**
+  - Kaggle'a API anahtarı ya da kişisel bilgi konmaz; defter gizli.
+  - GPU'nun hesabı CPU'dan birkaç cevapta farklı olabilir; 4B'nin Kaggle'da yeniden koşulmasının nedeni bu.
+  - Bulguda isabet "şu boyuttaki açık model" diye, hız "bilgi, Kaggle T4" diye yazılır.
+- **Beklenen:** 1. maddenin planı HANDOFF'ta ve Eren'e soruldu; planlama kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 1. madde: Kaggle planı; kod yok; dört ad Eren onaylı)
+- **Akış** (`tools/p3_kaggle.sh` alt komutları; defter yalnız betiği çağıran birkaç hücre, repoya girmez, hücreler betiğin başında yazılı):
+  1. Hazırlık: ilk hücre `df -h` ve `nvidia-smi` kayda; repo (açık) `task/p3`'ün donmuş commit'iyle anahtarsız klonlanır; `pip install -e .`, yeni bağımlılık yok.
+  2. llama.cpp `b11723` (commit `31288c9c6`, dizüstü imajıyla aynı) kaynaktan: `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75`, yalnız `llama-server`; oturum başına ~10–20 dk (tahmin).
+  3. Snapshot: `snapshots-v1` (0,97 GB) indirilir, arşiv sha256 doğrulanır; yalnız 48 + 2 pilot vaka açılır (`tar … ./inc-…`; 48 vaka yerelde 12,95 GB), dosyalar `_files.sha256`'nın bu vakalara düşen satırlarıyla doğrulanır.
+  4. Model: `unsloth/Qwen3.5-<boyut>-GGUF` sabit commit'ten anahtarsız, `~/cerebrum2/models/`'e; `_checked_gguf` sha256 uyuşmazsa koşu başlamaz (değişmiyor).
+  5. Sunucu: `llama-server` dizüstü ayarlarıyla (`-c 8192 -t 4`, port 8081) + yalnız GPU: `-ngl 99 --split-mode layer -ts 1,1`; 4B dahil her model aynı ayarla iki T4'e bölünür.
+  6. Koşu: `python -m aiops_rca.evaluate run --method llm --model <etiket> --level narrowed --sets test,p2e --final-test --server server.json`.
+  7. Sonuç: koşu klasörü `/kaggle/working/p3_<etiket>.tar`, sha256 defterde; Eren Output'tan indirir; uygulama yerelde sha256 doğrular, `eval_responses/`'e açar, puanlama yerelde `evaluate score --final-test`.
+- **Modeller** (HF API, 2026-12-02):
+
+  | Etiket | Dosya | Repo commit | Boyut | SHA256 |
+  |---|---|---|---|---|
+  | `qwen3.5-27b` (birincil) | `Qwen3.5-27B-Q4_K_M.gguf` | `3221f178a6b842d04f1fb42f1c413534adcc0a6a` | 16,74 GB | `84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806` |
+  | `qwen3.5-35b-a3b` (bilgi) | `Qwen3.5-35B-A3B-Q4_K_M.gguf` | `bc014a17be43adabd7066b7a86075ff935c6a4e2` | 22,02 GB | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
+
+  4B ve 9B'nin HF commit'i `LOCAL_MODEL_BENCH.md` ile aynı (`e87f176…`, `3885219…`).
+- **Kod değişikliği:**
+  1. `llm_client.MODELS`'e iki giriş (yukarıdaki sha256'larla).
+  2. `evaluate run --server <server.json>`: betiğin yazdığı dosya (adres, llama.cpp commit'i, derleme bayrakları, sunucu argümanları, GPU adları); kod Docker açmaz, o adrese bağlanır (`llm_method`'un `base` parametresi var); `run.json`'da `image` boş, `settings.server` dosyanın içeriği. Neden: Kaggle'da Docker yok; değişiklik olmadan `run.json` yanlış imaj digest'i yazardı.
+  3. CI testi: sahte sunucuyla `--server` yolu, iki yeni sha256 girişi.
+  - İstem, şema, `max_tokens`, sıcaklık, bütçe ve sayım aynı.
+- **Duman ölçütü** (2. madde, önceden yazılı; pilot 2 vaka):
+  - 27B iki T4'te sağlıklı açılır, bütün katmanlar GPU'da, 2/2 cevap; değilse planlamaya.
+  - Tokenizer: aynı girdide (`input_sha256` aynı) 27B / 35B-A3B / 9B'nin `data_tokens` ve `input_tokens_local`'ı 4B ile aynı; farklıysa koşu yok, planlamaya.
+  - Bilgi: vaka başı süre; Kaggle 4B ↔ dizüstü 4B pilot cevap farkı (dizüstünde pilot daraltma 4B kaydı yok; 2 vaka dizüstünde koşulur, ~3 dk).
+- **Kota:** duman ~1,5 sa; dört model × 48 vaka ~1–1,5 sa / oturum; toplam ~6–8 sa (haftalık 30). Hız T4 bant genişliğinden çıkarım, ölçülmedi.
+- **Dikkat:**
+  - Kaggle disk alanı bilinmiyor: 13 GB snapshot + 22 GB model + derleme ≈ 37 GB; hazırlık hücresi ölçer. Yetmezse yedek: daraltma metni tokenizer'dan bağımsız (`narrowed_input`), girdiler dizüstünde üretilip yalnız metin gönderilir; yeni kod yolu olduğu için o zaman planlamaya.
+  - Dizüstünde: daraltma referansı (test + p2e, LLM'siz), 4B p2e daraltma (~35 dk), pilot 2 vaka 4B; her biri başlamadan Eren'e sorulur.
+- **Adlar (Eren onaylı, 2026-12-02):** `qwen3.5-27b`, `qwen3.5-35b-a3b`, `--server` (+ `server.json`), `tools/p3_kaggle.sh`. GLOSSARY'ye kod adımında ayrı commit'le.
+- **Beklenen:** planlama planı kontrol eder; onaydan sonra kod (2. madde öncesi).
+
+## 2026-12-02 · Planlama → Uygulama (P3 1. madde kontrolü: plan onaylı, üç ek; sırada kod ve duman)
+- **Kontrol:** plan kartla ve DECISIONS 2026-12-02 ile uyumlu:
+  - P1 hattı birebir: istem, şema, `max_tokens`, sıcaklık ve bütçe aynı; yalnız sunucunun yeri değişiyor.
+  - `llm_method`'un `base` parametresi zaten var; `--server` yeni bir yöntem değil, sunucunun nerede olduğunu kayda geçiren bir yol.
+  - Puanlama dizüstünde yapılıyor, Kaggle yalnız cevap üretiyor.
+  - Anahtar yok; hazır ikili yok; model sha256'ları kodda sabit.
+  - Model boyutları iki T4'e (2 × ~15 GB) sığıyor: 27B 16,74 GB, 35B-A3B 22,02 GB; `-c 8192` bizim ≤ 6.000 token bütçemize yetiyor.
+- **Ekler:**
+  1. **Her oturumda tek model.** Disk ölçülmeden iki model aynı anda indirilmez (13 GB snapshot + 22 GB model). Kaggle'ın `/kaggle/working` çıktı sınırı ayrıca var; çıktıya yalnız koşu tar'ı gider.
+  2. **"Bütün katmanlar GPU'da" kanıtıyla.** `llama-server` günlüğündeki katman satırı (`offloaded N/N layers to GPU`) ve iki GPU'nun bellek kullanımı (`nvidia-smi`) her model için kayda yazılır.
+  3. **`--server` için kasıtlı kırmızı:** `settings.server` yazılmazsa ya da model sha256'sı kontrol edilmezse ilgili test kırmızı olmalı (scratch klonda).
+- **Onay:** plan onaylı; dört ad Eren onaylı (kayıttaki gibi). Dizüstündeki üç koşu (daraltma referansı, 4B p2e daraltma, pilot 4B) Eren'e sorularak.
+- **Beklenen:** kod commit'i ve testleri, sonra duman (2. madde) ölçütüyle; planlama ikisini kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 kod + duman: dört model geçti; sırada rapor kodu)
+- **Kod** (`b23a9fb`, GLOSSARY `47da832`): `MODELS`'e `qwen3.5-27b`, `qwen3.5-35b-a3b`; `evaluate run --server <server.json>` (`methods/llm.py` `server`: Docker yok, GGUF sha256 aynen, `/props` `model_path` dosya adı modelin GGUF'u değilse koşu başlamaz, `image: null`, `settings.server`); `tools/p3_kaggle.sh`; ARCHITECTURE satırı. `pytest` 916 → 922 (yeni 6). `test_llm_client.py`'de üç eski test genişledi (liste iki yeni modeli içerir; bench ve P1 gövde testleri yalnız P1 modellerini karşılaştırır); eski modellerin beklenen değerleri aynı.
+- **Kasıtlı kırmızı** (scratch klon, silindi): (a) `settings.server` yazılmaz → 2 test kırmızı; (b) `--server` yolunda sha256 atlanır → 1 test kırmızı.
+- **Kaggle'da üç betik düzeltmesi** (her biri Eren onaylı; Python kodu değişmedi):
+  - `fb54437`: CMake CUDA sürücüsünü bulamadı (`CUDA::cuda_driver`); gerçek sürücü `/usr/local/nvidia/lib64/libcuda.so` (580.178.04) açıkça verilir (`cuda-13.0/compat`'taki eski kopya seçilmesin).
+  - `9974d2c`: HF'ten inen hazır web arayüzü b11723 doğrulamasında kaldı → `-DLLAMA_USE_PREBUILT_UI=OFF` (arayüzsüz; kullanılan uçlar etkilenmez).
+  - `ba487f8`: katman satırı trace (4) düzeyinde, varsayılan eşik 3 → sunucuya `-lv 4` (yalnız günlük; dizüstü Docker koşularında yoktu, `server_args`'ta görünür).
+- **Platform** (`setup.log`): CUDA 13.0, T4 × 2 (15.360 MiB), disk 2,5 TB boş (çıktı alanı 20 GB); derleme ~26 dk / oturum; `--version` "build 1, commit 31288c9" (sığ klon; commit betikte denetleniyor). Snapshot arşivi `OK`; 50 vaka açıldı (48 + pilot `inc-01a609bb`, `inc-01dd32ce`), 200 / 200 dosya sha256 doğru.
+- **Duman** (pilot 2 vaka, bir oturum, modeller sırayla; `setup` `9974d2c`, `serve` / `run` `ba487f8` klonunda (`setup.log`); ölçüt HANDOFF 2026-12-02 planında):
+
+  | Model | Katman | GPU MiB (0 / 1) | `data_tokens` / `input_tokens_local` | Şemaya uygun | sn / vaka (bilgi) |
+  |---|---|---|---|---|---|
+  | 4B | 33/33 | 1.641 / 1.947 | 2293 / 2735, 2211 / 2653 | 2 / 2 | ~5,4 |
+  | 9B | 33/33 | 2.743 / 3.201 | 4B ile aynı | 2 / 2 | ~10,5 |
+  | 27B | 65/65 | 8.339 / 8.779 | 4B ile aynı | 2 / 2 | ~32 |
+  | 35B-A3B | 41/41 | 11.065 / 10.403 | 4B ile aynı | 2 / 2 | ~8,2 |
+
+  - Üç ölçüt dört modelde tuttu: bütün katmanlar GPU'da; tokenizer sayımı 4B ile aynı (bütçe kuralı değişmez); 2 / 2 cevap. Kesilme, cevapsız 0.
+  - `input_sha256` dört modelde ve dizüstünde aynı (`15c546efdc32`, `cced4f74985d`): Kaggle'daki girdi dizüstüyle bayt aynı.
+  - Platform (bilgi): dizüstü 4B (CPU, `llm_cache/20261202T113126Z-llm`, ~72–82 sn / vaka) ↔ Kaggle 4B: iki vakada ham metin farklı, aday sırası, 1. aday ve `unsure` aynı (ayrışan vaka 0 / 2).
+  - 35B-A3B indirmesi ilk denemede ağdan koptu (`curl: (92)` HTTP/2), ikincide tamam; sha256 doğru.
+- **Kayıtlar:** dört paket (`p3_qwen3.5-<boyut>.tar` + `.sha256`) `llm_cache/`'te (repo dışı), sha256 doğrulandı; her `run.json`'da model sha256, `image: null`, `settings.server`, katman satırı, istem `6d05378e…`.
+- **Dikkat:**
+  - Resmî koşularda oturum başına ~26 dk derleme var; dört model × (26 dk + koşu) ≈ 3 sa kota. Derlenen sunucuyu oturumlar arasında saklamak (Kaggle dataset) kod ve kayıt değişikliği olur; önerilmedi.
+  - Model indirme kopmaya açık; kopunca hücre yeniden çalıştırılır (sha256 korur).
+- **Beklenen:** planlama kod + dumanı kontrol eder. Sonra 3. madde: `--report p3` rapor kodu koşulardan önce donar. Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) Eren'e sorularak.
+
+## 2026-12-02 · Planlama → Uygulama (P3 2. madde kontrolü: kod ve duman geçti; sırada rapor kodu)
+- **Kontrol** (scratch klon, `7fa3f8d`):
+  - `pytest` 922 geçti.
+  - Kod farkı yalnız `--server` yolu ve iki `MODELS` girişi. İstem, şema, `max_tokens` (800), sıcaklık (0), `extra` ve bütçe aynı. Eski modellerin P1 gövde sha256'ları değişmedi.
+  - Kasıtlı kırmızı (planlamanın kendi denemesi, scratch klonda, geri alındı). Dört bozma denemesi yapıldı, dördü de kırmızı:
+    - `settings.server` yazılmaz → 2 test;
+    - `--server` yolunda GGUF sha256 atlanır → 2 test;
+    - `/props` `model_path` denetimi kaldırılır → 1 test;
+    - `image` Docker digest'i kalır → 2 test.
+  - `tools/p3_kaggle.sh` planla uyumlu:
+    - llama.cpp commit denetimi var; model hem HF commit'iyle hem sha256 ile sabit.
+    - Diskte tek GGUF tutuluyor; katman N/N değilse çıkış 1.
+    - Anahtar yok; vaka listesi yalnız kimliklerden oluşuyor ve 48 olduğu assert ediliyor.
+  - Duman paketleri:
+    - Dört `p3_qwen3.5-*.tar` sha256 `Tamam`.
+    - Her `run.json`'da `repo_commit` `ba487f8`, `repo_clean` true, `image` null; `settings.server` içinde katman satırı (33/33, 33/33, 65/65, 41/41).
+    - Model sha256'ları `MODELS` ile aynı.
+    - İstem `6d05378e`, `eval_responses/`'teki 49 `llm` koşusuyla aynı.
+    - Her pakette 2 vaka var, ikisi de pilot; şemaya uygun 2 / 2.
+    - `input_sha256` ile `data_tokens` / `input_tokens_local` dört modelde ve dizüstü 4B'de aynı.
+  - Duman ölçütü (önceden yazılı) dört modelde tuttu: bütün katmanlar GPU'da, tokenizer sayımı aynı, 2 / 2 cevap.
+- **Not:** dizüstü pilot 4B koşusu (`20261202T113126Z-llm`, ~3 dk) için kayıtta Eren onayı yazmıyor. Onay alındıysa bir sonraki kayıtta tek satırla belirtilsin; alınmadıysa açıkça yazılsın.
+- **Sırada (3. madde):** `--report p3` rapor kodu resmî koşulardan önce donar:
+  - birincil satır HANDOFF / DECISIONS 2026-12-02'deki gibi;
+  - ikincil ve bilgi satırları önceden yazılı;
+  - vaka başına sonuç yok.
+- **Sonra:** resmî koşular donmuş commit'le, her oturumda tek model. Dizüstündeki koşular (4B p2e daraltma ~35 dk, daraltma referansı) başlamadan Eren'e sorulur.
+- **Beklenen:** rapor kodu ve testleri (sahte koşu klasörleriyle); planlama kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 3. madde: rapor kodu dondu, `66b40af`)
+- **Onay notu (önceki kayda):** dizüstü pilot 4B koşusu (`llm_cache/20261202T113126Z-llm`, ~3 dk) Eren onayıyla başladı ("başlat", 2026-12-02).
+- **Rapor kodu** (`66b40af`, `tools/agent_report.py` `--report p3`; GLOSSARY ayrı commit, adlar Eren onaylı):
+  - `P3_RUNS` (boş; klasörler koşulardan sonra): `kaggle_27b`, `kaggle_4b`, `kaggle_9b`, `kaggle_35b_a3b`, `laptop_4b` (iki klasör: P1e test `20261104T200033Z-llm` + p2e koşusu), `narrowing`. Boşken rapor üretilmez.
+  - Kart denetimi (`_p3_check_run`): set ⊆ {test, p2e}; LLM satırında yöntem `llm`, model, `narrowed`, takma adsız, istem `6d05378e…`; Kaggle'da `image` boş ve `server.platform == kaggle`, `server.model` aynı; dizüstünde Docker imajı ve `server` yok; daraltma satırında yöntem `narrowing`. Her satır tam 48 vaka (test + p2e ana blok), klasörler arası tekrar yok.
+  - Birincil: 27B ↔ Kaggle 4B top-1, `paired` / `sign_test`, geçer = p < 0,05 ve 27B lehine. İkincil: 27B ↔ daraltma top-1, 27B ↔ 4B top-3. Bilgi: 9B / 35B-A3B satırları, platform (Kaggle 4B ↔ dizüstü 4B top-1 / top-3 ayrışan vaka), hız (ortanca / ortalama sn, donanım), teknik (kesinti, şema dışı, cevapsız, bütçe aşımı, boş girdi). Vaka kimliği yok.
+  - Gerçek kayıtla denetim: P1e dizüstü 4B test koşusu ve P1e test daraltma koşusu kart denetiminden hatasız geçiyor.
+- **Testler:** `pytest` 922 → 941 (`tests/test_agent_report_p3.py`, 19); eski testler değişmedi. Kasıtlı kırmızı (scratch, silindi): (a) "27B lehine" şartı yok → 1; (b) vaka kümesi denetimi yok → 1; (c) Kaggle `server` denetimi yok → 2.
+- **Sırada (4. madde, Eren onayıyla):** resmî koşular donmuş commit'le (`66b40af` ya da sonraki docs commit'i; kod aynı), her Kaggle oturumunda tek model (`setup`, `model`, `serve`, `run <etiket> test,p2e`, `pack`). Dizüstünde 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e) başlamadan Eren'e sorulur. Puanlama yerelde `evaluate score --final-test`; planlama yalnız toplamları görür.
+- **Beklenen:** planlama rapor kodunu kontrol eder.
+
+## 2026-12-02 · Planlama → Uygulama (P3 3. madde kontrolü: rapor kodu onaylı; sırada resmî koşular)
+- **Kontrol** (scratch klon, `a874dce`):
+  - `pytest` 941 geçti.
+  - `--report p3` boşken hata veriyor ("P3_RUNS not filled yet").
+  - Ölçüt kartla ve DECISIONS 2026-12-02 ile aynı:
+    - birincil 27B ↔ Kaggle 4B top-1, p < 0,05 ve 27B lehine;
+    - ikincil 27B ↔ daraltma top-1, 27B ↔ 4B top-3;
+    - bilgi satırları ayrı; vaka kimliği yok.
+  - Kasıtlı kırmızı (planlamanın kendi denemesi, yalnız P3 bölümünde, geri alındı). Yedi bozma denemesi yapıldı, yedisi de kırmızı:
+    - istem, seviye ve dizüstü imaj denetimleri kaldırılır;
+    - tekrar eden vaka denetimi ve 48 vaka denetimi kaldırılır;
+    - ikincil top-3 yerine top-1 alınır;
+    - birincil eşik 0,10 yapılır.
+  - Gerçek kayıt: P1e dizüstü 4B test koşusunun `run.json`'ı kart denetiminden hatasız geçiyor (`repo_clean` true).
+- **Not:** rapor `repo_clean` ve `gguf_sha256`'yı denetlemiyor. Kod değişmesin; planlama koşu kontrolünde bu iki alana her klasörde ayrıca bakar ve Kaggle satırlarının commit'inin donmuş commit olduğunu doğrular.
+- **Onay notu:** dizüstü pilot 4B koşusunun Eren onayı kayda girdi; tamam.
+- **Donmuş commit:** rapor kodu `66b40af`. Resmî koşular bu commit'ten sonra kod değişikliği olmadan koşulur. Kaggle'daki klon `a874dce` ya da bu kaydın commit'i olabilir (yalnız docs farkı).
+- **Sırada (4. madde, her biri Eren onayıyla):**
+  - Kaggle: oturum başına tek model; sıra önerisi 27B, 4B, 9B, 35B-A3B (birincil önce).
+  - Dizüstü: 4B p2e daraltma (~35 dk) ve daraltma referansı (test + p2e).
+  - Teknik kesinti puanlamadan önce `P3_INTERRUPTED`'a yazılır.
+- **Beklenen:** koşu klasörleri, paket sha256'ları ve puanlama; planlama yalnız toplamları kontrol eder.
+
+## 2026-12-02 · Uygulama → Planlama (P3 4. madde: üç resmî koşu bitti; oturum arası)
+- **Koşular** (donmuş commit `d501eb0`, rapor kodu `66b40af`; her biri Eren onayıyla; isabet açılmadı, yalnız teknik):
+  - Daraltma referansı (dizüstü, test + p2e): `20261202T121156Z-narrowing`, 48 vaka, ~2 dk.
+  - Dizüstü 4B p2e: `20261202T121414Z-llm`, 30 vaka; `ok` 30, şemaya uygun 27, cevapsız 0, `stop` 30; ortanca ~73 sn; repo temiz, Docker imajı. Uyku kilitleri iki türlü (systemd + GNOME; GNOME kilidi ilk denemede yanlış PID'e bağlandı, koşu başladıktan saniyeler sonra gerçek PID'le yeniden kuruldu; uyku olmadı).
+  - Kaggle 27B: `20261202T124203Z-llm`, test + p2e 48 vaka; `ok` 48, şemaya uygun 47, cevapsız 0, `stop` 48; ortanca ~29,5 sn; 65/65 katman GPU'da; repo `d501eb0` temiz, `image` boş, model sha256 `84b5f7f1…`, istem `6d05378e`. Paket sha256 `77d1211a46849399f5a91fb00c154b4ffa0c3668d7011c84631b437a88c30a27` (doğrulandı; kopyası `llm_cache/20261202T124203Z-llm_p3_qwen3.5-27b.tar`).
+  - Üçü `evaluate score --final-test` ile puanlandı (çıktı basılmadı). Teknik kesinti 0 (`P3_INTERRUPTED` boş kalır).
+- **Dikkat:** tarayıcı aynı adlı duman paketleri yüzünden yeni indirmeyi "(1)" ekiyle kaydetti; ilk denetim eski paketi gösterdi, yeni paket ayrıca doğrulandı. Sonraki indirmelerde dosya adı ve saat birlikte kontrol edilir.
+- **Sırada:** Kaggle 4B, 9B, 35B-A3B (ayrı oturumlar, Eren onayıyla; hücreler 27B'ninkiyle aynı, etiket değişir). Sonra `P3_RUNS` klasörlerle doldurulur (kod değişikliği değil), `results/p3.*` üretilir, planlama kontrolü.
+
+## 2026-12-05 · Uygulama → Planlama (P3 4.–5. madde: koşular bitti, rapor üretildi; sırada planlama kontrolü)
+- **Kaggle koşuları** (donmuş commit `d501eb0`, her biri ayrı oturum ve Eren onayıyla; paketler sha256 ile doğrulandı, `run.json` karta göre denetlendi, `evaluate score --final-test` sessiz; tar kopyaları `llm_cache/<koşu>_p3_<etiket>.tar`):
+  - 4B: `20261204T222501Z-llm` (`ecacedc`); 48 `ok`, şemaya uygun 46, cevapsız 0, `stop` 48, 33/33 katman; paket `b097a559…`.
+  - 9B: `20261204T234146Z-llm` (`a9cdd6a`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 33/33; paket `0bedfa5f…`.
+  - 35B-A3B: `20261205T015559Z-llm` (`ff8baf4`); 48 `ok`, şemaya uygun 39, cevapsız 0, `stop` 48, 41/41; paket `6e6454ec…`.
+  - Teknik kesinti 0; `P3_INTERRUPTED` boş.
+- **Rapor:** `P3_RUNS` yalnız klasör adlarıyla dolduruldu (rapor kodunun mantığı `66b40af`'taki gibi); `results/p3.json` / `.md` üretildi, `--check` bayt aynı, vaka kimliği yok. Dizüstü 4B iki klasör: P1e test `20261104T200033Z-llm` (kod `7809498`) + p2e `20261202T121414Z-llm`.
+- **Test:** "boş `P3_RUNS`" testi `monkeypatch` ile boşaltılmış hâli denetliyor (P2e'deki gibi); yeni `test_p3_report_reproduces` (altı satırın klasörleri var, kesinti yok, `--check` 0) CI'daki `pytest` ile koşar. `pytest` 942 yeşil.
+- **Sonuç (rapordan, toplamlar):**
+  - Birincil: 27B 39 / 48 ↔ Kaggle 4B 24 / 48; yalnız 27B 16, yalnız 4B 1; p = 0,0003 → **geçti, 27B lehine**.
+  - İkincil: 27B ↔ daraltma referansı top-1 39 ↔ 31, p = 0,0768, ayırt edilemedi; 27B ↔ 4B top-3 41 ↔ 38, p = 0,375, ayırt edilemedi.
+  - Bilgi: 9B 32 / 42 (top-1 / top-3), 35B-A3B 29 / 35 (şema dışı 9); platform: Kaggle 4B ↔ dizüstü 4B ayrışan top-1 6, top-3 3; ortanca sn / vaka 27B 29,5, 4B 5,0 (Kaggle) ↔ 73,0 (dizüstü CPU).
+- **Beklenen:** planlama kontrolü (rapor, `P3_RUNS` diff'i, koşu kayıtları); geçerse PR.
+
+## 2026-12-05 · Planlama → Uygulama (P3 4.–5. madde kontrolü: koşular ve rapor geçti; sırada PR)
+- **Kontrol** (scratch klon, `f6643ba`; yalnız toplamlar):
+  - `pytest` 942 geçti; `--report p3 --check` bayt aynı.
+  - Rapor kodu `66b40af`'tan beri yalnız `P3_RUNS` klasör adlarında değişti (başka satır 0); `src/` değişmedi.
+  - Altı satırın yedi klasörü kartla uyumlu:
+    - `repo_clean` true, sıcaklık 0, model sha256 `MODELS` ile aynı.
+    - Kaggle dört koşu `d501eb0`, llama.cpp `31288c9c6`, katman satırları 65/65, 33/33, 33/33, 41/41.
+    - Dizüstü 4B: test `7809498` (P1e) + p2e `d501eb0`. Daraltma referansı `d501eb0`.
+  - `input_sha256` altı LLM klasöründe 27B ile vaka vaka aynı (48 / 48, 18 / 18, 30 / 30).
+  - Kaggle paketleri: dört tar'ın sha256'sı kayıttakiyle aynı (`77d1211a`, `b097a559`, `0bedfa5f`, `6e6454ec`). Paketteki `run.json` ve `responses.jsonl` repodakiyle bayt aynı.
+  - Yeniden puanlama: yedi klasör scratch'te `evaluate score --final-test` ile puanlandı; `scores.json` yedisinde de bayt aynı.
+  - Birincil ve ikincil sayılar `scores.json`'dan bağımsız hesaplandı ve raporla aynı çıktı: 39 ↔ 24 (16 / 1, p 0,0003); 39 ↔ 31 (12 / 4, p 0,0768); top-3 41 ↔ 38 (4 / 1, p 0,375). `results/p3.*`'te vaka kimliği 0.
+- **Not (repo dışı):**
+  - `llm_cache/`'teki `*_p3_*.tar.sha256` dosyalarında eski adlar (`p3_qwen3.5-<boyut>.tar`) yazıyor. Aynı adlı 2 Aralık duman paketleri de klasörde durduğu için, yeni paketlerin yanında `sha256sum -c` çalıştırılırsa duman paketini denetliyor ve "BAŞARISIZ" diyor. Hash'ler doğrudan karşılaştırıldığında dördü de doğru.
+  - Silme ya da yeniden adlandırma Eren'e sorulmadan yapılmaz.
+- **DECISIONS 2026-12-05:** sonuç ve okunuşu. 27B, 4B'den belirgin iyi; modelsiz daraltmanın üstüne kattığı bu vaka sayısında gösterilemedi.
+- **Beklenen:** uygulama PR'ı açar (`task/p3` → `main`, açıklama sade); CI yeşil olunca Eren birleştirir. Birleşmeden sonra planlama kapanış kontrolünü yeni dalda yazar.
