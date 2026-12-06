@@ -7526,3 +7526,46 @@ Data:
   - Silme ya da yeniden adlandırma Eren'e sorulmadan yapılmaz.
 - **DECISIONS 2026-12-05:** sonuç ve okunuşu. 27B, 4B'den belirgin iyi; modelsiz daraltmanın üstüne kattığı bu vaka sayısında gösterilemedi.
 - **Beklenen:** uygulama PR'ı açar (`task/p3` → `main`, açıklama sade); CI yeşil olunca Eren birleştirir. Birleşmeden sonra planlama kapanış kontrolünü yeni dalda yazar.
+
+## 2026-12-06 · Planlama → Uygulama (P3 birleşme kontrolü; P3b kartı: yeni nesil 27B bilgi satırları)
+- **P3 birleşme kontrolü:**
+  - PR #49 birleşti; başı `469cec8` (planlama commit'i).
+  - main `3984943` ile `469cec8` arasında ağaç farkı 0; main CI yeşil.
+  - PROJECT'te P3 kutusu `[x]`.
+- **Neden P3b:** portföy eleştirisi. P3'te daha yeni nesil 27B'ler değerlendirilmedi (DECISIONS 2026-12-06 düzeltme). Bu satırlar sonradan, bilgi için eklenir; P3'ün tasarımı böyle sunulmaz.
+- **Modeller** (Hugging Face'te 2026-12-06'da bakıldı; ikisinin de mimarisi `qwen3_5` ve kelime dağarcığı 248.320, 3.5 ile aynı):
+
+  | Etiket | Resmî çıkış | GGUF repo @ commit | Dosya | Boyut |
+  |---|---|---|---|---|
+  | `qwen3.6-27b` | 2026-04-21 | `unsloth/Qwen3.6-27B-GGUF` @ `82d411acf4a06cfb8d9b073a5211bf410bfc29bf` | `Qwen3.6-27B-Q4_K_M.gguf` | 16,82 GB |
+  | `qwen3.8-27b` | 2026-08-05 | `unsloth/Qwen3.8-27B-GGUF` @ `4af51b3542f775b0a8e4b310bfb3f17e01c306c9` | `Qwen3.8-27B-UD-Q4_K_M.gguf` | 16,56 GB |
+
+  sha256'ları uygulama bu commit'lerden alır ve planına yazar.
+- **Hat:** P3 ile birebir; değişen yalnız model dosyası.
+  - İstem, şema, `max_tokens`, sıcaklık, bütçe, daraltma girdisi ve 48 vaka aynı.
+  - `tools/p3_kaggle.sh` akışı ve sunucu ayarları aynı; llama.cpp b11723.
+  - Kod değişikliği beklentisi: `MODELS`'e iki giriş; betikte `hf_source`'a iki satır; ayrı rapor `--report p3b`.
+  - P3 raporu, `P3_RUNS` ve `results/p3.*` değişmez.
+  - 3.5-27B, Kaggle 4B ve daraltma referansı satırları P3 klasörlerinden okunur; yeni koşu yok.
+- **Duman ölçütü** (pilot 2 vaka, her model; önceden yazılı):
+  1. b11723 modeli açar; bütün katmanlar GPU'da (katman satırı N/N ve `nvidia-smi`).
+  2. Aynı girdide `input_sha256`, `data_tokens` ve `input_tokens_local` P3 4B kaydıyla aynı.
+  3. Düşünme kapalı (çıktıda akıl yürütme metni yok); 2 / 2 şemaya uygun.
+  - Biri tutmazsa koşu yok, planlamaya dönülür. llama.cpp sürümü ya da sohbet şablonu değişikliği ayrı karardır.
+- **Okuma** (önceden yazılı; hepsi bilgi, karar vermez, çoklu karşılaştırma iddiası yok):
+  - top-1: 3.6-27B ↔ 3.5-27B, 3.8-27B ↔ 3.5-27B, 3.6-27B ↔ daraltma referansı, 3.8-27B ↔ daraltma referansı. Eşli kesin iki yönlü test; p ve yön yazılır.
+  - Bilgi: top-3, şema dışı, cevapsız, vaka başı süre.
+  - Tavan önceden: 3.5-27B 48 vakanın 9'unu kaçırıyor. Yeni bir modelin ayırt edilebilir biçimde iyi çıkması için en az 6–0 ya da 8–1 gerekir. En olası sonuç "ayırt edilemedi"dir ve bu "aynı" demek değildir.
+- **Sınırlamalar** (rapora önceden):
+  - 3.8 dosyası UD-Q4_K_M; nicemleme tarifi 3.5 / 3.6'dan farklı.
+  - Aynı 48 vaka yeniden kullanılıyor.
+  - Her model tek koşu.
+  - P3'ten farklı günde koşuluyor; Kaggle ortamı `server.json`'da kayıtlı.
+- **Koşu kuralları:** Kaggle'da her oturumda tek model; her koşu başlamadan Eren'e sorulur; dizüstünde koşu yok.
+- **Sıra** (her madde planlama kontrolüyle):
+  1. Plan: dosya sha256'ları, değişiklik listesi; yeni iç adlar koddan önce Eren'e.
+  2. Kod + duman.
+  3. Rapor kodu koşulardan önce donar.
+  4. İki resmî koşu.
+  5. `results/p3b.*` + PR.
+- **Beklenen:** uygulamanın 1. madde planı.
