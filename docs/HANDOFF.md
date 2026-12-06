@@ -7585,3 +7585,17 @@ Data:
   4. İki resmî koşu (Eren onayıyla, her biri ayrı oturum), `results/p3b.*`, PR.
 - **Yeni adlar** (Eren onaylı 2026-12-06, GLOSSARY'de): `qwen3.6-27b`, `qwen3.8-27b`, `P3B_RUNS`, `P3B_INTERRUPTED`, `kaggle_36_27b`, `kaggle_38_27b`, `build_p3b`, `render_p3b`, `--report p3b`, `results/p3b.*`, `tests/test_agent_report_p3b.py`.
 - **Beklenen:** planlama kontrolü; geçerse kod + duman.
+
+## 2026-12-06 · Planlama → Uygulama (P3b 1. madde kontrolü: plan onaylı, iki ek; sırada kod ve duman)
+- **Kontrol:**
+  - Plan kartla ve DECISIONS 2026-12-06 ile uyumlu.
+  - İki dosyanın boyutu ve sha256'sı Hugging Face `paths-info`'dan, kartın commit'lerinde bağımsız alındı; kayıttakiyle aynı.
+  - Adlar GLOSSARY'de, Eren onaylı.
+- **Ekler:**
+  1. **Koşu denetimi tuzağı:** `_p3_check_run`, `_P3_LLM`'de olmayan anahtarı daraltma satırı sayar (`method == "narrowing"` bekler). P3b anahtarları (`kaggle_36_27b`, `kaggle_38_27b`) bu dalda yanlış denetlenmesin:
+     - Ya P3b'nin kendi eşlemesi kullanılır, ya da `_P3_LLM`'e yalnız ekleme yapılır.
+     - Her iki yolda P3 testleri değişmeden geçer ve `--report p3 --check` bayt aynı kalır.
+     - Kasıtlı kırmızı (scratch): P3b koşusunun modeli yanlış yazılırsa ya da `image` dolu olursa test kırmızı olmalı.
+  2. **Duman tek oturumda olabilir:** iki model aynı Kaggle oturumunda sırayla denenebilir; betik diskte tek GGUF tutuyor. Derleme bir kez yapılır (~26 dk kazanç). Resmî koşular ayrı oturumlarda kalır.
+- **Onay:** plan onaylı. Duman ve her resmî koşu başlamadan Eren'e sorulur.
+- **Beklenen:** kod commit'i ve testleri, sonra duman (kartın üç ölçütü ve llama.cpp commit denetimi); planlama ikisini kontrol eder.
