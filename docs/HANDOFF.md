@@ -7569,3 +7569,19 @@ Data:
   4. İki resmî koşu.
   5. `results/p3b.*` + PR.
 - **Beklenen:** uygulamanın 1. madde planı.
+
+## 2026-12-06 · Uygulama → Planlama (P3b 1. madde: plan; kod yok; yeni adlar Eren onaylı)
+- **Model dosyaları** (Hugging Face `paths-info`, kartın commit'lerinde; Kaggle'da betik indirilen dosyanın sha256'sını ayrıca denetler):
+
+  | Etiket | Dosya | Bayt | sha256 |
+  |---|---|---|---|
+  | `qwen3.6-27b` | `Qwen3.6-27B-Q4_K_M.gguf` | 16.817.244.384 | `5ed60d0af4650a854b1755bd392f9aef4872643dc25a254bc68043fa638392a0` |
+  | `qwen3.8-27b` | `Qwen3.8-27B-UD-Q4_K_M.gguf` | 16.564.259.744 | `1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529` |
+
+- **Değişiklik listesi:**
+  1. Kod: `llm_client.MODELS`'e iki `ModelSpec` (yerel, `LOCAL_MAX_TOKENS`, `_NO_THINK`, yukarıdaki sha256); `tools/p3_kaggle.sh` `hf_source`'a iki satır; `tests/test_llm_client.py`'ye P3b pin testi (yerel model sayısı 5 → 7). P3 kodu ve `P3_RUNS` değişmez.
+  2. Duman (pilot 2 vaka, her model ayrı Kaggle oturumu, Eren onayıyla): kartın üç ölçütü; ek olarak llama.cpp `version` satırı commit `31288c9` değilse durulur.
+  3. Rapor kodu `--report p3b` koşulardan önce donar: `P3B_RUNS` (`kaggle_36_27b`, `kaggle_38_27b`), `P3B_INTERRUPTED`; 3.5-27B, Kaggle 4B ve daraltma referansı `P3_RUNS`'tan; koşu denetimi `_p3_check_run` ile (model farklı); dört top-1 okuması (p ve yön), bilgi satırları (top-3, şema dışı, cevapsız, süre), kartın sınırlamaları ve tavanı metinde; vaka kimliği yok. Testler `tests/test_agent_report_p3b.py`.
+  4. İki resmî koşu (Eren onayıyla, her biri ayrı oturum), `results/p3b.*`, PR.
+- **Yeni adlar** (Eren onaylı 2026-12-06, GLOSSARY'de): `qwen3.6-27b`, `qwen3.8-27b`, `P3B_RUNS`, `P3B_INTERRUPTED`, `kaggle_36_27b`, `kaggle_38_27b`, `build_p3b`, `render_p3b`, `--report p3b`, `results/p3b.*`, `tests/test_agent_report_p3b.py`.
+- **Beklenen:** planlama kontrolü; geçerse kod + duman.
