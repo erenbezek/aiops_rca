@@ -20,7 +20,7 @@
 - Groq dakikada 8K token: Groq istekleri arasında `GROQ_GAP` sn (`Pacer`).
 - Yerel sunucu bir kez açılır (`LocalServer`): digest'le sabit imaj, bağlam 8192, 4 iş parçacığı, `127.0.0.1`.
 - P3 (HANDOFF 2026-12-02): `qwen3.5-27b` ve `qwen3.5-35b-a3b` dışarıda açılmış sunucuyla koşulur (`evaluate run
-  --server`, Kaggle GPU); ayarlar ve şema aynı.
+  --server`, Kaggle GPU); ayarlar ve şema aynı. P3b (HANDOFF 2026-12-06): `qwen3.6-27b` ve `qwen3.8-27b` de öyle.
 - API anahtarları ortamdan, yoksa `~/.config/aiops_rca/keys.env`'den; ekrana ve kayda yazılmaz. CI'da anahtar ve ağ
   yok (testler sahte sunucuyla, `127.0.0.1`).
 Yeni bağımlılık yok (standart kütüphane).
@@ -92,6 +92,11 @@ MODELS = {m.label: m for m in (
               "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806"),
     ModelSpec("qwen3.5-35b-a3b", "local", "Qwen3.5-35B-A3B-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
               "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375"),
+    # P3b (HANDOFF 2026-12-06): yeni nesil 27B bilgi satırları, yalnız `--server` ile; SHA256 P3b planıyla aynı.
+    ModelSpec("qwen3.6-27b", "local", "Qwen3.6-27B-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
+              "5ed60d0af4650a854b1755bd392f9aef4872643dc25a254bc68043fa638392a0"),
+    ModelSpec("qwen3.8-27b", "local", "Qwen3.8-27B-UD-Q4_K_M.gguf", LOCAL_MAX_TOKENS, _NO_THINK,
+              "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"),
     ModelSpec("gpt-oss-120b", "groq", "openai/gpt-oss-120b", API_MAX_TOKENS, {"reasoning_effort": "low"}),
     ModelSpec("gemini-3.5-flash-lite", "gemini", "gemini-3.5-flash-lite", API_MAX_TOKENS, {"reasoning_effort": "minimal"}),
 )}
