@@ -7666,3 +7666,17 @@ Data:
   - Klon commit'i bu kaydın commit'i.
   - Bir koşu yaklaşık 1 sa sürer (derleme ~26 dk, 48 vaka × ~30 sn).
   - Koşudan sonra yalnız `P3B_RUNS` klasörleri ve `P3B_INTERRUPTED` yazılır.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 4.–5. madde: iki koşu bitti, rapor üretildi; sırada planlama kontrolü)
+- **Koşular** (donmuş commit `804e254`, ayrı Kaggle oturumları, Eren onayıyla; paket sha256 Kaggle'daki değerle aynı, `run.json` karta göre denetlendi, `evaluate score --final-test` sessiz; tar `llm_cache/<koşu>_p3_<etiket>.tar`, `.sha256`'daki ad yeni adla):
+  - 3.6-27B: `20261207T085827Z-llm` (`42974fa`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 65/65; ortanca 26,8 sn; paket `244b3f00…` (`.sha256` dosyası inmedi; hash Kaggle hücresinden alındı, yerelde hesaplananla aynı).
+  - 3.8-27B: `20261207T110712Z-llm` (`70ad5e3`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 66/66; ortanca 30,4 sn; paket `a8637a36…`.
+  - Teknik kesinti 0; `P3B_INTERRUPTED` boş.
+- **Rapor:** `P3B_RUNS` yalnız klasör adlarıyla dolduruldu (kod mantığı `9fe58d2`'deki gibi); `results/p3b.*` üretildi, `--check` bayt aynı, `--report p3 --check` bayt aynı, vaka kimliği yok. Test: boş `P3B_RUNS` testi `monkeypatch`'le; yeni `test_p3b_report_reproduces` (CI `pytest`). `pytest` 965 yeşil.
+- **Okumalar (rapordan, toplamlar; bilgi, karar vermez, çoklu karşılaştırma düzeltmesi yok):**
+  - 3.6 ↔ 3.5: 37 ↔ 39 (1 / 3), p 0,625, ayırt edilemedi.
+  - 3.8 ↔ 3.5: 38 ↔ 39 (3 / 4), p 1,0, ayırt edilemedi.
+  - 3.6 ↔ daraltma: 37 ↔ 31 (9 / 3), p 0,146, ayırt edilemedi.
+  - 3.8 ↔ daraltma: 38 ↔ 31 (8 / 1), p 0,0391, fark 3.8 lehine (dört okumadan biri, eşikte; tek başına iddia değil).
+  - Bilgi: top-3 3.6 42, 3.8 43 (3.5 41); şema dışı 0 / 0; `length` 0 / 0 (3.8'in girintili JSON'u kesilmeye yol açmadı).
+- **Beklenen:** planlama kontrolü; geçerse PR.

@@ -927,8 +927,8 @@ def render_p3(rep: dict) -> str:
 # `P3B_INTERRUPTED` yazılır.
 
 P3B_RUNS: dict[str, tuple[tuple[str, ...] | None, str]] = {
-    "kaggle_36_27b": (None, "qwen3.6-27b, Kaggle T4 × 2 (bilgi)"),
-    "kaggle_38_27b": (None, "qwen3.8-27b (UD-Q4_K_M), Kaggle T4 × 2 (bilgi)")}
+    "kaggle_36_27b": (("20261207T085827Z-llm",), "qwen3.6-27b, Kaggle T4 × 2 (bilgi)"),
+    "kaggle_38_27b": (("20261207T110712Z-llm",), "qwen3.8-27b (UD-Q4_K_M), Kaggle T4 × 2 (bilgi)")}
 _P3B_LLM = {"kaggle_36_27b": ("qwen3.6-27b", True), "kaggle_38_27b": ("qwen3.8-27b", True)}
 # Teknik kesintiler (puanlanmaz; puanlamadan önce yazılır): (klasör, oynatılan vaka, neden).
 P3B_INTERRUPTED: list[tuple[str, int, str]] = []

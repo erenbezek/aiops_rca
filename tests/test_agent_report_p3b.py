@@ -141,8 +141,16 @@ def test_p3b_default_rows_come_from_p3(monkeypatch):
         "narrowing": ("20261202T121156Z-narrowing",)}
 
 
-def test_p3b_requires_runs():
-    """Boş `P3B_RUNS` ile rapor üretilmez (koşulardan önce donan hâli)."""
-    assert all(d is None for d, _ in ar.P3B_RUNS.values()) and ar.P3B_INTERRUPTED == []
+def test_p3b_report_reproduces():
+    """5. madde: `P3B_RUNS` iki koşuyla dolu ve klasörler `eval_responses/`'te, teknik kesinti yok; `results/p3b.*`
+    repodaki kayıtlardan bayt aynı yeniden üretilir."""
+    assert all(ds and all((ar.EVAL / d / "scores.json").exists() for d in ds) for ds, _ in ar.P3B_RUNS.values())
+    assert ar.P3B_INTERRUPTED == []
+    assert ar.main(["--report", "p3b", "--check"]) == 0
+
+
+def test_p3b_requires_runs(monkeypatch):
+    """Boş `P3B_RUNS` ile rapor üretilmez."""
+    monkeypatch.setattr(ar, "P3B_RUNS", {k: (None, n) for k, (_, n) in ar.P3B_RUNS.items()})
     with pytest.raises(SystemExit, match="P3B_RUNS not filled"):
         ar.main(["--report", "p3b", "--check"])
