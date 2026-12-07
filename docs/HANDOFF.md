@@ -7599,3 +7599,23 @@ Data:
   2. **Duman tek oturumda olabilir:** iki model aynı Kaggle oturumunda sırayla denenebilir; betik diskte tek GGUF tutuyor. Derleme bir kez yapılır (~26 dk kazanç). Resmî koşular ayrı oturumlarda kalır.
 - **Onay:** plan onaylı. Duman ve her resmî koşu başlamadan Eren'e sorulur.
 - **Beklenen:** kod commit'i ve testleri, sonra duman (kartın üç ölçütü ve llama.cpp commit denetimi); planlama ikisini kontrol eder.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 2. madde: kod + duman; iki model geçti; sırada rapor kodu)
+- **Kod:** `fef144f`. `MODELS`'e `qwen3.6-27b`, `qwen3.8-27b` (yerel, `_NO_THINK`, plandaki sha256); `p3_kaggle.sh` `hf_source`'a iki satır; `test_p3b_models_pinned`, yerel model sayısı 7. `pytest` 943 yeşil, `--report p3 --check` bayt aynı.
+- **Duman** (Eren onayıyla, tek Kaggle oturumu, klon `fef144f`, derleme bir kez; pilot 2 vaka, her model):
+
+  | Ölçüt | 3.6-27B (`20261207T073721Z-llm`) | 3.8-27B (`20261207T074621Z-llm`) |
+  |---|---|---|
+  | llama.cpp | `31288c9c6`, aynı CMake bayrakları | aynı |
+  | Katman | 65/65 GPU'da | 66/66 GPU'da |
+  | GPU belleği (MiB) | 8367 / 8825 | 7837 / 8777 |
+  | `input_sha256`, `data_tokens`, `input_tokens_local` | P3 4B ile aynı (2293/2735, 2211/2653) | aynı |
+  | Düşünme | metin yok, akıl yürütme token'ı 0 | aynı |
+  | Şemaya uygun | 2 / 2, `stop` 2 | 2 / 2, `stop` 2 |
+  | sn / vaka | 26,5 / 29,9 | 30,3 / 32,4 |
+
+  - Kayıt: `repo_clean` true, `image` boş, sunucu `kaggle`, model sha256 `MODELS` ile aynı, istem `6d05378e`, sunucu ayarları P3 ile aynı.
+  - 66 katmanın nedeni (sunucu günlüğünden): 3.8 dosyasında `block_count` 65, `nextn_predict_layers` 1; ana katman sayısı `n_layer` 64 (3.5 / 3.6 ile aynı). Fazla blok çoklu token tahmin (MTP) katmanı; b11723 onun bir tensörünü "unused … ignoring" diye atlıyor, üretimde kullanılmıyor. Ölçüt (N/N GPU'da) tuttu.
+  - Biçim farkı (bilgi): 3.8 JSON'u girintili yazıyor; şema denetimi etkilenmedi.
+  - Paketler (sha256 doğrulandı; `llm_cache/<koşu>_p3_<etiket>.tar`, `.sha256`'daki ad yeni adla): 3.6 `6e94b4cc…`, 3.8 `5c57d617…`.
+- **Beklenen:** planlama kontrolü; geçerse rapor kodu (`--report p3b`, ayrı koşu denetimi eşlemesi, kasıtlı kırmızı scratch'te).
