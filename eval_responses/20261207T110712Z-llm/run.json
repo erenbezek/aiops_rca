@@ -1,0 +1,82 @@
+{
+ "method": "llm",
+ "model_id": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+ "provider": "local",
+ "temperature": 0,
+ "settings": {
+  "model": "qwen3.8-27b",
+  "level": "narrowed",
+  "alias": false,
+  "max_tokens": 800,
+  "extra": {
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   }
+  },
+  "prompt_sha256": "6d05378eba8c386d3e5e32638997a1302dd0de625abd60a160f90396b7f1e3ce",
+  "data_budget": 5000,
+  "total_budget": 6000,
+  "image": null,
+  "gguf": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+  "gguf_sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
+  "server": {
+   "url": "http://127.0.0.1:8081",
+   "platform": "kaggle",
+   "model": "qwen3.8-27b",
+   "gguf": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+   "llama_cpp": {
+    "tag": "b11723",
+    "commit": "31288c9c6",
+    "version": "version: 0.7.0-dev (build 1, commit 31288c9)\nbuilt with GNU 13.3.0 for Linux x86_64",
+    "cmake": [
+     "-DGGML_CUDA=ON",
+     "-DCMAKE_CUDA_ARCHITECTURES=75",
+     "-DCMAKE_BUILD_TYPE=Release",
+     "-DCUDA_cuda_driver_LIBRARY=/usr/local/nvidia/lib64/libcuda.so",
+     "-DLLAMA_USE_PREBUILT_UI=OFF"
+    ]
+   },
+   "server_args": [
+    "-t",
+    "4",
+    "-c",
+    "8192",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8081",
+    "-ngl",
+    "99",
+    "--split-mode",
+    "layer",
+    "-ts",
+    "1,1",
+    "-lv",
+    "4"
+   ],
+   "offload": "1.05.644.515 I load_tensors: offloaded 66/66 layers to GPU",
+   "gpus": [
+    {
+     "index": "0",
+     "name": "Tesla T4",
+     "memory.used [MiB]": "7837 MiB",
+     "memory.total [MiB]": "15360 MiB"
+    },
+    {
+     "index": "1",
+     "name": "Tesla T4",
+     "memory.used [MiB]": "8777 MiB",
+     "memory.total [MiB]": "15360 MiB"
+    }
+   ]
+  }
+ },
+ "sets": [
+  "test",
+  "p2e"
+ ],
+ "started_at": "2026-12-07T11:07:12Z",
+ "repo_commit": "804e254f96c5787de671b2371fa55004ce6a6158",
+ "repo_clean": true,
+ "n_cases": 48
+}

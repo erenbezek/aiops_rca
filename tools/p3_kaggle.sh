@@ -64,6 +64,8 @@ hf_source() {
     qwen3.5-9b)      echo "unsloth/Qwen3.5-9B-GGUF|3885219b6810b007914f3a7950a8d1b469d598a5" ;;
     qwen3.5-27b)     echo "unsloth/Qwen3.5-27B-GGUF|3221f178a6b842d04f1fb42f1c413534adcc0a6a" ;;
     qwen3.5-35b-a3b) echo "unsloth/Qwen3.5-35B-A3B-GGUF|bc014a17be43adabd7066b7a86075ff935c6a4e2" ;;
+    qwen3.6-27b)     echo "unsloth/Qwen3.6-27B-GGUF|82d411acf4a06cfb8d9b073a5211bf410bfc29bf" ;;      # P3b
+    qwen3.8-27b)     echo "unsloth/Qwen3.8-27B-GGUF|4af51b3542f775b0a8e4b310bfb3f17e01c306c9" ;;      # P3b
     *) echo "unknown model label: $1" >&2; return 1 ;;
   esac
 }

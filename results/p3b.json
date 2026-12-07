@@ -1,0 +1,157 @@
+{
+ "n_cases": 48,
+ "interrupted": [],
+ "readings": [
+  {
+   "left_name": "3.6-27B",
+   "right_name": "3.5-27B",
+   "n": 48,
+   "left": 37,
+   "right": 39,
+   "only_left": 1,
+   "only_right": 3,
+   "p": 0.625,
+   "reading": "ayırt edilemedi"
+  },
+  {
+   "left_name": "3.8-27B",
+   "right_name": "3.5-27B",
+   "n": 48,
+   "left": 38,
+   "right": 39,
+   "only_left": 3,
+   "only_right": 4,
+   "p": 1.0,
+   "reading": "ayırt edilemedi"
+  },
+  {
+   "left_name": "3.6-27B",
+   "right_name": "daraltma referansı",
+   "n": 48,
+   "left": 37,
+   "right": 31,
+   "only_left": 9,
+   "only_right": 3,
+   "p": 0.146,
+   "reading": "ayırt edilemedi"
+  },
+  {
+   "left_name": "3.8-27B",
+   "right_name": "daraltma referansı",
+   "n": 48,
+   "left": 38,
+   "right": 31,
+   "only_left": 8,
+   "only_right": 1,
+   "p": 0.0391,
+   "reading": "fark: 3.8-27B lehine"
+  }
+ ],
+ "rows": {
+  "kaggle_36_27b": {
+   "label": "qwen3.6-27b, Kaggle T4 × 2 (bilgi)",
+   "runs": [
+    "20261207T085827Z-llm"
+   ],
+   "commits": [
+    "804e254"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 37,
+   "top3": 42,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 1284.076,
+   "length": 0,
+   "median_s": 26.8,
+   "mean_s": 26.8
+  },
+  "kaggle_38_27b": {
+   "label": "qwen3.8-27b (UD-Q4_K_M), Kaggle T4 × 2 (bilgi)",
+   "runs": [
+    "20261207T110712Z-llm"
+   ],
+   "commits": [
+    "804e254"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 38,
+   "top3": 43,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 1450.383,
+   "length": 0,
+   "median_s": 30.4,
+   "mean_s": 30.2
+  },
+  "kaggle_27b": {
+   "label": "qwen3.5-27b, Kaggle T4 × 2",
+   "runs": [
+    "20261202T124203Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 39,
+   "top3": 41,
+   "schema_invalid": 1,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 1399.101,
+   "length": 0,
+   "median_s": 29.5,
+   "mean_s": 29.1
+  },
+  "kaggle_4b": {
+   "label": "qwen3.5-4b, Kaggle T4 × 2",
+   "runs": [
+    "20261204T222501Z-llm"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "Tesla T4",
+   "n": 48,
+   "top1": 24,
+   "top3": 38,
+   "schema_invalid": 2,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 243.093,
+   "length": 0,
+   "median_s": 5.0,
+   "mean_s": 5.1
+  },
+  "narrowing": {
+   "label": "Daraltma referansı (modelsiz)",
+   "runs": [
+    "20261202T121156Z-narrowing"
+   ],
+   "commits": [
+    "d501eb0"
+   ],
+   "hardware": "—",
+   "n": 48,
+   "top1": 31,
+   "top3": 39,
+   "schema_invalid": 0,
+   "no_answer": 0,
+   "input_over_budget": 0,
+   "input_empty": 0,
+   "duration_s_total": 126.03,
+   "length": null,
+   "median_s": 2.7,
+   "mean_s": 2.6
+  }
+ }
+}

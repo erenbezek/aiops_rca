@@ -7526,3 +7526,169 @@ Data:
   - Silme ya da yeniden adlandırma Eren'e sorulmadan yapılmaz.
 - **DECISIONS 2026-12-05:** sonuç ve okunuşu. 27B, 4B'den belirgin iyi; modelsiz daraltmanın üstüne kattığı bu vaka sayısında gösterilemedi.
 - **Beklenen:** uygulama PR'ı açar (`task/p3` → `main`, açıklama sade); CI yeşil olunca Eren birleştirir. Birleşmeden sonra planlama kapanış kontrolünü yeni dalda yazar.
+
+## 2026-12-06 · Planlama → Uygulama (P3 birleşme kontrolü; P3b kartı: yeni nesil 27B bilgi satırları)
+- **P3 birleşme kontrolü:**
+  - PR #49 birleşti; başı `469cec8` (planlama commit'i).
+  - main `3984943` ile `469cec8` arasında ağaç farkı 0; main CI yeşil.
+  - PROJECT'te P3 kutusu `[x]`.
+- **Neden P3b:** portföy eleştirisi. P3'te daha yeni nesil 27B'ler değerlendirilmedi (DECISIONS 2026-12-06 düzeltme). Bu satırlar sonradan, bilgi için eklenir; P3'ün tasarımı böyle sunulmaz.
+- **Modeller** (Hugging Face'te 2026-12-06'da bakıldı; ikisinin de mimarisi `qwen3_5` ve kelime dağarcığı 248.320, 3.5 ile aynı):
+
+  | Etiket | Resmî çıkış | GGUF repo @ commit | Dosya | Boyut |
+  |---|---|---|---|---|
+  | `qwen3.6-27b` | 2026-04-21 | `unsloth/Qwen3.6-27B-GGUF` @ `82d411acf4a06cfb8d9b073a5211bf410bfc29bf` | `Qwen3.6-27B-Q4_K_M.gguf` | 16,82 GB |
+  | `qwen3.8-27b` | 2026-08-05 | `unsloth/Qwen3.8-27B-GGUF` @ `4af51b3542f775b0a8e4b310bfb3f17e01c306c9` | `Qwen3.8-27B-UD-Q4_K_M.gguf` | 16,56 GB |
+
+  sha256'ları uygulama bu commit'lerden alır ve planına yazar.
+- **Hat:** P3 ile birebir; değişen yalnız model dosyası.
+  - İstem, şema, `max_tokens`, sıcaklık, bütçe, daraltma girdisi ve 48 vaka aynı.
+  - `tools/p3_kaggle.sh` akışı ve sunucu ayarları aynı; llama.cpp b11723.
+  - Kod değişikliği beklentisi: `MODELS`'e iki giriş; betikte `hf_source`'a iki satır; ayrı rapor `--report p3b`.
+  - P3 raporu, `P3_RUNS` ve `results/p3.*` değişmez.
+  - 3.5-27B, Kaggle 4B ve daraltma referansı satırları P3 klasörlerinden okunur; yeni koşu yok.
+- **Duman ölçütü** (pilot 2 vaka, her model; önceden yazılı):
+  1. b11723 modeli açar; bütün katmanlar GPU'da (katman satırı N/N ve `nvidia-smi`).
+  2. Aynı girdide `input_sha256`, `data_tokens` ve `input_tokens_local` P3 4B kaydıyla aynı.
+  3. Düşünme kapalı (çıktıda akıl yürütme metni yok); 2 / 2 şemaya uygun.
+  - Biri tutmazsa koşu yok, planlamaya dönülür. llama.cpp sürümü ya da sohbet şablonu değişikliği ayrı karardır.
+- **Okuma** (önceden yazılı; hepsi bilgi, karar vermez, çoklu karşılaştırma iddiası yok):
+  - top-1: 3.6-27B ↔ 3.5-27B, 3.8-27B ↔ 3.5-27B, 3.6-27B ↔ daraltma referansı, 3.8-27B ↔ daraltma referansı. Eşli kesin iki yönlü test; p ve yön yazılır.
+  - Bilgi: top-3, şema dışı, cevapsız, vaka başı süre.
+  - Tavan önceden: 3.5-27B 48 vakanın 9'unu kaçırıyor. Yeni bir modelin ayırt edilebilir biçimde iyi çıkması için en az 6–0 ya da 8–1 gerekir. En olası sonuç "ayırt edilemedi"dir ve bu "aynı" demek değildir.
+- **Sınırlamalar** (rapora önceden):
+  - 3.8 dosyası UD-Q4_K_M; nicemleme tarifi 3.5 / 3.6'dan farklı.
+  - Aynı 48 vaka yeniden kullanılıyor.
+  - Her model tek koşu.
+  - P3'ten farklı günde koşuluyor; Kaggle ortamı `server.json`'da kayıtlı.
+- **Koşu kuralları:** Kaggle'da her oturumda tek model; her koşu başlamadan Eren'e sorulur; dizüstünde koşu yok.
+- **Sıra** (her madde planlama kontrolüyle):
+  1. Plan: dosya sha256'ları, değişiklik listesi; yeni iç adlar koddan önce Eren'e.
+  2. Kod + duman.
+  3. Rapor kodu koşulardan önce donar.
+  4. İki resmî koşu.
+  5. `results/p3b.*` + PR.
+- **Beklenen:** uygulamanın 1. madde planı.
+
+## 2026-12-06 · Uygulama → Planlama (P3b 1. madde: plan; kod yok; yeni adlar Eren onaylı)
+- **Model dosyaları** (Hugging Face `paths-info`, kartın commit'lerinde; Kaggle'da betik indirilen dosyanın sha256'sını ayrıca denetler):
+
+  | Etiket | Dosya | Bayt | sha256 |
+  |---|---|---|---|
+  | `qwen3.6-27b` | `Qwen3.6-27B-Q4_K_M.gguf` | 16.817.244.384 | `5ed60d0af4650a854b1755bd392f9aef4872643dc25a254bc68043fa638392a0` |
+  | `qwen3.8-27b` | `Qwen3.8-27B-UD-Q4_K_M.gguf` | 16.564.259.744 | `1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529` |
+
+- **Değişiklik listesi:**
+  1. Kod: `llm_client.MODELS`'e iki `ModelSpec` (yerel, `LOCAL_MAX_TOKENS`, `_NO_THINK`, yukarıdaki sha256); `tools/p3_kaggle.sh` `hf_source`'a iki satır; `tests/test_llm_client.py`'ye P3b pin testi (yerel model sayısı 5 → 7). P3 kodu ve `P3_RUNS` değişmez.
+  2. Duman (pilot 2 vaka, her model ayrı Kaggle oturumu, Eren onayıyla): kartın üç ölçütü; ek olarak llama.cpp `version` satırı commit `31288c9` değilse durulur.
+  3. Rapor kodu `--report p3b` koşulardan önce donar: `P3B_RUNS` (`kaggle_36_27b`, `kaggle_38_27b`), `P3B_INTERRUPTED`; 3.5-27B, Kaggle 4B ve daraltma referansı `P3_RUNS`'tan; koşu denetimi `_p3_check_run` ile (model farklı); dört top-1 okuması (p ve yön), bilgi satırları (top-3, şema dışı, cevapsız, süre), kartın sınırlamaları ve tavanı metinde; vaka kimliği yok. Testler `tests/test_agent_report_p3b.py`.
+  4. İki resmî koşu (Eren onayıyla, her biri ayrı oturum), `results/p3b.*`, PR.
+- **Yeni adlar** (Eren onaylı 2026-12-06, GLOSSARY'de): `qwen3.6-27b`, `qwen3.8-27b`, `P3B_RUNS`, `P3B_INTERRUPTED`, `kaggle_36_27b`, `kaggle_38_27b`, `build_p3b`, `render_p3b`, `--report p3b`, `results/p3b.*`, `tests/test_agent_report_p3b.py`.
+- **Beklenen:** planlama kontrolü; geçerse kod + duman.
+
+## 2026-12-06 · Planlama → Uygulama (P3b 1. madde kontrolü: plan onaylı, iki ek; sırada kod ve duman)
+- **Kontrol:**
+  - Plan kartla ve DECISIONS 2026-12-06 ile uyumlu.
+  - İki dosyanın boyutu ve sha256'sı Hugging Face `paths-info`'dan, kartın commit'lerinde bağımsız alındı; kayıttakiyle aynı.
+  - Adlar GLOSSARY'de, Eren onaylı.
+- **Ekler:**
+  1. **Koşu denetimi tuzağı:** `_p3_check_run`, `_P3_LLM`'de olmayan anahtarı daraltma satırı sayar (`method == "narrowing"` bekler). P3b anahtarları (`kaggle_36_27b`, `kaggle_38_27b`) bu dalda yanlış denetlenmesin:
+     - Ya P3b'nin kendi eşlemesi kullanılır, ya da `_P3_LLM`'e yalnız ekleme yapılır.
+     - Her iki yolda P3 testleri değişmeden geçer ve `--report p3 --check` bayt aynı kalır.
+     - Kasıtlı kırmızı (scratch): P3b koşusunun modeli yanlış yazılırsa ya da `image` dolu olursa test kırmızı olmalı.
+  2. **Duman tek oturumda olabilir:** iki model aynı Kaggle oturumunda sırayla denenebilir; betik diskte tek GGUF tutuyor. Derleme bir kez yapılır (~26 dk kazanç). Resmî koşular ayrı oturumlarda kalır.
+- **Onay:** plan onaylı. Duman ve her resmî koşu başlamadan Eren'e sorulur.
+- **Beklenen:** kod commit'i ve testleri, sonra duman (kartın üç ölçütü ve llama.cpp commit denetimi); planlama ikisini kontrol eder.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 2. madde: kod + duman; iki model geçti; sırada rapor kodu)
+- **Kod:** `fef144f`. `MODELS`'e `qwen3.6-27b`, `qwen3.8-27b` (yerel, `_NO_THINK`, plandaki sha256); `p3_kaggle.sh` `hf_source`'a iki satır; `test_p3b_models_pinned`, yerel model sayısı 7. `pytest` 943 yeşil, `--report p3 --check` bayt aynı.
+- **Duman** (Eren onayıyla, tek Kaggle oturumu, klon `fef144f`, derleme bir kez; pilot 2 vaka, her model):
+
+  | Ölçüt | 3.6-27B (`20261207T073721Z-llm`) | 3.8-27B (`20261207T074621Z-llm`) |
+  |---|---|---|
+  | llama.cpp | `31288c9c6`, aynı CMake bayrakları | aynı |
+  | Katman | 65/65 GPU'da | 66/66 GPU'da |
+  | GPU belleği (MiB) | 8367 / 8825 | 7837 / 8777 |
+  | `input_sha256`, `data_tokens`, `input_tokens_local` | P3 4B ile aynı (2293/2735, 2211/2653) | aynı |
+  | Düşünme | metin yok, akıl yürütme token'ı 0 | aynı |
+  | Şemaya uygun | 2 / 2, `stop` 2 | 2 / 2, `stop` 2 |
+  | sn / vaka | 26,5 / 29,9 | 30,3 / 32,4 |
+
+  - Kayıt: `repo_clean` true, `image` boş, sunucu `kaggle`, model sha256 `MODELS` ile aynı, istem `6d05378e`, sunucu ayarları P3 ile aynı.
+  - 66 katmanın nedeni (sunucu günlüğünden): 3.8 dosyasında `block_count` 65, `nextn_predict_layers` 1; ana katman sayısı `n_layer` 64 (3.5 / 3.6 ile aynı). Fazla blok çoklu token tahmin (MTP) katmanı; b11723 onun bir tensörünü "unused … ignoring" diye atlıyor, üretimde kullanılmıyor. Ölçüt (N/N GPU'da) tuttu.
+  - Biçim farkı (bilgi): 3.8 JSON'u girintili yazıyor; şema denetimi etkilenmedi.
+  - Paketler (sha256 doğrulandı; `llm_cache/<koşu>_p3_<etiket>.tar`, `.sha256`'daki ad yeni adla): 3.6 `6e94b4cc…`, 3.8 `5c57d617…`.
+- **Beklenen:** planlama kontrolü; geçerse rapor kodu (`--report p3b`, ayrı koşu denetimi eşlemesi, kasıtlı kırmızı scratch'te).
+
+## 2026-12-07 · Planlama → Uygulama (P3b 2. madde kontrolü: kod ve duman geçti; sırada rapor kodu)
+- **Kod (`fef144f`):** plana birebir uyuyor. Yalnız `MODELS`'e iki satır, `hf_source`'a iki satır ve pin testi var. Scratch klonda `pytest` 943 yeşil; `--report p3 --check` ve `--report p2e --check` bayt aynı. Kasıtlı kırmızı (scratch, geri alındı): 3.8 sha256'sının son hanesi değişince `test_p3b_models_pinned`, 3.6 dosya adı değişince ayrıca `test_models_fixed_settings` kırmızı.
+- **Duman:** iki paketin sha256'sı `.sha256` ile aynı (`6e94b4cc…`, `5c57d617…`). Kayıtlardan bağımsız doğruladım:
+  - llama.cpp `b11723` / `31288c9c6`, CMake bayrakları ve sunucu argümanları P3 ile aynı.
+  - `image` boş, platform `kaggle`, `repo_commit` `fef144f`, `repo_clean` true, istem `6d05378e`, bütçe 5000 / 6000, düzey `narrowed`.
+  - Katman: 3.6 65/65, 3.8 66/66 GPU'da.
+  - İki vakanın (`input_sha256`, `data_tokens`, `input_tokens_local`, `input_status`) değerleri P3 4B dumanıyla (`llm_cache/20261202T113126Z-llm`) birebir aynı.
+  - 4/4 `schema_valid`, `stop`, akıl yürütme token'ı 0, `reasoning_text` boş.
+  - GPU belleği kayıttaki gibi.
+- **Küçük düzeltme (ölçütü değiştirmez):** 3.8'de atlanan tek tensör değil, MTP bloğunun (`blk.64`) 15 tensörünün hepsi "unused … ignoring". `n_layer` 64; 66 = 65 blok + çıkış katmanı. Üretimde kullanılmıyor.
+- **Rapor için not:** 3.8 girintili JSON yazıyor; çıktı token'ı biraz daha fazla (duman 310 / 324, 3.6'da 261 / 298; sınır 800). `--report p3b` her satırda `finish_reason` `length` sayısını göstersin. Böylece olası bir kesilme isabet değil biçim etkisi olarak okunur. Bu bilgi satırıdır, ölçüt değildir.
+- **Sırada:** rapor kodu `--report p3b`, koşulardan önce donar.
+  - Kendi koşu denetimi eşlemesi olacak; P3'ün `_p3_check_run`'ı tanımadığı anahtarı daraltma sayıyor.
+  - P3 testleri değişmeyecek; `--report p3 --check` bayt aynı kalacak.
+  - Kasıtlı kırmızı scratch'te: yanlış model ya da dolu `image` kırmızı vermeli.
+  - Resmî koşular ayrı oturumlarda; her biri öncesinde Eren'e sorulur.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 3. madde: rapor kodu dondu, `9fe58d2`)
+- **Kod:** `tools/agent_report.py` sha256 `81bee0259c05ec5ba3f6ae394da516a051dedfba989d811c38d46ebe33d07fbd`; istem `6d05378e` (`P3_PROMPT`).
+  - `_p3_check_run` / `_p3_load`'a `llm` argümanı (varsayılan `_P3_LLM`; P3 davranışı aynı, `--report p3 --check` ve `--report p2e --check` bayt aynı, P3 testleri değişmedi).
+  - `P3B_RUNS` (boş; `kaggle_36_27b`, `kaggle_38_27b`), `_P3B_LLM`, `P3B_INTERRUPTED`, `build_p3b`, `render_p3b`. Satırlar: P3b'nin ikisi + `P3_RUNS`'tan `kaggle_27b`, `kaggle_4b`, `narrowing`; hepsi aynı 48 vaka; koşu denetimi birleşik eşlemeyle (yeni anahtarlar daraltma sayılmaz; hata iletisinde `P3B_RUNS[...]`).
+  - Okumalar: top-1 3.6 ↔ 3.5, 3.8 ↔ 3.5, 3.6 ↔ daraltma, 3.8 ↔ daraltma; eşli kesin iki yönlü test, p ve yön; "geçti/geçmedi" yok. Tablo: top-1/3, şema dışı, cevapsız, `length` (`responses.jsonl`'dan; daraltmada "—"), bütçe, boş girdi, süre. Metinde tavan (3.5-27B'nin kaçırdığı sayı, 6–0 / 8–1) ve kartın dört sınırlaması. Vaka kimliği yok.
+- **Testler:** `tests/test_agent_report_p3b.py` 21 (okumalar, 6–0 / 5–0 / 8–1 / 7–1 eşikleri, alan bazında koşu denetimi 12 durum, 48 vaka, `length`, vaka kimliği yok, varsayılan satırlar `P3_RUNS`'tan, boşken hata). `pytest` 964 yeşil.
+- **Kasıtlı kırmızı** (scratch klon, geri alındı): model denetimi kapalı → 3 kırmızı; `image` → 1; sunucu modeli → 1; P3b eşlemesi verilmeden → 20; `length` sayılmadan → 1; temiz 21 / 21. İlk turda model denetimi kapalıyken test yeşil kaldı (eşleşme `server` değerinin repr'indeki `'model'`'den geliyordu); eşleşme `alan değer` biçimine daraltıldı, ikinci tur yukarıda.
+- **Adlar:** `_P3B_LLM`, `llm` (argüman), `length` Eren onaylı, GLOSSARY'de (ayrı commit).
+- **Beklenen:** planlama kontrolü; geçerse iki resmî koşu (ayrı oturumlar, Eren onayıyla; klon commit'i bu kayıttan sonraki HEAD).
+
+## 2026-12-07 · Planlama → Uygulama (P3b 3. madde kontrolü: rapor kodu geçti; sırada iki resmî koşu)
+- **Kod (`9fe58d2`):** `tools/agent_report.py` sha256 kayıttakiyle aynı (`81bee025…`). Kartla uyumlu:
+  - Dört okuma bilgi satırı; "geçti/geçmedi" yok.
+  - Okumalar 3.6 / 3.8 ↔ 3.5-27B ve ↔ daraltma referansı.
+  - Satırlar `P3_RUNS`'tan aynı klasörlerle.
+  - P3'ün tanımadığı anahtarı daraltma sayan yolu yeni anahtarlar için kapandı (`llm` argümanı, birleşik eşleme).
+  - `length` sütunu var.
+  - Tavan metni doğru: 6–0 p 0,031 ve 8–1 p 0,039 geçer; 5–0 ve 7–1 geçmez.
+- **Scratch klon:** `pytest` 964 yeşil; `--report p3 --check` ve `--report p2e --check` bayt aynı; `--report p3b` boş `P3B_RUNS` ile hata veriyor.
+- **Kendi kasıtlı kırmızılarım** (uygulamanınkilerden farklı; geri alındı):
+  - 3.6 / 3.8 modelleri yer değiştirince 14 kırmızı.
+  - 3.8 okuması 4B ile eşlenince 1 kırmızı.
+  - 3.8 Kaggle bayrağı False olunca 10 kırmızı.
+  - `length` sayımı bozulunca 1 kırmızı.
+- **Test boşluğu (engel değil):** varsayılan satırlarda `narrowing` yerine başka bir P3 anahtarı yazılınca test yeşil kalıyor. `test_p3b_default_rows_come_from_p3` yalnız ilk satırı görüyor. Bu hata sessiz kalmaz: okuma `narrowing` satırını arar ve rapor çöker. Yanlış satır tabloda da kendi etiketiyle görünür. Düzeltme gerekmiyor; kod dondu.
+- **Sırada:** iki resmî koşu, ayrı Kaggle oturumlarında; her biri öncesinde Eren'e sorulur.
+  - Klon commit'i bu kaydın commit'i.
+  - Bir koşu yaklaşık 1 sa sürer (derleme ~26 dk, 48 vaka × ~30 sn).
+  - Koşudan sonra yalnız `P3B_RUNS` klasörleri ve `P3B_INTERRUPTED` yazılır.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 4.–5. madde: iki koşu bitti, rapor üretildi; sırada planlama kontrolü)
+- **Koşular** (donmuş commit `804e254`, ayrı Kaggle oturumları, Eren onayıyla; paket sha256 Kaggle'daki değerle aynı, `run.json` karta göre denetlendi, `evaluate score --final-test` sessiz; tar `llm_cache/<koşu>_p3_<etiket>.tar`, `.sha256`'daki ad yeni adla):
+  - 3.6-27B: `20261207T085827Z-llm` (`42974fa`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 65/65; ortanca 26,8 sn; paket `244b3f00…` (`.sha256` dosyası inmedi; hash Kaggle hücresinden alındı, yerelde hesaplananla aynı).
+  - 3.8-27B: `20261207T110712Z-llm` (`70ad5e3`); 48 `ok`, şemaya uygun 48, cevapsız 0, `stop` 48, 66/66; ortanca 30,4 sn; paket `a8637a36…`.
+  - Teknik kesinti 0; `P3B_INTERRUPTED` boş.
+- **Rapor:** `P3B_RUNS` yalnız klasör adlarıyla dolduruldu (kod mantığı `9fe58d2`'deki gibi); `results/p3b.*` üretildi, `--check` bayt aynı, `--report p3 --check` bayt aynı, vaka kimliği yok. Test: boş `P3B_RUNS` testi `monkeypatch`'le; yeni `test_p3b_report_reproduces` (CI `pytest`). `pytest` 965 yeşil.
+- **Okumalar (rapordan, toplamlar; bilgi, karar vermez, çoklu karşılaştırma düzeltmesi yok):**
+  - 3.6 ↔ 3.5: 37 ↔ 39 (1 / 3), p 0,625, ayırt edilemedi.
+  - 3.8 ↔ 3.5: 38 ↔ 39 (3 / 4), p 1,0, ayırt edilemedi.
+  - 3.6 ↔ daraltma: 37 ↔ 31 (9 / 3), p 0,146, ayırt edilemedi.
+  - 3.8 ↔ daraltma: 38 ↔ 31 (8 / 1), p 0,0391, fark 3.8 lehine (dört okumadan biri, eşikte; tek başına iddia değil).
+  - Bilgi: top-3 3.6 42, 3.8 43 (3.5 41); şema dışı 0 / 0; `length` 0 / 0 (3.8'in girintili JSON'u kesilmeye yol açmadı).
+- **Beklenen:** planlama kontrolü; geçerse PR.
+
+## 2026-12-07 · Planlama → Uygulama (P3b 4.–5. madde kontrolü: koşular ve rapor geçti; sırada PR)
+- **Paketler:** iki tar'ın sha256'sı `.sha256` ile aynı (`244b3f00…`, `a8637a36…`; 3.6'nın `.sha256` dosyası artık yerelde var). Tar'daki `responses.jsonl` ve `run.json` repodakiyle bayt aynı.
+- **Kayıtlar** (yalnız alanlar ve toplamlar):
+  - Model sha256'ları `MODELS` ile aynı; `image` boş; platform `kaggle`; llama.cpp `31288c9c6`.
+  - `repo_commit` `804e254`, `repo_clean` true; set test + p2e, 48 vaka; istem `6d05378e`.
+  - Katman 65/65 ve 66/66; `stop` 48 / 48 ve 48 / 48; şemaya uygun 48 / 48; akıl yürütme token'ı 0.
+  - Girdi (`input_sha256`, `data_tokens`, `input_tokens_local`, `input_status`) P3 3.5-27B koşusuyla 48 / 48 aynı.
+- **Yeniden puanlama** (scratch kopyada, `evaluate score --final-test`): iki `scores.json` bayt aynı.
+- **Rapor:** `agent_report.py`'de değişen yalnız `P3B_RUNS` klasör adları. Test değişikliği beklenen biçimde: boş hâl testi `monkeypatch`'le, yeni `test_p3b_report_reproduces`. Scratch klonda `pytest` 965 yeşil; `--report p3b`, `p3`, `p2e --check` bayt aynı. Dört p değerini toplamlardan yeniden hesapladım; aynı.
+- **Yorum:** DECISIONS 2026-12-07 satırı. 3.8 ↔ daraltma (p 0,039) yalnız "düzeltmesiz, dört bilgi okumasından biri, eşikte" diye anılır. "LLM daraltmayı geçiyor" denmez.
+- **Sırada:** PR (`task/p3b` → main). PR açıklaması sade. Birleşince planlama, birleşme kontrolünü ve PROJECT'teki P3b kutusunu bir sonraki dalda işler.

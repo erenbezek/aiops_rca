@@ -1,7 +1,7 @@
 """P2b pilot dumanı raporu (HANDOFF 2026-11-13, 5. madde; Eren onaylı ad), P2c-0 pilot tasarım turu raporu ve P2c
 dev raporu; P2d test raporu.
 
-    python tools/agent_report.py [--report p2b|p2c0|p2c_dev|p2d|p2e|p3] [--check]
+    python tools/agent_report.py [--report p2b|p2c0|p2c_dev|p2d|p2e|p3|p3b] [--check]
 
 `REPORTS` rapor adını çıktıya, koşulara ve 4B kuralının koşusuna bağlar; `--report` verilmezse `p2b`.
 - `p2b`: `eval_responses/`'teki üç pilot koşusu (`RUNS`; `responses.jsonl`, `turns.jsonl`, `scores.json`). Çıktı
@@ -27,6 +27,9 @@ dev raporu; P2d test raporu.
   (48 vaka). Birincil 27B ↔ Kaggle 4B top-1; ikincil ve bilgi satırları ayrı. Koşu kayıtları karta göre denetlenir
   (yöntem, model, seviye, takma ad, istem sha'sı, sunucu / imaj, set, vaka kümesi). Yalnız toplamlar. Çıktı
   `results/p3.json` ve `.md`. `P3_RUNS` dolmadan rapor üretilmez.
+- `p3b`: P3b yeni nesil 27B koşuları (`P3B_RUNS`; HANDOFF 2026-12-06 P3b kartı) ve P3'ün 3.5-27B, Kaggle 4B, daraltma
+  referansı koşuları (`P3_RUNS`'tan); aynı 48 vaka. Dört top-1 okuması (bilgi), `length` sayısı. Koşu denetimi P3'ünkü
+  (`_P3B_LLM` ile). Yalnız toplamlar. Çıktı `results/p3b.json` ve `.md`. `P3B_RUNS` dolmadan rapor üretilmez.
 `--check`: yeniden üretir ve repodakiyle bayt aynı mı bakar (CI; snapshot gerekmez).
 
 İçerik: koşu başına bitiş nedenleri, araç / istek / token / süre, kırpma, tekrarlanan çağrı, araç hatası, kesilen
@@ -785,14 +788,15 @@ REPORTS["p3"] = {"out": REPO / "results" / "p3"}
 _P3_ADD = ("n", "top1", "top3", "schema_invalid", "no_answer", "input_over_budget", "input_empty", "duration_s_total")
 
 
-def _p3_check_run(key: str, run_dir: Path) -> list[str]:
-    """Koşu kaydı karta uyuyor mu; uymayan alanlar (boşsa uyuyor). Set yalnız test / p2e."""
+def _p3_check_run(key: str, run_dir: Path, llm: dict = _P3_LLM) -> list[str]:
+    """Koşu kaydı karta uyuyor mu; uymayan alanlar (boşsa uyuyor). Set yalnız test / p2e. `llm`: anahtar → (model,
+    Kaggle mı); eşlemede olmayan anahtar daraltma referansıdır (P3b kendi eşlemesini verir)."""
     run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     s = run.get("settings") or {}
     errs = [] if run["sets"] and set(run["sets"]) <= P3_SETS else [f"sets {run['sets']}"]
-    if key not in _P3_LLM:
+    if key not in llm:
         return errs + ([] if run["method"] == "narrowing" else [f"method {run['method']!r}"])
-    model, kaggle = _P3_LLM[key]
+    model, kaggle = llm[key]
     server = s.get("server")
     checks = [("method", run["method"], run["method"] == "llm"), ("model", s.get("model"), s.get("model") == model),
               ("level", s.get("level"), s.get("level") == "narrowed"), ("alias", s.get("alias"), s.get("alias") is False),
@@ -806,11 +810,11 @@ def _p3_check_run(key: str, run_dir: Path) -> list[str]:
     return errs + [f"{k} {v!r}" for k, v, ok in checks if not ok]
 
 
-def _p3_load(key: str, dirs: list[Path]) -> dict:
+def _p3_load(key: str, dirs: list[Path], llm: dict = _P3_LLM) -> dict:
     """Bir satırın klasörleri birlikte: vaka → (top1, top3), toplanabilir ölçüler, süreler, GPU, kod."""
     known, table, durations, gpus, commits = {}, dict.fromkeys(_P3_ADD, 0), [], set(), set()
     for d in dirs:
-        errs = _p3_check_run(key, d)
+        errs = _p3_check_run(key, d, llm)
         if errs:
             raise SystemExit(f"error: P3_RUNS[{key!r}] ({d.name}) does not match the card: {', '.join(errs)}")
         run = json.loads((d / "run.json").read_text(encoding="utf-8"))
@@ -829,7 +833,7 @@ def _p3_load(key: str, dirs: list[Path]) -> dict:
     speed = {"median_s": round(statistics.median(durations), 1), "mean_s": round(statistics.mean(durations), 1)} \
         if durations else {"median_s": None, "mean_s": None}
     return {"known": known, "table": table, "speed": speed,
-            "hardware": " + ".join(sorted(gpus)) if gpus else ("CPU (dizüstü)" if key in _P3_LLM else "—"),
+            "hardware": " + ".join(sorted(gpus)) if gpus else ("CPU (dizüstü)" if key in llm else "—"),
             "commits": sorted(commits), "runs": [d.name for d in dirs]}
 
 
@@ -916,6 +920,109 @@ def render_p3(rep: dict) -> str:
     return "\n".join(L)
 
 
+# --- P3b ---------------------------------------------------------------------------------------------------------
+# HANDOFF 2026-12-06 P3b kartı ve DECISIONS 2026-12-06: yeni nesil 27B'ler (Qwen3.6, Qwen3.8) P3 hattında, sonradan ve
+# yalnız bilgi için. P3 tasarımı ve sonucu değişmez; 3.5-27B, Kaggle 4B ve daraltma referansı `P3_RUNS`'tan okunur.
+# Okumalar koşudan önce yazıldı ve bu kodla dondu (3. madde); koşulardan sonra yalnız `P3B_RUNS` klasörleri ve
+# `P3B_INTERRUPTED` yazılır.
+
+P3B_RUNS: dict[str, tuple[tuple[str, ...] | None, str]] = {
+    "kaggle_36_27b": (("20261207T085827Z-llm",), "qwen3.6-27b, Kaggle T4 × 2 (bilgi)"),
+    "kaggle_38_27b": (("20261207T110712Z-llm",), "qwen3.8-27b (UD-Q4_K_M), Kaggle T4 × 2 (bilgi)")}
+_P3B_LLM = {"kaggle_36_27b": ("qwen3.6-27b", True), "kaggle_38_27b": ("qwen3.8-27b", True)}
+# Teknik kesintiler (puanlanmaz; puanlamadan önce yazılır): (klasör, oynatılan vaka, neden).
+P3B_INTERRUPTED: list[tuple[str, int, str]] = []
+REPORTS["p3b"] = {"out": REPO / "results" / "p3b"}
+
+
+def build_p3b(runs: dict | None = None, eval_dir: Path = EVAL, expected_cases: set[str] | None = None) -> dict:
+    """P3b raporu. `runs`: beş satır (`P3B_RUNS`'ın ikisi + `P3_RUNS`'tan `kaggle_27b`, `kaggle_4b`, `narrowing`); hepsi
+    aynı 48 vakada. Dört top-1 okuması (bilgi, karar vermez): 3.6 ↔ 3.5, 3.8 ↔ 3.5, 3.6 ↔ daraltma referansı,
+    3.8 ↔ daraltma referansı; eşli kesin iki yönlü test, p ve yön. Bilgi: top-3, şema dışı, cevapsız, `length` (çıktı
+    sınırında kesilen cevap), süre. Vaka kimliği çıktıya girmez."""
+    from aiops_rca.cases import load_labels
+
+    if runs is None:
+        runs = {**P3B_RUNS, **{k: P3_RUNS[k] for k in ("kaggle_27b", "kaggle_4b", "narrowing")}}
+    missing = [k for k, (d, _) in runs.items() if not d]
+    if missing:
+        raise SystemExit(f"error: P3B_RUNS not filled yet: {missing}")
+    if expected_cases is None:
+        expected_cases = set(load_labels(tuple(sorted(P3_SETS)), final_test=True))
+    if len(expected_cases) != 48:
+        raise SystemExit(f"error: expected 48 P3b cases, got {len(expected_cases)}")
+    llm = {**_P3_LLM, **_P3B_LLM}
+    data = {}
+    for k, (dirs, _) in runs.items():
+        try:
+            data[k] = _p3_load(k, [eval_dir / d for d in dirs], llm)
+        except SystemExit as e:  # P3b'nin kendi satırları hatada kendi adıyla anılır
+            raise SystemExit(str(e).replace("P3_RUNS[", "P3B_RUNS[") if k in _P3B_LLM else str(e)) from None
+        data[k]["length"] = sum(r.get("finish_reason") == "length" for d in dirs
+                                for r in _jsonl(eval_dir / d / "responses.jsonl")) if k in llm else None
+    for k, v in data.items():
+        if set(v["known"]) != expected_cases:
+            raise SystemExit(f"error: P3b row {k!r} case set is not the P3 cases "
+                             f"({len(set(v['known']) & expected_cases)} of 48 shared, {len(v['known'])} cases)")
+
+    def top1(k: str) -> dict[str, bool]:
+        return {c: v[0] for c, v in data[k]["known"].items()}
+
+    readings = [{"left_name": a, "right_name": b, **_p2e_cell(top1(ka), top1(kb), a, b)}
+                for ka, a, kb, b in (("kaggle_36_27b", "3.6-27B", "kaggle_27b", "3.5-27B"),
+                                     ("kaggle_38_27b", "3.8-27B", "kaggle_27b", "3.5-27B"),
+                                     ("kaggle_36_27b", "3.6-27B", "narrowing", "daraltma referansı"),
+                                     ("kaggle_38_27b", "3.8-27B", "narrowing", "daraltma referansı"))]
+    return {
+        "n_cases": 48,
+        "interrupted": [{"run": d, "cases": n, "reason": why} for d, n, why in P3B_INTERRUPTED],
+        "readings": readings,
+        "rows": {k: {"label": runs[k][1], "runs": v["runs"], "commits": v["commits"], "hardware": v["hardware"],
+                     **v["table"], "length": v["length"], **v["speed"]} for k, v in data.items()}}
+
+
+def render_p3b(rep: dict) -> str:
+    n = rep["n_cases"]
+    miss = n - rep["rows"]["kaggle_27b"]["top1"]
+    L = ["# P3b: yeni nesil 27B (Qwen3.6, Qwen3.8; bilgi satırları)", "",
+         "Komutla üretilir: `python tools/agent_report.py --report p3b` (kaynak `eval_responses/`'teki P3b koşuları ve "
+         f"P3'ün 3.5-27B, Kaggle 4B, daraltma referansı koşuları; test + p2e ana blok, {n} vaka; HANDOFF 2026-12-06 "
+         "P3b kartı, DECISIONS 2026-12-06). Satırlar P3'ten sonra, yalnız bilgi için eklendi; P3'ün tasarımı ve sonucu "
+         "(`results/p3.md`) değişmez. Hat P3 ile birebir; değişen yalnız model dosyası. Okumalar koşudan önce yazıldı "
+         "ve rapor kodu koşulardan önce dondu. Yalnız toplamlar: vaka başına sonuç yok.", "",
+         "## Okumalar (top-1; eşli kesin iki yönlü test; bilgi, karar vermez, çoklu karşılaştırma iddiası yok)", ""]
+    L += [f"- **{r['left_name']} ↔ {r['right_name']}:** {_cell(r, r['left_name'], r['right_name'])}."
+          for r in rep["readings"]]
+    L += ["",
+          f"Tavan (önceden yazılı): 3.5-27B {n} vakanın {miss} tanesinde kök nedeni ilk sırada bulamadı. "
+          "Yeni bir modelin ayırt edilebilir biçimde iyi çıkması için en az 6–0 ya da 8–1 gerekir. \"Ayırt edilemedi\" \"aynı\" demek "
+          "değildir.", "",
+          "## Sınırlamalar (önceden yazılı)", "",
+          "- 3.8 dosyası UD-Q4_K_M; nicemleme tarifi 3.5 / 3.6'dan farklı.",
+          "- Aynı 48 vaka yeniden kullanılıyor (P3'te de okundu).",
+          "- Her model tek koşu.",
+          "- P3'ten farklı günde koşuldu; Kaggle ortamı her koşunun `server.json`'unda kayıtlı.", "",
+          "## Teknik", "",
+          f"- **Teknik kesinti:** {len(rep['interrupted'])}" +
+          (" (puanlanmadı; koşu baştan koşuldu): " + "; ".join(f"`{i['run']}`, {i['cases']} vaka, {i['reason']}"
+                                                             for i in rep["interrupted"]) if rep["interrupted"] else "")
+          + ".",
+          "- **Kod:** " + "; ".join(f"{r['label']} " + ", ".join(f"`{c}`" for c in r["commits"])
+                                    for r in rep["rows"].values()) + f"; istem `{P3_PROMPT[:8]}`.",
+          "- **Kesilen (`length`):** çıktı sınırında (800 token) kesilen cevap; biçim etkisini isabetten ayırmak için "
+          "(bilgi).", "",
+          "## Sonuç tablosu", "",
+          "| Satır | Koşu | Donanım | top-1 | top-3 | Şema dışı | Cevapsız | Kesilen (`length`) | Bütçe aşımı | "
+          "Boş girdi | sn / vaka (ortanca / ortalama) | Süre toplam (sn) |", "|" + "---|" * 12]
+    for r in rep["rows"].values():
+        L.append(f"| {r['label']} | " + ", ".join(f"`{x}`" for x in r["runs"]) + f" | {r['hardware']} | "
+                 f"{r['top1']} / {r['n']} | {r['top3']} / {r['n']} | {r['schema_invalid']} | {r['no_answer']} | "
+                 f"{'—' if r['length'] is None else r['length']} | {r['input_over_budget']} | {r['input_empty']} | "
+                 f"{r['median_s']} / {r['mean_s']} | {r['duration_s_total']} |")
+    L.append("")
+    return "\n".join(L)
+
+
 def main(argv: list[str]) -> int:
     name = argv[argv.index("--report") + 1] if "--report" in argv else "p2b"
     if name not in REPORTS:
@@ -923,7 +1030,8 @@ def main(argv: list[str]) -> int:
         return 2
     OUT = REPORTS[name]["out"]
     builders = {"p2b": (build, render), "p2c0": (build_p2c0, render_p2c0), "p2c_dev": (build_p2c_dev, render_p2c_dev),
-                "p2d": (build_p2d, render_p2d), "p2e": (build_p2e, render_p2e), "p3": (build_p3, render_p3)}
+                "p2d": (build_p2d, render_p2d), "p2e": (build_p2e, render_p2e), "p3": (build_p3, render_p3),
+                "p3b": (build_p3b, render_p3b)}
     rep = builders[name][0]()
     text_json = json.dumps(rep, ensure_ascii=False, indent=1) + "\n"
     text_md = builders[name][1](rep)

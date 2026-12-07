@@ -80,8 +80,9 @@ def run(spec_label, srv, **kw):
 def test_models_fixed_settings():
     """DECISIONS 2026-10-30 "LLM ayarları", 2026-10-31 "Çıktı sınırı"."""
     assert list(MODELS) == ["qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b", "qwen3.5-35b-a3b",
-                            "gpt-oss-120b", "gemini-3.5-flash-lite"]
-    for label in ("qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b", "qwen3.5-35b-a3b"):
+                            "qwen3.6-27b", "qwen3.8-27b", "gpt-oss-120b", "gemini-3.5-flash-lite"]
+    for label in ("qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b", "qwen3.5-35b-a3b", "qwen3.6-27b",
+                  "qwen3.8-27b"):
         m = MODELS[label]
         assert (m.provider, m.max_tokens, m.extra) == ("local", 800, {"chat_template_kwargs": {"enable_thinking": False}})
         assert m.gguf == m.model_id and m.model_id.endswith("-Q4_K_M.gguf")
@@ -113,7 +114,16 @@ def test_p3_models_pinned():
         "Qwen3.5-27B-Q4_K_M.gguf": "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806",
         "Qwen3.5-35B-A3B-Q4_K_M.gguf": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
     }
-    assert sum(m.provider == "local" for m in MODELS.values()) == 5
+    assert sum(m.provider == "local" for m in MODELS.values()) == 7
+
+
+def test_p3b_models_pinned():
+    """P3b (HANDOFF 2026-12-06 plan): iki yeni nesil 27B; dosya adı ve SHA256 sabit (HF, kartın commit'leri)."""
+    p3b = {m.gguf: m.gguf_sha256 for m in MODELS.values() if m.label in ("qwen3.6-27b", "qwen3.8-27b")}
+    assert p3b == {
+        "Qwen3.6-27B-Q4_K_M.gguf": "5ed60d0af4650a854b1755bd392f9aef4872643dc25a254bc68043fa638392a0",
+        "Qwen3.8-27B-UD-Q4_K_M.gguf": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
+    }
 
 
 def test_local_server_command_pinned():

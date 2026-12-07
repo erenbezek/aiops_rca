@@ -412,3 +412,12 @@ Sadece Eren'in onayladığı isimler.
 | `P3_PROMPT`, `P3_SETS`, `_P3_LLM`, `_P3_ADD`, `_p3_load` | `tools/agent_report.py`: P1 istem sha256'sı / okunan setler (test, p2e) / LLM satırının modeli ve Kaggle mı / klasörler birleşirken toplanan ölçüler / bir satırın klasörlerini okuyup birleştiren iç işlev (Eren onaylı 2026-12-02) |
 | `results/p3.json`, `results/p3.md` | P3 raporunun çıktıları (`--report p3`; `--check` ile bayt aynı) (Eren onaylı 2026-12-02) |
 | `tests/test_agent_report_p3.py` | P3 rapor kodunun testleri (sahte koşu klasörleri) (Eren onaylı 2026-12-02) |
+| `qwen3.6-27b` | `llm_client.MODELS` etiketi: Qwen3.6 27B `Q4_K_M` (unsloth), P3b bilgi satırı; yalnız `--server` ile (Kaggle GPU) (Eren onaylı 2026-12-06) |
+| `qwen3.8-27b` | `llm_client.MODELS` etiketi: Qwen3.8 27B `UD-Q4_K_M` (unsloth), P3b bilgi satırı; yalnız `--server` ile (Kaggle GPU) (Eren onaylı 2026-12-06) |
+| `P3B_RUNS`, `P3B_INTERRUPTED` | `tools/agent_report.py`: P3b'nin yeni koşuları (`kaggle_36_27b`, `kaggle_38_27b` → klasörler, etiket; 3.5-27B, Kaggle 4B ve daraltma referansı `P3_RUNS`'tan okunur) / P3b teknik kesintileri (puanlanmaz) (Eren onaylı 2026-12-06) |
+| `build_p3b`, `render_p3b` | `tools/agent_report.py`: `--report p3b` hesabı (dört top-1 bilgi okuması, yalnız toplamlar) ve metni (Eren onaylı 2026-12-06) |
+| `results/p3b.json`, `results/p3b.md` | P3b raporunun çıktıları (`--report p3b`; `--check` ile bayt aynı) (Eren onaylı 2026-12-06) |
+| `tests/test_agent_report_p3b.py` | P3b rapor kodunun testleri (sahte koşu klasörleri) (Eren onaylı 2026-12-06) |
+| `_P3B_LLM` | `tools/agent_report.py`: P3b satırının beklenen modeli ve Kaggle mı (`kaggle_36_27b`, `kaggle_38_27b`); P3'ün `_P3_LLM`'iyle birleşip koşu denetimine verilir (Eren onaylı 2026-12-07) |
+| `llm` (argüman) | `_p3_check_run` / `_p3_load`: anahtar → (model, Kaggle mı) eşlemesi; varsayılan `_P3_LLM`, eşlemede olmayan anahtar daraltma referansı (Eren onaylı 2026-12-07) |
+| `length` | `--report p3b` satır alanı: çıktı sınırında kesilen cevap sayısı (`finish_reason` `length`; daraltma satırında yok) (Eren onaylı 2026-12-07) |
