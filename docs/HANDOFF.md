@@ -7619,3 +7619,20 @@ Data:
   - Biçim farkı (bilgi): 3.8 JSON'u girintili yazıyor; şema denetimi etkilenmedi.
   - Paketler (sha256 doğrulandı; `llm_cache/<koşu>_p3_<etiket>.tar`, `.sha256`'daki ad yeni adla): 3.6 `6e94b4cc…`, 3.8 `5c57d617…`.
 - **Beklenen:** planlama kontrolü; geçerse rapor kodu (`--report p3b`, ayrı koşu denetimi eşlemesi, kasıtlı kırmızı scratch'te).
+
+## 2026-12-07 · Planlama → Uygulama (P3b 2. madde kontrolü: kod ve duman geçti; sırada rapor kodu)
+- **Kod (`fef144f`):** plana birebir uyuyor. Yalnız `MODELS`'e iki satır, `hf_source`'a iki satır ve pin testi var. Scratch klonda `pytest` 943 yeşil; `--report p3 --check` ve `--report p2e --check` bayt aynı. Kasıtlı kırmızı (scratch, geri alındı): 3.8 sha256'sının son hanesi değişince `test_p3b_models_pinned`, 3.6 dosya adı değişince ayrıca `test_models_fixed_settings` kırmızı.
+- **Duman:** iki paketin sha256'sı `.sha256` ile aynı (`6e94b4cc…`, `5c57d617…`). Kayıtlardan bağımsız doğruladım:
+  - llama.cpp `b11723` / `31288c9c6`, CMake bayrakları ve sunucu argümanları P3 ile aynı.
+  - `image` boş, platform `kaggle`, `repo_commit` `fef144f`, `repo_clean` true, istem `6d05378e`, bütçe 5000 / 6000, düzey `narrowed`.
+  - Katman: 3.6 65/65, 3.8 66/66 GPU'da.
+  - İki vakanın (`input_sha256`, `data_tokens`, `input_tokens_local`, `input_status`) değerleri P3 4B dumanıyla (`llm_cache/20261202T113126Z-llm`) birebir aynı.
+  - 4/4 `schema_valid`, `stop`, akıl yürütme token'ı 0, `reasoning_text` boş.
+  - GPU belleği kayıttaki gibi.
+- **Küçük düzeltme (ölçütü değiştirmez):** 3.8'de atlanan tek tensör değil, MTP bloğunun (`blk.64`) 15 tensörünün hepsi "unused … ignoring". `n_layer` 64; 66 = 65 blok + çıkış katmanı. Üretimde kullanılmıyor.
+- **Rapor için not:** 3.8 girintili JSON yazıyor; çıktı token'ı biraz daha fazla (duman 310 / 324, 3.6'da 261 / 298; sınır 800). `--report p3b` her satırda `finish_reason` `length` sayısını göstersin. Böylece olası bir kesilme isabet değil biçim etkisi olarak okunur. Bu bilgi satırıdır, ölçüt değildir.
+- **Sırada:** rapor kodu `--report p3b`, koşulardan önce donar.
+  - Kendi koşu denetimi eşlemesi olacak; P3'ün `_p3_check_run`'ı tanımadığı anahtarı daraltma sayıyor.
+  - P3 testleri değişmeyecek; `--report p3 --check` bayt aynı kalacak.
+  - Kasıtlı kırmızı scratch'te: yanlış model ya da dolu `image` kırmızı vermeli.
+  - Resmî koşular ayrı oturumlarda; her biri öncesinde Eren'e sorulur.
