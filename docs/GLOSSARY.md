@@ -418,3 +418,6 @@ Sadece Eren'in onayladığı isimler.
 | `build_p3b`, `render_p3b` | `tools/agent_report.py`: `--report p3b` hesabı (dört top-1 bilgi okuması, yalnız toplamlar) ve metni (Eren onaylı 2026-12-06) |
 | `results/p3b.json`, `results/p3b.md` | P3b raporunun çıktıları (`--report p3b`; `--check` ile bayt aynı) (Eren onaylı 2026-12-06) |
 | `tests/test_agent_report_p3b.py` | P3b rapor kodunun testleri (sahte koşu klasörleri) (Eren onaylı 2026-12-06) |
+| `_P3B_LLM` | `tools/agent_report.py`: P3b satırının beklenen modeli ve Kaggle mı (`kaggle_36_27b`, `kaggle_38_27b`); P3'ün `_P3_LLM`'iyle birleşip koşu denetimine verilir (Eren onaylı 2026-12-07) |
+| `llm` (argüman) | `_p3_check_run` / `_p3_load`: anahtar → (model, Kaggle mı) eşlemesi; varsayılan `_P3_LLM`, eşlemede olmayan anahtar daraltma referansı (Eren onaylı 2026-12-07) |
+| `length` | `--report p3b` satır alanı: çıktı sınırında kesilen cevap sayısı (`finish_reason` `length`; daraltma satırında yok) (Eren onaylı 2026-12-07) |
