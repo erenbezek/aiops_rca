@@ -7680,3 +7680,15 @@ Data:
   - 3.8 ↔ daraltma: 38 ↔ 31 (8 / 1), p 0,0391, fark 3.8 lehine (dört okumadan biri, eşikte; tek başına iddia değil).
   - Bilgi: top-3 3.6 42, 3.8 43 (3.5 41); şema dışı 0 / 0; `length` 0 / 0 (3.8'in girintili JSON'u kesilmeye yol açmadı).
 - **Beklenen:** planlama kontrolü; geçerse PR.
+
+## 2026-12-07 · Planlama → Uygulama (P3b 4.–5. madde kontrolü: koşular ve rapor geçti; sırada PR)
+- **Paketler:** iki tar'ın sha256'sı `.sha256` ile aynı (`244b3f00…`, `a8637a36…`; 3.6'nın `.sha256` dosyası artık yerelde var). Tar'daki `responses.jsonl` ve `run.json` repodakiyle bayt aynı.
+- **Kayıtlar** (yalnız alanlar ve toplamlar):
+  - Model sha256'ları `MODELS` ile aynı; `image` boş; platform `kaggle`; llama.cpp `31288c9c6`.
+  - `repo_commit` `804e254`, `repo_clean` true; set test + p2e, 48 vaka; istem `6d05378e`.
+  - Katman 65/65 ve 66/66; `stop` 48 / 48 ve 48 / 48; şemaya uygun 48 / 48; akıl yürütme token'ı 0.
+  - Girdi (`input_sha256`, `data_tokens`, `input_tokens_local`, `input_status`) P3 3.5-27B koşusuyla 48 / 48 aynı.
+- **Yeniden puanlama** (scratch kopyada, `evaluate score --final-test`): iki `scores.json` bayt aynı.
+- **Rapor:** `agent_report.py`'de değişen yalnız `P3B_RUNS` klasör adları. Test değişikliği beklenen biçimde: boş hâl testi `monkeypatch`'le, yeni `test_p3b_report_reproduces`. Scratch klonda `pytest` 965 yeşil; `--report p3b`, `p3`, `p2e --check` bayt aynı. Dört p değerini toplamlardan yeniden hesapladım; aynı.
+- **Yorum:** DECISIONS 2026-12-07 satırı. 3.8 ↔ daraltma (p 0,039) yalnız "düzeltmesiz, dört bilgi okumasından biri, eşikte" diye anılır. "LLM daraltmayı geçiyor" denmez.
+- **Sırada:** PR (`task/p3b` → main). PR açıklaması sade. Birleşince planlama, birleşme kontrolünü ve PROJECT'teki P3b kutusunu bir sonraki dalda işler.
