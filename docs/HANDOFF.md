@@ -7646,3 +7646,23 @@ Data:
 - **Kasıtlı kırmızı** (scratch klon, geri alındı): model denetimi kapalı → 3 kırmızı; `image` → 1; sunucu modeli → 1; P3b eşlemesi verilmeden → 20; `length` sayılmadan → 1; temiz 21 / 21. İlk turda model denetimi kapalıyken test yeşil kaldı (eşleşme `server` değerinin repr'indeki `'model'`'den geliyordu); eşleşme `alan değer` biçimine daraltıldı, ikinci tur yukarıda.
 - **Adlar:** `_P3B_LLM`, `llm` (argüman), `length` Eren onaylı, GLOSSARY'de (ayrı commit).
 - **Beklenen:** planlama kontrolü; geçerse iki resmî koşu (ayrı oturumlar, Eren onayıyla; klon commit'i bu kayıttan sonraki HEAD).
+
+## 2026-12-07 · Planlama → Uygulama (P3b 3. madde kontrolü: rapor kodu geçti; sırada iki resmî koşu)
+- **Kod (`9fe58d2`):** `tools/agent_report.py` sha256 kayıttakiyle aynı (`81bee025…`). Kartla uyumlu:
+  - Dört okuma bilgi satırı; "geçti/geçmedi" yok.
+  - Okumalar 3.6 / 3.8 ↔ 3.5-27B ve ↔ daraltma referansı.
+  - Satırlar `P3_RUNS`'tan aynı klasörlerle.
+  - P3'ün tanımadığı anahtarı daraltma sayan yolu yeni anahtarlar için kapandı (`llm` argümanı, birleşik eşleme).
+  - `length` sütunu var.
+  - Tavan metni doğru: 6–0 p 0,031 ve 8–1 p 0,039 geçer; 5–0 ve 7–1 geçmez.
+- **Scratch klon:** `pytest` 964 yeşil; `--report p3 --check` ve `--report p2e --check` bayt aynı; `--report p3b` boş `P3B_RUNS` ile hata veriyor.
+- **Kendi kasıtlı kırmızılarım** (uygulamanınkilerden farklı; geri alındı):
+  - 3.6 / 3.8 modelleri yer değiştirince 14 kırmızı.
+  - 3.8 okuması 4B ile eşlenince 1 kırmızı.
+  - 3.8 Kaggle bayrağı False olunca 10 kırmızı.
+  - `length` sayımı bozulunca 1 kırmızı.
+- **Test boşluğu (engel değil):** varsayılan satırlarda `narrowing` yerine başka bir P3 anahtarı yazılınca test yeşil kalıyor. `test_p3b_default_rows_come_from_p3` yalnız ilk satırı görüyor. Bu hata sessiz kalmaz: okuma `narrowing` satırını arar ve rapor çöker. Yanlış satır tabloda da kendi etiketiyle görünür. Düzeltme gerekmiyor; kod dondu.
+- **Sırada:** iki resmî koşu, ayrı Kaggle oturumlarında; her biri öncesinde Eren'e sorulur.
+  - Klon commit'i bu kaydın commit'i.
+  - Bir koşu yaklaşık 1 sa sürer (derleme ~26 dk, 48 vaka × ~30 sn).
+  - Koşudan sonra yalnız `P3B_RUNS` klasörleri ve `P3B_INTERRUPTED` yazılır.
