@@ -7636,3 +7636,13 @@ Data:
   - P3 testleri değişmeyecek; `--report p3 --check` bayt aynı kalacak.
   - Kasıtlı kırmızı scratch'te: yanlış model ya da dolu `image` kırmızı vermeli.
   - Resmî koşular ayrı oturumlarda; her biri öncesinde Eren'e sorulur.
+
+## 2026-12-07 · Uygulama → Planlama (P3b 3. madde: rapor kodu dondu, `9fe58d2`)
+- **Kod:** `tools/agent_report.py` sha256 `81bee0259c05ec5ba3f6ae394da516a051dedfba989d811c38d46ebe33d07fbd`; istem `6d05378e` (`P3_PROMPT`).
+  - `_p3_check_run` / `_p3_load`'a `llm` argümanı (varsayılan `_P3_LLM`; P3 davranışı aynı, `--report p3 --check` ve `--report p2e --check` bayt aynı, P3 testleri değişmedi).
+  - `P3B_RUNS` (boş; `kaggle_36_27b`, `kaggle_38_27b`), `_P3B_LLM`, `P3B_INTERRUPTED`, `build_p3b`, `render_p3b`. Satırlar: P3b'nin ikisi + `P3_RUNS`'tan `kaggle_27b`, `kaggle_4b`, `narrowing`; hepsi aynı 48 vaka; koşu denetimi birleşik eşlemeyle (yeni anahtarlar daraltma sayılmaz; hata iletisinde `P3B_RUNS[...]`).
+  - Okumalar: top-1 3.6 ↔ 3.5, 3.8 ↔ 3.5, 3.6 ↔ daraltma, 3.8 ↔ daraltma; eşli kesin iki yönlü test, p ve yön; "geçti/geçmedi" yok. Tablo: top-1/3, şema dışı, cevapsız, `length` (`responses.jsonl`'dan; daraltmada "—"), bütçe, boş girdi, süre. Metinde tavan (3.5-27B'nin kaçırdığı sayı, 6–0 / 8–1) ve kartın dört sınırlaması. Vaka kimliği yok.
+- **Testler:** `tests/test_agent_report_p3b.py` 21 (okumalar, 6–0 / 5–0 / 8–1 / 7–1 eşikleri, alan bazında koşu denetimi 12 durum, 48 vaka, `length`, vaka kimliği yok, varsayılan satırlar `P3_RUNS`'tan, boşken hata). `pytest` 964 yeşil.
+- **Kasıtlı kırmızı** (scratch klon, geri alındı): model denetimi kapalı → 3 kırmızı; `image` → 1; sunucu modeli → 1; P3b eşlemesi verilmeden → 20; `length` sayılmadan → 1; temiz 21 / 21. İlk turda model denetimi kapalıyken test yeşil kaldı (eşleşme `server` değerinin repr'indeki `'model'`'den geliyordu); eşleşme `alan değer` biçimine daraltıldı, ikinci tur yukarıda.
+- **Adlar:** `_P3B_LLM`, `llm` (argüman), `length` Eren onaylı, GLOSSARY'de (ayrı commit).
+- **Beklenen:** planlama kontrolü; geçerse iki resmî koşu (ayrı oturumlar, Eren onayıyla; klon commit'i bu kayıttan sonraki HEAD).
