@@ -7692,3 +7692,38 @@ Data:
 - **Rapor:** `agent_report.py`'de değişen yalnız `P3B_RUNS` klasör adları. Test değişikliği beklenen biçimde: boş hâl testi `monkeypatch`'le, yeni `test_p3b_report_reproduces`. Scratch klonda `pytest` 965 yeşil; `--report p3b`, `p3`, `p2e --check` bayt aynı. Dört p değerini toplamlardan yeniden hesapladım; aynı.
 - **Yorum:** DECISIONS 2026-12-07 satırı. 3.8 ↔ daraltma (p 0,039) yalnız "düzeltmesiz, dört bilgi okumasından biri, eşikte" diye anılır. "LLM daraltmayı geçiyor" denmez.
 - **Sırada:** PR (`task/p3b` → main). PR açıklaması sade. Birleşince planlama, birleşme kontrolünü ve PROJECT'teki P3b kutusunu bir sonraki dalda işler.
+
+## 2026-12-07 · Planlama (P3b birleşme kontrolü)
+- PR #50 birleşti (2026-12-07 12:06 UTC). Başı `297b95a`, planlamanın son kontrol commit'i. main `a2e4162`'nin ağacı `297b95a`'nınkiyle aynı (`e1a96c5b…`). CI yeşil: PR'da `297b95a`, main'de `a2e4162`.
+- PROJECT'te P3b kutusu `[x]` oldu; sonuç DECISIONS 2026-12-07'de.
+
+## 2026-12-07 · Planlama → Uygulama (Kapanış 3: README ve lisans)
+- **Amaç:** README'yi okuyan, 30 saniyede şunları görebilmeli: ne yapıldı, ne bulundu (olumsuz bulgular dahil), sınırlar neler, nasıl tekrar üretilir. Ayrıca repo MIT lisansı alır. Kararlar DECISIONS 2026-12-07'de.
+- **İş** (yalnız `README.md`, yeni `LICENSE`, gerekirse `docs/ARCHITECTURE.md` dosya tablosu; kod yok):
+  1. **Özet**, README'nin en başında. Türkçe ve İngilizce, her biri en çok ~10 satır. Bugünkü "In English" paragrafının yerini alır.
+     - Kapsam: P1, P2, P2e, P3, P3b'nin ana sonucu birer cümle.
+     - Olumsuzlar açıkça yazılır: küçük yerel model, modelsiz daraltmanın üstüne katkı gösteremedi; P2e birincil ölçütü geçmedi; 27B'nin daraltmanın üstüne kattığı gösterilemedi; 27B'de nesil farkı görünmedi.
+     - Her sayı bir `results/*.md` dosyasından alınır ve yanında dosya bağlantısı olur. Yeni hesap yapılmaz.
+  2. **Sade diyagram:** 5–7 kutu (ortam → hata enjeksiyonu → snapshot → yöntemler → puanlama). Bugünkü uzun mermaid README'den çıkar; yerine `docs/ARCHITECTURE.md` bağlantısı konur (diyagramın tamamı orada zaten var).
+  3. **Sınırlamalar bölümü:**
+     - Oyuncak ortam: OTel Demo ve tek kendi servisimiz, tek makine.
+     - Küçük n: test 18, p2e 30, P3 48. Her model tek koşu.
+     - Kaggle hızı bir şirket sunucusunu temsil etmez.
+     - Model nesli: P3'te 27B, o günkü yeni nesiller kontrol edilmeden seçildi. 3.6 / 3.8 sonradan P3b'de bilgi satırı olarak eklendi ve fark görünmedi.
+     - Mevcut `results/*limitations*.md` dosyalarına bağlantı.
+  4. **P3 / P3b bölümü:** P2e bölümünün ardından, kısa. Birincil sonuç, iki ikincil, P3b okumaları ve rapor bağlantıları `results/p3.md`, `results/p3b.md`. 3.8 ↔ daraltma için yalnız "dört bilgi okumasından biri, düzeltmesiz, eşikte" denir.
+  5. **"Durum" listesine** P3 ve P3b satırları eklenir.
+  6. **`LICENSE`:** standart MIT metni, "Copyright (c) 2026 Eren Bezek". README sonunda tek satır: lisans MIT; `snapshots-v1` veri seti de aynı lisansla.
+- **Anlatım kuralları:**
+  - "Başta böyle planladık" denmez.
+  - "LLM daraltmayı geçiyor" denmez.
+  - Vaka kimliği, etiket ve gerekçe metni yazılmaz.
+  - Sunum dili yok; düz cümle.
+- **Kapsam dışı:** kod ve test değişikliği, yeni koşu, sonuç dosyaları, GitHub Releases notu, README'nin tamamını çevirme, repo dışı temizlik (ayrı iş, Eren'e sorulur).
+- **Bitti sayılması için:**
+  - Özet README'nin ilk ekranında.
+  - Özetteki ve P3 / P3b bölümündeki her sayı, bağlantı verdiği `results/*.md` ile aynı. Planlama tek tek eşler.
+  - README'deki göreli bağlantıların hepsi var olan dosyayı gösterir. Uygulama bunu bir komutla denetler ve sonucu kayda yazar.
+  - `LICENSE` MIT.
+  - `pytest` yeşil; `--report` `--check`'leri bayt aynı (dokunulmadığının kanıtı).
+- **Akış:** uygulama README taslağını commit'ler; planlama kontrol eder; Eren metni okuyup onaylar; sonra PR. Yeni ad gerekirse önce Eren'e sorulur.
