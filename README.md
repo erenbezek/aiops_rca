@@ -1,5 +1,7 @@
 # aiops_rca
 
+**English:** a fault-injection testbed that scores root cause analysis methods (rule-based, LLMs, an agent) on the same incidents. [Summary in English](#summary-english); the rest of this README is in Turkish.
+
 Bir mikroservis ortamına bilerek hata enjekte edip kök nedeni bulan yöntemleri aynı vakalar üzerinde ölçen bir deney altyapısı. Soru: logların dışarı çıkamadığı bir ortamda küçük yerel model, doğru desteklenirse kök neden analizinde ne kadar iş görür?
 
 **Teknolojiler:** Python, Docker Compose, OpenTelemetry, Prometheus, Jaeger, OpenSearch, Grafana, GitHub Actions + GHCR, systemd, Kaggle GPU, yerel (llama.cpp) ve API LLM'leri.
@@ -10,7 +12,7 @@ OpenTelemetry Demo'ya ve kendi Python servisimize hata enjekte edildi. Her vaka 
 
 İki ad sık geçer. **Modelsiz sıralama**, şüpheli servisleri log, metrik ve iz istatistiğiyle sıralayan, model kullanmayan yöntemdir (`results/`'ta "daraltma referansı"). **Daraltma girdisi**, bu sıralamanın modele verilen tablosudur (`results/`'ta "daraltma" seviyesi).
 
-**Asıl bulgu:** işin çoğunu modelsiz sıralama yapıyor: 48 vakanın 31'inde ilk tahminde doğru. Aynı daraltma girdisiyle Qwen3.5-4B 24, Qwen3.5-27B 39 vakada ilk tahminde doğru (fark; ilk 3'te 41 ↔ 38, ayırt edilemedi; tek model çifti, tek koşu). 27B'nin modelsiz sıralamanın üstüne kattığı bu vaka sayısıyla gösterilemedi.
+**Asıl bulgu:** işin çoğunu modelsiz sıralama yapıyor: 48 vakanın 31'inde ilk tahminde doğru. Aynı daraltma girdisiyle Qwen3.5-4B 24, Qwen3.5-27B 39 vakada ilk tahminde doğru (fark; ilk 3'te 41 ↔ 38, ayırt edilemedi; tek model çifti, tek koşu). Qwen3.5-27B'nin modelsiz sıralamanın üstüne kattığı bu vaka sayısıyla gösterilemedi.
 
 > **Nasıl okunur.** Örnek satır: `P2 ajan ↔ ham, ilk 3: 14 ↔ 6 (9 / 1), p = 0,02 → fark`
 > - **14 ↔ 6:** ajan 18 vakanın 14'ünde, ham tek çağrı 6'sında doğru kök nedeni buldu.
@@ -32,11 +34,11 @@ OpenTelemetry Demo'ya ve kendi Python servisimize hata enjekte edildi. Her vaka 
 
 **Gösterilemeyenler**
 
-- **Küçük yerel model (Qwen3.5-4B), modelsiz sıralamanın üstüne bir şey katmadı:** ilk tahminde test setinde 9 ↔ 11, 48 vakada 24 ↔ 31; ilk 3'te test setinde 14 ↔ 13, 48 vakada 38 ↔ 39 (betimsel, test yok) ([`p1_table.md`](results/p1_table.md), [`p3.md`](results/p3.md)).
+- **Qwen3.5-4B, 48 vakada modelsiz sıralamayı geçmedi:** ilk tahminde altında (test 9 ↔ 11, 48 vakada 24 ↔ 31); ilk 3'te 48 vakada 38 ↔ 39, test setinde 14 ↔ 13 (betimsel, test yok) ([`p1_table.md`](results/p1_table.md), [`p3.md`](results/p3.md)).
 - **Gemini ajanı (bulut API), daraltma girdisiyle çalışan tek çağrıyı geçemedi:** ilk tahminde 18 vakanın 10'u ↔ 15'i, ayırt edilemedi. Ham veriyle çalışan tek çağrıya göre ilk 3'te önde (14 ↔ 6, fark; dört karşılaştırmadan biri, düzeltmesiz), ama ham girdi 8 vakada boştu ve bu vakalar yanlış sayıldı ([`p2d_test.md`](results/p2d_test.md), [`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
-- **Ajan iyileştirmesi tutmadı:** daraltma girdisiyle başlayan Gemini ajanı, mevcut ajana göre 30 yeni vakada ilk tahminde 20 ↔ 17; ana soru geçmedi (ayırt edilemedi) ([`p2e.md`](results/p2e.md)).
-- **27B'nin modelsiz sıralamanın üstüne kattığı gösterilemedi:** 39 ↔ 31, ayırt edilemedi ([`p3.md`](results/p3.md)).
-- **Yeni nesil 27B'ler fark göstermedi:** Qwen3.6-27B 37, Qwen3.8-27B 38 ↔ Qwen3.5-27B 39, ayırt edilemedi ([`p3b.md`](results/p3b.md)).
+- **Ajan iyileştirmesi ana soruda geçmedi:** daraltma girdisiyle başlayan Gemini ajanı, mevcut ajana göre 30 yeni vakada ilk tahminde 20 ↔ 17; ana soru geçmedi (ayırt edilemedi) ([`p2e.md`](results/p2e.md)).
+- **Qwen3.5-27B'nin modelsiz sıralamanın üstüne kattığı gösterilemedi:** 39 ↔ 31, ayırt edilemedi (bilgi: Qwen3.8-27B ↔ modelsiz sıralama 38 ↔ 31 (8 / 1), p = 0,039 → fark; dört bilgi okumasından biri, düzeltmesiz, farklı nicemleme, aynı 48 vaka yeniden okundu; Qwen3.6-27B 37 ↔ 31 ayırt edilemedi) ([`p3.md`](results/p3.md), [`p3b.md`](results/p3b.md)).
+- **Yeni nesil 27B'ler Qwen3.5-27B'den ayırt edilemedi:** Qwen3.6-27B 37, Qwen3.8-27B 38 ↔ Qwen3.5-27B 39 ([`p3b.md`](results/p3b.md)).
 
 **48 vaka, aynı daraltma girdisi** (test 18 + yeni 30; kaynak [`p3.md`](results/p3.md), [`p3b.md`](results/p3b.md)):
 
@@ -52,8 +54,7 @@ OpenTelemetry Demo'ya ve kendi Python servisimize hata enjekte edildi. Her vaka 
 
 **Sınırlar:** oyuncak ortam, küçük vaka sayısı, her yapılandırmada resmî tek koşu ([Sınırlamalar](#sınırlamalar)). Tabloları kendin üretmek için: [Tekrar üretme](#tekrar-üretme).
 
-<details>
-<summary>Summary (English)</summary>
+## Summary (English)
 
 An experiment platform that injects faults into a microservice environment and scores root cause analysis (RCA) methods on the same incidents. The question: where logs cannot leave the premises, how much can a small local model do for RCA if it is supported well?
 
@@ -61,9 +62,9 @@ Faults were injected into the OpenTelemetry Demo and one Python service of our o
 
 Two names recur. The **model-free ranking** ranks suspect services with log, metric and trace statistics and uses no model ("daraltma referansı" in `results/`). The **narrowed input** is that ranking's table given to a model ("daraltma" level in `results/`).
 
-**Main finding:** most of the work is done by the model-free ranking: it is right at top-1 in 31 of 48 incidents. With the same narrowed input, Qwen3.5-4B is right at top-1 in 24 and Qwen3.5-27B in 39 (difference; top-3 41 vs 38, not distinguishable; one model pair, one run). A gain of 27B over the model-free ranking could not be shown with this many incidents.
+**Main finding:** most of the work is done by the model-free ranking: it is right at top-1 in 31 of 48 incidents. With the same narrowed input, Qwen3.5-4B is right at top-1 in 24 and Qwen3.5-27B in 39 (difference; top-3 41 ↔ 38, not distinguishable; one model pair, one run). A gain of Qwen3.5-27B over the model-free ranking could not be shown with this many incidents.
 
-> **How to read.** Example line: `P2 agent vs raw, top-3: 14 ↔ 6 (9 / 1), p = 0.02 → difference`
+> **How to read.** Example line: `P2 agent ↔ raw, top-3: 14 ↔ 6 (9 / 1), p = 0.02 → difference`
 > - **14 ↔ 6:** the agent found the true root cause in 14 of 18 incidents, the raw single call in 6.
 > - **(9 / 1):** incidents where the two methods disagree; only the agent found it in 9, only the raw call in 1. The test looks only at these.
 > - **p:** if there were no real difference, the chance of a split at least this uneven, in either direction. Below 0.05 means "difference" ("fark").
@@ -75,19 +76,19 @@ Two names recur. The **model-free ranking** ranks suspect services with log, met
 
 **Highlights**
 
-- **On the test set the model-free ranking scores above the rule-based method and BARO (a published RCA method):** top-1 11 vs 6 vs 6 of 18, top-3 13 vs 11 vs 8 (descriptive, no test). The method is the project's own; pilot and dev incidents were seen while developing it. BARO's known limitations in this environment are listed [in the P1 section](#proje-1-küçük-yerel-model--modelsiz-sıralama-p1-test-seti) ([`p1_table.md`](results/p1_table.md), [`p1_limitations.md`](results/p1_limitations.md)).
-- **Qwen3.5-27B beats Qwen3.5-4B at top-1:** with the same narrowed input, 39 vs 24 of 48, difference; top-3 41 vs 38, not distinguishable. One model pair, one run. Information rows: 9B 32, 35B-A3B 29 (no test; 9 of the 35B-A3B's 48 answers were outside the schema) ([`p3.md`](results/p3.md)).
+- **On the test set the model-free ranking scores above the rule-based method and BARO (a published RCA method):** top-1 11 ↔ 6 ↔ 6 of 18, top-3 13 ↔ 11 ↔ 8 (descriptive, no test). The method is the project's own; pilot and dev incidents were seen while developing it. BARO's known limitations in this environment are listed [in the P1 section](#proje-1-küçük-yerel-model--modelsiz-sıralama-p1-test-seti) ([`p1_table.md`](results/p1_table.md), [`p1_limitations.md`](results/p1_limitations.md)).
+- **Qwen3.5-27B beats Qwen3.5-4B at top-1:** with the same narrowed input, 39 ↔ 24 of 48, difference; top-3 41 ↔ 38, not distinguishable. One model pair, one run. Information rows: 9B 32, 35B-A3B 29 (no test; 9 of the 35B-A3B's 48 answers were outside the schema) ([`p3.md`](results/p3.md)).
 - **Regenerating the tables:** each results table is regenerated with one command from the scores committed in the repo, and CI checks on every change that it comes out byte-identical. The criteria of P2, P2e and P3 were written before the runs; method comparisons in P1 are descriptive. The 108-incident dataset is published ([Tekrar üretme](#tekrar-üretme)).
 - **Live demo:** a fault is applied to the running system; the agent reads the live monitoring stack and proposes three candidates with evidence and a next step ([Canlı demo](#canlı-demo)).
 - **DevOps infrastructure:** pinned CI, our own images, an unattended night runner, fault injection, a telemetry pipeline ([Altyapı](#altyapı)).
 
 **Not shown**
 
-- **The small local model (Qwen3.5-4B) added nothing on top of the model-free ranking:** top-1 9 vs 11 on the test set, 24 vs 31 on 48 incidents; top-3 14 vs 13 on the test set, 38 vs 39 on 48 incidents (descriptive, no test) ([`p1_table.md`](results/p1_table.md), [`p3.md`](results/p3.md)).
-- **The Gemini agent (cloud API) did not beat a single call on the narrowed input:** top-1 10 vs 15 of 18, not distinguishable. Against a single call on raw data it leads at top-3 (14 vs 6, difference; one of four comparisons, uncorrected), but the raw input was empty in 8 incidents and those counted as misses ([`p2d_test.md`](results/p2d_test.md), [`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
-- **The agent improvement did not hold:** the Gemini agent that starts with the narrowed input vs the current agent, top-1 20 vs 17 on 30 new incidents; the main question did not pass (not distinguishable) ([`p2e.md`](results/p2e.md)).
-- **A gain of 27B over the model-free ranking was not shown:** 39 vs 31, not distinguishable ([`p3.md`](results/p3.md)).
-- **Newer 27B generations showed no difference:** Qwen3.6-27B 37, Qwen3.8-27B 38 vs Qwen3.5-27B 39, not distinguishable ([`p3b.md`](results/p3b.md)).
+- **Qwen3.5-4B did not beat the model-free ranking on 48 incidents:** below it at top-1 (test 9 ↔ 11, 48 incidents 24 ↔ 31); top-3 38 ↔ 39 on 48 incidents, 14 ↔ 13 on the test set (descriptive, no test) ([`p1_table.md`](results/p1_table.md), [`p3.md`](results/p3.md)).
+- **The Gemini agent (cloud API) did not beat a single call on the narrowed input:** top-1 10 ↔ 15 of 18, not distinguishable. Against a single call on raw data it leads at top-3 (14 ↔ 6, difference; one of four comparisons, uncorrected), but the raw input was empty in 8 incidents and those counted as misses ([`p2d_test.md`](results/p2d_test.md), [`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
+- **The agent improvement did not pass the main question:** the Gemini agent that starts with the narrowed input ↔ the current agent, top-1 20 ↔ 17 on 30 new incidents; the main question did not pass (not distinguishable) ([`p2e.md`](results/p2e.md)).
+- **A gain of Qwen3.5-27B over the model-free ranking was not shown:** 39 ↔ 31, not distinguishable (information: Qwen3.8-27B ↔ model-free ranking 38 ↔ 31 (8 / 1), p = 0.039 → difference; one of four information readings, uncorrected, different quantization, the same 48 incidents read again; Qwen3.6-27B 37 ↔ 31 not distinguishable) ([`p3.md`](results/p3.md), [`p3b.md`](results/p3b.md)).
+- **Newer 27B generations were not distinguishable from Qwen3.5-27B:** Qwen3.6-27B 37, Qwen3.8-27B 38 ↔ Qwen3.5-27B 39 ([`p3b.md`](results/p3b.md)).
 
 **48 incidents, same narrowed input** (test 18 + 30 new; source [`p3.md`](results/p3.md), [`p3b.md`](results/p3b.md)):
 
@@ -102,8 +103,6 @@ Two names recur. The **model-free ranking** ranks suspect services with log, met
 9B, 35B-A3B and the laptop 4B are in the [full table](#büyük-açık-model-p3--p3b-48-vaka).
 
 **Limits:** a toy environment, few incidents, one official run per configuration ([Sınırlamalar](#sınırlamalar)). To regenerate the tables yourself: [Tekrar üretme](#tekrar-üretme). The rest of this README is in Turkish.
-
-</details>
 
 ## Akış
 
@@ -131,7 +130,7 @@ Ayrıntılı akış ve dosya tablosu: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE
 
 ## Proje 1: küçük yerel model + modelsiz sıralama (P1, test seti)
 
-**Kısaca:** modelsiz sıralama tek başına kural ve BARO'nun üstünde. Küçük yerel model (4B) daraltma girdisiyle onu geçmedi; API modellerinden Gemini daraltma girdisiyle en yüksek satır. Karşılaştırmalar betimsel.
+**Kısaca:** modelsiz sıralama tek başına kural ve BARO'nun üstünde. Küçük yerel model (4B) daraltma girdisiyle ilk tahminde onu geçmedi (9 ↔ 11); ilk 3'te 14 ↔ 13 (betimsel); API modellerinden Gemini daraltma girdisiyle en yüksek satır. Karşılaştırmalar betimsel.
 
 Kaynak: [`results/p1_table.md`](results/p1_table.md) (komutla üretilir; ayrıntı bölümleri, Brier, kanıt, süre ve token oradadır). Modele verilen girdinin üç seviyesi: **ham** (seçilmiş ham loglar, metrikler, izler), **özet** (servis başına özet tablo), **daraltma** (daraltma girdisi; [Özet](#özet)'teki tanım). "modelsiz sıralama" satırı sıranın kendisidir.
 
@@ -152,10 +151,10 @@ Kaynak: [`results/p1_table.md`](results/p1_table.md) (komutla üretilir; ayrınt
 
 Okurken:
 
-- Geliştirme (dev) seti ile test seti arasındaki fark her satırda "ayırt edilemedi" (okuma kuralı: [`results/p1_table.md`](results/p1_table.md)). Setler küçük olduğu için yalnız büyük düşüşler görülebilir.
+- Geliştirme (dev) seti ile test seti arasındaki fark top-3'te her satırda "ayırt edilemedi" (okuma kuralı: [`results/p1_table.md`](results/p1_table.md)). Setler küçük olduğu için yalnız büyük düşüşler görülebilir.
 - Modeller ve yöntemler arasındaki karşılaştırma betimseldir; önceden yazılmış bir karşılaştırma kuralı yok.
 - Ham seviyede 18 vakanın 8'inde girdi boş kaldı; bu vakalar ıskalama sayılır.
-- BARO'nun portu değiştirilmedi (RCAEval ile bit düzeyinde aynı, dev'de ayar yok). Bu ortamda üç bilinen sınırlaması var: demonun yeniden başlamasından gelen bellek / ağ kayması (en üst sütun 16 / 43 vakada telemetry-docs), sabit sütunların atılması ve yalnız artışın puanlanması ([`p1_limitations.md`](results/p1_limitations.md)).
+- BARO'nun portu değiştirilmedi (RCAEval ile bit düzeyinde aynı, dev'de ayar yok). Bu ortamda üç bilinen sınırlaması var: demonun yeniden başlamasından gelen bellek / ağ kayması (en üst sütun pilot ve dev setlerinin 43 vakasının 16'sında telemetry-docs), sabit sütunların atılması ve yalnız artışın puanlanması ([`p1_limitations.md`](results/p1_limitations.md)).
 - Bilgi amaçlı ek model satırları ve ayrıntılar tabloda. Sınırlamalar: [`results/p1_limitations.md`](results/p1_limitations.md).
 
 ## Proje 2: araç kullanan ajan (P2, test seti)
@@ -174,7 +173,7 @@ Kaynak: [`results/p2d_test.md`](results/p2d_test.md) (komutla üretilir; koşula
 
 Okumalar (koşudan önce yazıldı):
 
-- **Dosya ↔ canlı, top-3:** Gemini 14 ↔ 12, 4B 7 ↔ 7 → ayırt edilemedi. Canlı araç çağrılarının hepsi dosyadakiyle aynı çıktıyı verdi (Gemini 123: 45'i bağımsız karşılaştırıldı, 78'i uygulamanın sayımına dayanır; 4B 143).
+- **Dosya ↔ canlı, top-3:** Gemini 14 ↔ 12, 4B 7 ↔ 7 → ayırt edilemedi. Canlı araç çağrılarının hepsi dosyadakiyle aynı çıktıyı verdi (Gemini 123: 45'i bağımsız karşılaştırıldı, 78'i bağımsız yeniden kurulamadı (yerel tokenizer sunucusu gerekir); bunlarda koşunun kendi karşılaştırma sayımına dayanıldı; 4B 143).
 - **Ajan ↔ P1 tek çağrı:** Gemini ajan ↔ ham, top-3: 14 ↔ 6 (9 / 1), p = 0,02 → fark, ajan lehine. Gemini ajan ↔ daraltma, top-1: 10 ↔ 15; 4B ajan ↔ ham, top-3: 7 ↔ 7; 4B ajan ↔ daraltma, top-1: 4 ↔ 9 → üçü ayırt edilemedi.
 - **Dev–test** (iki resmî dosya satırı, top-3): Gemini 14 → 14, 4B 9 → 7 → ayırt edilemedi.
 
@@ -207,13 +206,13 @@ Okumalar (koşudan önce yazıldı):
 
 Bilgi (sonradan):
 
-- **İki koşu arası oynama:** aynı ayarla iki A koşusu top-1'de 8 / 30 vakada ayrışıyor; B ↔ A'da ayrışan vaka 13.
+- **İki koşu arası oynama:** aynı ayarla iki A koşusu top-1'de 8 / 30 vakada ayrışıyor; B ↔ A'da ayrışan vaka 13 (2. koşuda 1 vaka HTTP 429 yüzünden cevapsız).
 - **Gemini'nin daraltma girdili tek çağrısı (bilgi satırı):** top-1 25 / 30; B ile 20 ↔ 25 (0 / 5), p = 0,06 → ayırt edilemedi.
 - **Teknik bedel (B):** Gemini'de 9 vaka araç çağrısız cevaplandı, kırpmalı vaka 8; 4B B'de kırpmalı vaka 19, tekrarlanan çağrı 33 (kırpmalı vaka: mesaj bütçesine sığmak için önceki bir araç sonucu çıkarılan vaka; tekrarlanan çağrı: aynı vakada aynı araç çağrısının yeniden yapılması), vaka başı süre 264 → 396 sn. Bir Gemini B koşusu günlük kota dolunca kesildi, puanlanmadı ve ertesi gün baştan koşuldu.
 
 ## Büyük açık model (P3 / P3b, 48 vaka)
 
-**Kısaca:** 27B, 4B'den ilk tahminde iyi (ana soru geçti; ilk 3'te ayırt edilemedi; tek model çifti, tek koşu). 27B'nin modelsiz sıralamanın üstüne kattığı ayırt edilemedi. Sonradan eklenen yeni nesil 27B'ler 3.5-27B'den ayırt edilemedi.
+**Kısaca:** Qwen3.5-27B, 4B'den ilk tahminde iyi (ana soru geçti; ilk 3'te ayırt edilemedi; tek model çifti, tek koşu). Qwen3.5-27B'nin modelsiz sıralamanın üstüne kattığı ayırt edilemedi. Sonradan eklenen yeni nesil 27B'ler 3.5-27B'den ayırt edilemedi.
 
 Kaynak: [`results/p3.md`](results/p3.md), [`results/p3b.md`](results/p3b.md) (komutla üretilir; yalnız toplamlar). P1'in daraltma girdili hattı birebir (istem, şema, girdi, sıcaklık 0); değişen yalnız model ve sunucunun yeri (Kaggle, iki T4 GPU). Vakalar test 18 + p2e 30 = 48. Ölçüt ve rapor kodu koşulardan önce dondu.
 
@@ -241,13 +240,15 @@ Okumalar (koşudan önce yazıldı):
 
 - **Oyuncak ortam:** OpenTelemetry Demo ve tek kendi servisimiz, tek makine. Hatalar bilerek enjekte edildi; gerçek bir üretim ortamının çeşitliliğini temsil etmez.
 - **Küçük vaka sayısı:** test 18, p2e 30, P3 48 vaka. Yalnız büyük farklar görülebilir; "ayırt edilemedi" "aynı" demek değildir. Her yapılandırmada resmî tek koşu; Gemini'de oynamayı görmek için ek koşu.
-- **Ezber riski:** modeller OpenTelemetry Demo'yu eğitimde görmüş olabilir. Adları takma adla gizleyen ölçümde 15 karşılaştırmanın 14'ünde ezber izi görülmedi, biri belirsiz. Takma ad yalnız adları gizler (gRPC yöntem adları, HTTP yolu ve ayırt edici log ifadeleri kalır); bu yüzden ölçüm ezber etkisinin alt sınırıdır. Ölçüm yalnız dev'de ve P1 modelleriyle yapıldı. Test ve ajan koşuları gerçek adlarla yapıldı; ezber olasılığı açık kalır. Test vakalarının 18'inin 12'si kendi senaryolarımız ([`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
+- **Ezber riski:** modeller OpenTelemetry Demo'yu eğitimde görmüş olabilir. Adları takma adla gizleyen ölçümde 15 karşılaştırmanın 14'ünde ezber izi görülmedi, biri belirsiz. Takma ad yalnız adları gizler (gRPC yöntem adları, HTTP yolu ve ayırt edici log ifadeleri kalır); bu yüzden Ölçüm ezber etkisinin alt sınırı olarak okunur; takma adlarda ad tutarsızlığı farkı iki yönde de bozabilir. Ölçüm yalnız dev'de ve P1 modelleriyle yapıldı. Test ve ajan koşuları gerçek adlarla yapıldı; ezber olasılığı açık kalır. Test vakalarının 18'inin 12'si kendi senaryolarımız ([`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
 - **Platform:** aynı 4B iki donanımda (Kaggle GPU, dizüstü CPU) 48 vakanın 6'sında ilk tahminde farklı sonuç verdi.
 - **Hız:** Kaggle T4 süreleri bir şirket sunucusunu temsil etmez; yalnız bilgi.
-- **Model nesli:** P3'te 27B, o günkü yeni nesiller kontrol edilmeden seçildi. Qwen3.6 ve Qwen3.8 sonradan P3b'de bilgi satırı olarak eklendi; 3.5-27B'den ayırt edilemedi.
+- **Model nesli:** P3'te 27B, o günkü yeni nesiller kontrol edilmeden seçildi. Qwen3.6 ve Qwen3.8 sonradan P3b'de bilgi satırı olarak eklendi; 3.5-27B'den ayırt edilemedi. P3b aynı 48 vakayı yeniden kullandı (P3'te de okundu) ([`p3b.md`](results/p3b.md)).
 - **API modelleri:** Gemini ve gpt-oss-120b aynı adla zamanla farklı davranabilir; yerel modeller GGUF SHA256'sıyla sabit ([`p1_limitations.md`](results/p1_limitations.md)).
-- **Bulut:** API modelleri (Gemini, gpt-oss-120b) yöntem karşılaştırması için kullanıldı; logların dışarı çıkamadığı koşulu temsil etmez. Veri sentetik demo telemetrisi; ücretsiz katmanda girdiler sağlayıcıya açık ([`p2_limitations.md`](results/p2_limitations.md)).
-- **CI puanlamayı yeniden yapmaz:** snapshot'lar repoda yok; CI tabloları kayıtlı puanlardan yeniden üretir. Puanlamanın kendisi ayrıca yeniden yapılıp doğrulandı.
+- **Bulut:** API modelleri (Gemini, gpt-oss-120b) yöntem karşılaştırması için kullanıldı; logların dışarı çıkamadığı koşulu temsil etmez. Veri sentetik demo telemetrisi; ücretsiz katmanda girdiler sağlayıcıya açık. P3 / P3b modelleri de Kaggle'da koştu; isabet "bu boyuttaki açık model" diye okunur, kurum içi sunucu koşulunu doğrulamaz ([`p2_limitations.md`](results/p2_limitations.md), [`p3.md`](results/p3.md)).
+- **CI puanlamayı yeniden yapmaz:** snapshot'lar repoda yok; CI tabloları kayıtlı puanlardan yeniden üretir. Puanlamanın kendisi her aşamanın kontrolünde (P1 test, P2, P2e, P3, P3b) ayrıca yeniden yapılıp bayt aynı bulundu; kayıt [`docs/HANDOFF.md`](docs/HANDOFF.md).
+- **Ajan:** yalnız gemini-3.5-flash-lite ve Qwen3.5-4B ile, istemdeki katı JSON eylem şemasıyla koştu (sağlayıcının araç çağırma özelliği değil); başka modellere genellenmez ([`p2_limitations.md`](results/p2_limitations.md)).
+- **Yerel model ayarı:** yerel modeller sıcaklık 0 ile koştu; Qwen üretici ayarı denenmedi ([`p1_limitations.md`](results/p1_limitations.md)).
 - **Hata analizi etiketleri:** ıskalama nedenlerini bir LLM etiketledi; proje sahibi (Eren) bir örneklemi doğruladı. P1 dev doğrulaması kördü (önce cevap, sonra etiket). P2 aşamasındaki doğrulama kör değildi: etiket ve dayanağı görülerek yapıldı, çapa etkisi olabilir. P2 aşamasındaki iki analizde de ilk doğrulama turu düştü (10 satırın 4'üne katılmadı); etiketler yeniden yapıldı ve 2. tur geçti. Bazı okumalar sonuçtan sonra soru metnine göre düzeltildi ([`p1_limitations.md`](results/p1_limitations.md), [`p2_limitations.md`](results/p2_limitations.md)).
 - Ayrıntılar: [`results/p1_limitations.md`](results/p1_limitations.md), [`results/p2_limitations.md`](results/p2_limitations.md), [`results/p3.md`](results/p3.md), [`results/p3b.md`](results/p3b.md).
 
@@ -269,7 +270,7 @@ Ne görürsün:
 2. 10 dk sonra ajan canlı izleme sisteminden (Prometheus, Jaeger, OpenSearch) okur ve kanıt yollarıyla üç aday ve bir sonraki adım önerisi verir (ajan düzeltmeyi uygulamaz). Raporda Grafana panosunun bu pencereye ayarlı bağlantısı ve, ajandan sonra, doğru cevap da yer alır.
 3. Hata geri alınır ve doğrulanır; ajanın gördüğü çıktılarda sızıntı taranır.
 
-Süre: yığın açıldıktan sonra 10 dk normal dönem, ardından 10 dk belirti, ajan ve geri alma; toplam yaklaşık yarım saat. Grafana `http://127.0.0.1:8080/grafana` adresinde. `serve` aynı akışı tek sayfalık bir web arayüzünden başlatır (yalnız `127.0.0.1`, aynı anda tek demo). Demo gösterimdir, ölçüm değil; isabeti sonuç tablolarına girmez.
+Süre: yığın açıldıktan sonra 10 dk normal dönem, ardından 10 dk belirti, ajan ve geri alma; toplam yaklaşık yarım saat. Grafana `http://127.0.0.1:8080/grafana` adresinde. `serve` aynı akışı tek sayfalık bir web arayüzünden başlatır (yalnız `127.0.0.1`, aynı anda tek demo). Demo gösterimdir, ölçüm değil; isabeti sonuç tablolarına girmez. Ölçümde Gemini canlı kipte ilk tahminde 18 vakanın 5'inde, dosya kipinde 10'unda doğru (test edilmedi); ilk 3'te 12 ↔ 14, ayırt edilemedi ([`p2d_test.md`](results/p2d_test.md)).
 
 Demo, önceden yazılı ölçütlerle sekiz denemede sınandı. Sekizinde de demo sonuç verdi, hata geri alındı, raporun alanları tamdı, sızıntı 0 ve beklenmeyen yeniden başlama 0 oldu. 4B demosunda bellek yetti; arayüzden başlatılan demo uçtan uca çalıştı. İki deneme, hata uygulanmadan önce güvenlik denetiminde durdu (eksik konteyner, uyku kilidi) ve sayılmadı. Hatanın Grafana panosunda görünmesi beklendi: aşağıdaki hatalarda kendi belirtisiyle göründü, düşük hacimli ödeme hatasında görünmedi:
 
