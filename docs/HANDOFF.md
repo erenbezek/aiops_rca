@@ -7757,3 +7757,35 @@ Data:
 - **Eksik (kartın amacı, düzeltilsin):** özette "nasıl tekrar üretilir" yok. TR ve EN özetin son satırına "Tekrar üretme" bölümüne bir bağlantı eklensin.
 - **Eren okumasına bırakılan:** özet, modelsiz daraltmanın tek başına kural ve BARO'nun üstünde olduğunu söylemiyor (test top-1 11 ↔ 6 / 6, `p1_table.md`; betimsel). Projenin olumlu bulgusu bu. Eklenip eklenmeyeceği Eren'in kararı.
 - **Sırada:** Eren README'yi dal üzerinde okur ve uygulama oturumuna onayını ya da değişikliklerini söyler. Uygulama bu ekle birlikte işler, sonra PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3: Eren okuması; özet sade dille yeniden yazılır)
+- **Eren'in notları (özet):** "14 ↔ 6, p = 0,02" gibi gösterimleri okuyan anlamıyor. Akademik makale yazmıyoruz. Güçlü yanlar da öne çıksın. Yeni nesil 27B'lerde yalnız hüküm var; sayılar görünsün ki okuyan kendisi baksın.
+- **İş** (yalnız `README.md`; sayılar yine yalnız `results/*.md`'den, yeni hesap yok):
+  1. **Gösterim:** özette "a ↔ b" ve p değeri kullanılmaz. Yerine düz cümle gelir: "48 vakanın 39'unda", "18 vakanın 11'inde". Fark için iki ifade var:
+     - "anlamlı fark": şansla açıklanamayacak kadar büyük.
+     - "fark kanıtlanamadı": bu vaka sayısında şans eseri olabilir; "aynı" demek değil.
+     Bu iki ifade özetin altında tek satırda açıklanır. p değerleri aşağıdaki bölümlerde ve `results/`'ta kalır.
+  2. **Özetin yapısı:**
+     - Ne yapıldı: 1–2 cümle.
+     - **Öne çıkanlar:**
+       - Modelsiz istatistiksel daraltma tek başına kural ve BARO'dan iyi (test, 18 vakanın 11'i ↔ 6'sı; betimsel).
+       - Daha büyük açık model fark yarattı (27B 48 vakanın 39'u, 4B 24'ü; anlamlı fark).
+       - Ajan ham veriyle çalışan tek çağrıdan iyi (ilk 3'te 18 vakanın 14'ü ↔ 6'sı; anlamlı fark).
+       - Tekrar üretilebilirlik: sonuç tabloları tek komutla yeniden üretilir ve CI denetler; ölçütler koşudan önce yazıldı; 108 vakalık veri seti yayında.
+       - Canlı demo.
+     - **Gösterilemeyenler:**
+       - Küçük yerel model daraltmanın üstüne bir şey katmadı.
+       - Ajan, daraltmalı tek çağrıyı geçmedi.
+       - P2e iyileştirmesi tutmadı.
+       - 27B'nin daraltmanın üstüne kattığı bu vaka sayısında kanıtlanamadı.
+       - Yeni nesil 27B'ler fark göstermedi.
+     - **48 vakalık küçük tablo:** model (daraltma, 4B, 3.5-27B, 3.6-27B, 3.8-27B) → ilk sırada doğru / 48 ve ilk 3'te doğru / 48 (`p3.md`, `p3b.md`).
+     - **Sınırlar** satırı ve bir önceki kontrolde eksik bulunan "Tekrar üretme" bağlantısı.
+  3. **Summary (English):** aynı yapı ve aynı sade dil.
+  4. **P3 / P3b bölümü:** aynı tablo burada da durabilir. Her okumanın yanına düz cümle eklenir ("anlamlı fark" / "fark kanıtlanamadı"); p değeri parantezde kalır.
+- **Değişmeyen kurallar:**
+  - Olumsuzlar özetten çıkmaz ve yumuşatılmaz.
+  - Betimsel karşılaştırma (P1) "anlamlı" diye yazılmaz.
+  - 3.8 ↔ daraltma "anlamlı fark" diye yazılmaz; "dört bilgi okumasından biri, eşikte" kalır.
+  - Vaka başına sonuç verilmez (test kuralı; yalnız toplamlar).
+- **Sonra:** planlama sayıları ve ifadeleri yeniden eşler; Eren son okumayı yapar; sonra PR.
