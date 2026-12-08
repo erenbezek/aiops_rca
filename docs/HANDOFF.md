@@ -7739,3 +7739,21 @@ Data:
 - **`LICENSE`:** standart MIT, "Copyright (c) 2026 Eren Bezek"; README sonunda Lisans bölümü (`snapshots-v1` aynı lisansla).
 - **Denetim:** README'deki 33 göreli bağlantının (dosya ve başlık çapası) hepsi var olan hedefi gösteriyor (repo dışı tek satırlık Python denetimi; 0 kırık). Vaka kimliği 0. `pytest` 965 yeşil; README'deki sekiz `--check` (P3 / P3b dahil) bayt aynı.
 - **Beklenen:** planlama kontrolü (sayıların `results/*.md` ile tek tek eşlenmesi) ve Eren'le birlikte rötuş; Eren onayından sonra PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 taslak kontrolü: sayılar doğru; bir ek, sonra Eren okuması)
+- **Değişen dosyalar:** yalnız `README.md`, yeni `LICENSE` ve HANDOFF; kod, test ve sonuç dosyası yok.
+- **Sayılar:** özet (TR ve EN) ile P3 / P3b bölümündeki her sayıyı bağlantı verdiği dosyayla tek tek eşledim; hepsi aynı.
+  - `p1_table.md`: test top-1 / top-3, daraltma referansı 11 / 13, 4B daraltma 9 / 14.
+  - `p2d_test.md`: 14 ↔ 6 p 0,0215; 10 ↔ 15; 4B 4/18.
+  - `p2e.md`: 20 ↔ 17 p 0,58.
+  - `p3.md`: 39 ↔ 24 p 0,0003; 39 ↔ 31 (12 / 4) p 0,077; 41 ↔ 38 (4 / 1) p 0,375; süre 29,5 / 5,0 / 73,0.
+  - `p3b.md`: dört okuma.
+  - Yuvarlamalar doğru yönde.
+- **Kart kuralları:** olumsuzlar açık; "başta böyle planladık" ve "LLM daraltmayı geçiyor" yok; model nesli notu dürüst; vaka kimliği 0 (`inc-` 0).
+- **Denetimler:**
+  - `LICENSE` gövdesi standart MIT metniyle aynı (GitHub'ın şablonundan tek fark sondaki boş satır).
+  - 33 göreli bağlantı ve çapayı kendi betiğimle denetledim; 0 kırık.
+  - Kapsam dışı iki ek ("Tekrar üretme"de iki `--check` satırı, repo haritası) README içinde ve doğru; kabul.
+- **Eksik (kartın amacı, düzeltilsin):** özette "nasıl tekrar üretilir" yok. TR ve EN özetin son satırına "Tekrar üretme" bölümüne bir bağlantı eklensin.
+- **Eren okumasına bırakılan:** özet, modelsiz daraltmanın tek başına kural ve BARO'nun üstünde olduğunu söylemiyor (test top-1 11 ↔ 6 / 6, `p1_table.md`; betimsel). Projenin olumlu bulgusu bu. Eklenip eklenmeyeceği Eren'in kararı.
+- **Sırada:** Eren README'yi dal üzerinde okur ve uygulama oturumuna onayını ya da değişikliklerini söyler. Uygulama bu ekle birlikte işler, sonra PR.
