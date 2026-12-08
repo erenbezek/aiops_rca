@@ -8014,3 +8014,39 @@ Data:
 - **Sayılar:** yeni ve değişen sayıların hepsi önceki kontrolde eşlenen `results/*.md` değerleriyle aynı (11 / 6 / 6, 13 / 11 / 8, 39 / 24, 41 / 38, 9B 32, 35B-A3B 29, 20 / 17, 25 / 30, p 0,06, 4 / 10).
 - **Konsey:** bu tur kullanılmadı. Düzeltmeler mekanik olarak doğrulanabilir; önceki tur zaten üç bakışla okundu.
 - **Sırada:** Eren README'yi dal üzerinde son kez okur. Onaylarsa uygulama PR'ı açar.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3: konsey bulguları, son düzeltme paketi; Eren onaylı)
+- **Kaynak:** Eren'in isteğiyle README `237bd8f` hâliyle konseye soruldu (`llm-council` adımları elle; Opus, Sonnet, Haiku, Gemini Neon; başkan Opus). Üyelere yalnız README, LICENSE ve yedi `results/*.md` kopyası verildi.
+  - Planlama her olguyu `results/` ve repoda doğruladı.
+  - Yargı cümleleri girmez: "BARO'ya adil değil", "27B sınıfı üçü de üstte" gibi.
+  - Eren paketi onayladı.
+- **Paket** (yalnız `README.md`; TR ve EN birlikte):
+  1. **"fark" etiketleri** (DECISIONS 2026-12-08 düzeltmesi):
+     - P3b satırı: "3.8-27B ↔ modelsiz sıralama 38 ↔ 31 (8 / 1), p = 0,039 → fark, 3.8-27B lehine (bilgi; dört bilgi okumasından biri, düzeltmesiz; 3.8 dosyası UD-Q4_K_M, nicemleme tarifi 3.5 / 3.6'dan farklı)". "eşikte" çıkar.
+     - P2e yan sorular: "Gemini top-3 28 ↔ 24 (5 / 1), p = 0,22 → ayırt edilemedi; 4B top-1 17 ↔ 10 (10 / 3), p = 0,09 → ayırt edilemedi; 4B top-3 24 ↔ 14 (13 / 3), p = 0,02 → fark, B lehine (yan soru, düzeltmesiz)" (`p2e.md`).
+     - Sınırlamalar "Model nesli" sonu: "…; 3.5-27B'den ayırt edilemedi" (kapsam açık).
+     - P3 tam tablosunda 3.8 satırına "(UD-Q4_K_M)" (`p3b.md` ilk sınırlama).
+  2. **"Kısaca" ve öne çıkanlar:**
+     - P2e "Kısaca": "ilk tahminde 25 ↔ 20 ↔ 17 (B ile ayırt edilemedi, p = 0,06); ilk 3'te 26 ↔ 28 ↔ 24". "ikisinden de yüksek" olgu hatası.
+     - P3 "Kısaca": "27B, 4B'den ilk tahminde iyi (ana soru geçti; ilk 3'te ayırt edilemedi; tek model çifti, tek koşu)".
+     - Öne çıkanlarda (TR ve EN) "boyutla düzenli bir artış göstermiyor" yorumu çıkar. Yerine: "bilgi satırları: 9B 32, 35B-A3B 29 (test yok; 35B-A3B'nin 48 cevabının 9'u şema dışı)".
+     - P2 "Kısaca": "dosya ↔ canlı ilk 3'te ayırt edilemedi; ilk tahminde canlı 5 ↔ 10, test edilmedi".
+  3. **Ezber (Sınırlamalar):** "Takma ad yalnız adları gizler (gRPC yöntem adları, HTTP yolu ve ayırt edici log ifadeleri kalır); bu yüzden ölçüm ezber etkisinin alt sınırıdır. Ölçüm yalnız dev'de ve P1 modelleriyle yapıldı. Test ve ajan koşuları gerçek adlarla yapıldı; ezber olasılığı açık kalır" (`p1_limitations.md`, `p2_limitations.md`). P3 için kesin ifade yazılmaz.
+  4. **BARO bağlamı:** P1 "Okurken"e bir madde: "BARO'nun portu değiştirilmedi (RCAEval ile bit düzeyinde aynı, dev'de ayar yok). Bu ortamda üç bilinen sınırlaması var: demonun yeniden başlamasından gelen bellek / ağ kayması (en üst sütun 16 / 43 vakada telemetry-docs), sabit sütunların atılması ve yalnız artışın puanlanması (`p1_limitations.md`)". Öne çıkanlardaki BARO maddesinden bu maddeye bağlantı verilir. Yargı cümlesi yok.
+  5. **Çapa etkisi (Sınırlamalar, hata analizi):**
+     - "proje sahibi (Eren) bir örneklemi doğruladı".
+     - "P1 dev doğrulaması kördü (önce cevap, sonra etiket). P2 aşamasındaki doğrulama kör değildi: etiket ve dayanağı görülerek yapıldı, çapa etkisi olabilir" (`p1_limitations.md`, `p2_limitations.md`).
+     - Mevcut "ilk tur düştü" cümlesi kalır.
+  6. **Küçük notlar:**
+     - P2 okumasında canlı çağrılar: "(Gemini 123: 45'i bağımsız karşılaştırıldı, 78'i uygulamanın sayımına dayanır; 4B 143)" (`p2_limitations.md`).
+     - "Her model tek koşu" → "her yapılandırmada resmî tek koşu; Gemini'de oynamayı görmek için ek koşu". Sınırlamalar'a: "API modelleri (Gemini, gpt-oss-120b) aynı adla zamanla farklı davranabilir; yerel modeller GGUF SHA256'sıyla sabit" (`p1_limitations.md`).
+     - Sınırlamalar'a bulut maddesi: "API modelleri (Gemini, gpt-oss-120b) yöntem karşılaştırması için kullanıldı; logların dışarı çıkamadığı koşulu temsil etmez. Veri sentetik demo telemetrisi; ücretsiz katmanda girdiler sağlayıcıya açık" (`p2_limitations.md`). gpt-oss-120b'nin ilk geçtiği yerde "(Groq API)" yazılır.
+     - 4B ↔ modelsiz sıralama maddesine ilk 3 de: "ilk 3'te test 14 ↔ 13, 48 vakada 38 ↔ 39 (betimsel)".
+     - P2e "Okumalar (koşudan önce yazıldı)" ikiye bölünür: önceden yazılı satırlar (ana ve yan sorular) bir başlıkta, sonradan eklenenler (iki koşu arası oynama, tek çağrı bilgi satırı, teknik bedel) "Bilgi (sonradan)" başlığında. "Bu boyda bir fark tek koşuda oynamadan ayrılamıyor" yorumu `p2e.md`'de yok; çıkar. Sayılar kalır.
+     - Öne çıkanlardaki "Tekrar üretilebilirlik" → "Tabloların yeniden üretilmesi".
+     - 108 vakanın dökümü (özette ya da Tekrar üretme'de, tek parantez): "pilot 25, dev 18, test 18, ayrılmış (heldout) 13, yeni set 34 (P2e ana blok 30)". Kaynak `incidents/`; planlama `set` alanını dosya başına saydı, toplam 108. Uygulama aynı sayımı kendi yapar ve kayda yazar.
+- **Bitti sayılması için:** önceki ölçütler aynı. Ek olarak:
+  - "eşikte" 0, "ikisinden de yüksek" 0, "boyutla düzenli" 0, "açıkça iyi" 0.
+  - p < 0,05 olan her okumada "→ fark".
+  - 108 dökümünün toplamı 108.
+- **Sonra:** planlama eşler, Eren son okumayı yapar, PR açılır.
