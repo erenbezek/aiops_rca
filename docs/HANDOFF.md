@@ -7789,3 +7789,85 @@ Data:
   - 3.8 ↔ daraltma "anlamlı fark" diye yazılmaz; "dört bilgi okumasından biri, eşikte" kalır.
   - Vaka başına sonuç verilmez (test kuralı; yalnız toplamlar).
 - **Sonra:** planlama sayıları ve ifadeleri yeniden eşler; Eren son okumayı yapar; sonra PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3: README toplu paketi; 9378309 kaydının yerine geçer)
+- **Kapsam:** yalnız `README.md`. Kod, test, `results/` ve diğer belgeler değişmez. Sayılar yalnız `results/*.md`'den; yeni hesap yok. Kararlar DECISIONS 2026-12-08'de. Önceki kaydın (9378309) maddeleri bu pakete katıldı; çelişen yerde bu kayıt geçerli.
+- **Değişmeyen kurallar:**
+  - Olumsuzlar gizlenmez ve yumuşatılmaz.
+  - Betimsel karşılaştırma "fark gösterildi" diye yazılmaz.
+  - 3.8 ↔ daraltma yalnız "eşikte, yan bilgi".
+  - Vaka başına sonuç yok; vaka kimliği yok.
+  - `results/` dışındaki sayı (ör. PROJECT'teki ölçümler) yazılmaz.
+  - Repoda olmayan bir şey (ör. Kubernetes) yazılmaz.
+  - Yapay zekâ ile kod yazımı notu girmez (Eren kararı).
+- **Paket:**
+  1. **En üst, başlığın altı:** tek cümle "ne yapıldı" ve tek satır teknoloji listesi. Liste yalnız repoda olanlardan: Docker Compose, OpenTelemetry, Prometheus, Jaeger, OpenSearch, Grafana, GitHub Actions + GHCR, systemd, Kaggle GPU, yerel ve API LLM'leri.
+  2. **Asıl bulgu tek cümle**, öne çıkanların üstünde. Anlam şu: işin çoğunu modelsiz sıralama yapıyor (48 vakanın 31'i). Aynı girdiyle 4B 24, 27B 39. Model boyutu önemli. 27B'nin modelsiz sıralamanın üstüne kattığı bu vaka sayısıyla gösterilemedi.
+  3. **Öne çıkanlar:**
+     - Modelsiz sıralama kural ve BARO'dan iyi (test, 18 vakanın 11'i ↔ 6'sı). Yanına: "istatistik testi yapılmadı; projenin kendi yöntemi, kuralı pilot vakalarda ayarlandı" (`p1_limitations.md`).
+     - 27B 4B'den iyi: 48 vakanın 39'u ↔ 24'ü, fark gösterildi.
+     - Tekrar üretilebilirlik: tablolar tek komutla yeniden üretilir ve CI denetler; ölçütler koşudan önce yazıldı; 108 vakalık veri seti yayında.
+     - Canlı demo.
+     - DevOps altyapısı (madde 9'a bağlantı).
+  4. **Gösterilemeyenler:**
+     - Küçük yerel model, modelsiz sıralamanın üstüne bir şey katmadı.
+     - Ajan, sıralanmış girdiyle çalışan tek çağrıyı geçemedi. Ham veriyle çalışana göre ilk 3'te önde (18 vakanın 14'ü ↔ 6'sı), ama ham girdi 8 vakada boştu ve yanlış sayıldı.
+     - Ajan iyileştirmesi (P2e) tutmadı.
+     - 27B'nin modelsiz sıralamanın üstüne kattığı gösterilemedi.
+     - Yeni nesil 27B'ler fark göstermedi.
+  5. **Tek ifade çifti, bütün README'de:**
+     - "fark gösterildi": önceden yazılmış testte şansla açıklanamayacak kadar büyük.
+     - "fark gösterilemedi": bu vaka sayısıyla şanstan ayrılamıyor; "aynı" demek değil.
+     
+     Özette tek satırda açıklanır. "Anlamlı", "ayırt edilemedi" ve "a ↔ b, p = x" gösterimi README'de kalmaz. p değerleri `results/`'ta.
+  6. **Terimler:** iç terimlerin her birinin ilk geçtiği yerde tek cümlelik açıklaması olur.
+     - top-1 / top-3 → "ilk tahminde / ilk üç tahminde doğru".
+     - daraltma referansı → "modelsiz sıralama" (ilk geçtiği yerde: şüpheli servisleri istatistikle sıralayan, model kullanmayan yöntem).
+     - gürültü tabanı → "aynı modelin iki koşusu arasındaki oynama".
+     - birincil / ikincil → "ana soru / yan sorular".
+     - A / B kolu → "mevcut ajan / tabloyla başlayan ajan".
+     - P1, P2, P2e, P3, P3b → önce düz ad, kod parantezde.
+  7. **Sonuç bölümleri (P1, P2, P2e, P3 / P3b):**
+     - p değerli okuma listeleri çıkar. Yerine her bölümde 2–3 düz cümle ve "ayrıntı ve p değerleri: `results/…`" bağlantısı gelir.
+     - P1 tablosundan her satırı aynı olan "Dev–test okuması" sütunu çıkar.
+     - Olumsuzlar düz cümlede tek tek kalır.
+  8. **48 vakalık tablo:**
+     - Özette kısa: 5 satır (modelsiz sıralama, 4B, 3.5-27B, 3.6-27B, 3.8-27B); sütunlar ilk tahminde / 48 ve ilk 3'te / 48.
+     - P3 bölümünde tam: 9B ve 35B-A3B dahil; vaka başı süre (ortanca, Kaggle T4) sütunu ve tek satır "hız yalnız bilgi".
+     - Kaynak `p3.md`, `p3b.md`.
+  9. **Yeni "Altyapı" bölümü**, Akış'tan sonra, 5–6 satır, her madde dosya yoluyla:
+     - CI: eylemler commit SHA'sıyla sabit, yetki yalnız okuma, erişim jetonu bırakılmaz (`.github/workflows/`).
+     - Kendi iki imajımız: GHCR'a `sha-<commit>` etiketiyle gider, koşularda digest'le sabitlenir, `latest` yok (`images.yml`).
+     - Gözetimsiz gece koşucusu (`deploy/systemd/`, `tools/scenario_runner.py`).
+     - Hata enjeksiyonu türleri, her biri uygula → geri al → doğrula sırasıyla (`deploy/netem`, flagd, `docker update`, stop, pause).
+     - Telemetri hattı ve sızıntı süzmesi (`deploy/otel-demo/`); Grafana panosu.
+     - Sonda DevOps kontrol listesine bağlantı (`docs/PROJECT.md`). Saklama satırının kısmen doğrulandığı not edilir.
+     
+     Uygulama her maddeyi dosyadan doğrular.
+  10. **Sınırlamalar'a eklenenler** (kaynak `p1_limitations.md`, `p2_limitations.md`, `p3.md`):
+      - Ezber riski: modeller OTel Demo'yu eğitimde görmüş olabilir. Takma ad ölçümünde (yalnız dev) 15 hücrenin 14'ünde iz görülmedi. Test vakalarının 12 / 18'i kendi senaryolarımız.
+      - Aynı 4B iki donanımda 48 vakanın 6'sında ilk tahminde farklı sonuç verdi.
+      - CI puanlamayı yeniden yapmaz; tabloları kayıtlı puanlardan yeniden üretir.
+      - Hata analizi etiketlerini bir LLM koydu; Eren bir örneklemi doğruladı.
+      - Var olan maddeler (oyuncak ortam, küçük n, tek koşu, hız, model nesli) kalır.
+  11. **Canlı demo:**
+      - Başa tek komut ve "ne görürsün" üç maddesi: hata uygulanır → ajan canlı izleme sisteminden kanıtlı üç aday ve sonraki adım önerir → hata geri alınır, sızıntı taranır.
+      - Ardından "8 kabul koşusunun hepsinde önceden yazılı ölçütler tuttu" ve kabul tablosu (başarısız satır dahil).
+      - Yedi maddelik sınır listesi `<details>` içine girer; içerik silinmez.
+      - Eklenir: `tools/otel_demo.sh fetch` adımı (yoksa `up` hata veriyor), Grafana adresi, yalnız Linux, demonun yaklaşık süresi. Süre ve adres koddan doğrulanır.
+      - "(22 konteyner; uyku kilidi adı)" gibi iç ifadeler düz dile çevrilir.
+  12. **Tekrar üretme:** başa üç seviyede gereksinim:
+      - Tabloları doğrulamak: yalnız Python.
+      - Snapshot: ~1 GB indirme, 28,8 GB disk, `zstd`.
+      - Canlı demo: Linux, Docker Compose, API anahtarı ya da yerel model dosyası.
+      
+      Koda gömülü yollar (`~/cerebrum2/...`) bir cümleyle belirtilir; kod değişmez.
+  13. **Bölüm sırası:** Özet → Summary (English) → Akış → Altyapı → Sonuçlar (P1, P2, P2e, P3 / P3b) → Sınırlamalar → Canlı demo → Tekrar üretme → Repo haritası → Belgeler → Lisans. "Amaç" özete, "Durum" çıkar (özeti tekrar ediyor; snapshot satırı Tekrar üretme'ye).
+  14. **Summary (English):** Türkçe özetle aynı yapı ve aynı sade dil; DevOps satırı dahil.
+- **Bitti sayılması için:**
+  - README'de "↔", "p =" ve "ayırt edilemedi" kalmaz; `grep` sayısı kayda yazılır.
+  - Her sayı bağlantı verdiği `results/*.md` ile aynı; planlama tek tek eşler.
+  - Göreli bağlantı ve çapalar 0 kırık (önceki denetim komutu).
+  - Altyapı maddeleri dosya yoluyla.
+  - `pytest` yeşil, `--check`'ler bayt aynı.
+- **Sonra:** planlama kontrol eder, Eren son okumayı yapar, PR açılır.
