@@ -7903,3 +7903,27 @@ Data:
     - README'deki her gösterim kutudaki tanıma uyuyor.
     - "anlamlı" 0; Türkçe metinde ondalık nokta 0.
   - Diğer ölçütler aynı.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: README toplu paketi işlendi; 9deebf3 + 1e23ff5)
+- **Değişen dosya:** yalnız `README.md` (ve bu kayıt). Kod, test, `results/` değişmedi.
+- **Yapılan:** paket maddeleri 1–14, 1e23ff5 düzeltmesiyle:
+  - Başlık altında tek cümle, soru ve teknoloji satırı (karttaki listeye llama.cpp eklendi; repoda var).
+  - Özet: ne yapıldı, asıl bulgu, öne çıkanlar (5), gösterilemeyenler (5), 5 satırlık 48 vaka tablosu, sınırlar ve "Tekrar üretme" bağlantısı. Hemen altında "Nasıl okunur" kutusu (`p2d_test.md` satırı); EN özet aynı yapıda, altında "How to read".
+  - Amaç ve Durum çıktı; snapshot satırı Tekrar üretme'ye.
+  - Yeni Altyapı bölümü; her madde dosyadan doğrulandı (`ci.yml`, `images.yml`, `compose.extras.yaml` digest, `aiops-incidents@.service`, `scenario_runner.apply_fault` / `revert_fault`, `otelcol-config-extras.yml`, `grafana/aiops-demo.json`).
+  - Sonuç bölümlerinde "Kısaca"; okuma listeleri gösterimiyle kaldı; P1'den "Dev–test okuması" sütunu çıktı; P3 bölümünde tam 48 vaka tablosu (9B, 35B-A3B, dizüstü 4B, P3b; ortanca süre).
+  - Sınırlamalar'a ezber, platform, CI yeniden puanlamaz, LLM etiketleri eklendi (`p1_limitations.md`, `p2_limitations.md`, `p3.md`).
+  - Canlı demo: `fetch` adımı, "ne görürsün", Grafana adresi (`live_demo.GRAFANA`), Linux; yedi sınır `<details>` içinde, içerik aynı.
+  - Tekrar üretme: üç seviyede gereksinim; ev dizinine sabit yollar (`cases.SNAPSHOTS`, `llm_client.MODELS_DIR`, `otel_demo.sh DEMO_DIR`).
+- **Karttan sapmalar (planlama ve Eren baksın):**
+  1. **Ad:** "daraltma referansı" → "modelsiz sıralama" (kart madde 6). Modele verilen girdi seviyesi "daraltma" adıyla kaldı ("daraltma girdisi: modelsiz sıralamanın tablosu"); yeni ad koymamak için. EN'de "model-free ranking" / "narrowed input".
+  2. **Demo kabulü:** kart "8 kabul koşusunun hepsinde ölçütler tuttu" diyor; HANDOFF'taki önceki düzeltmeye göre 4B bellek ve arayüz ölçütleri yalnız kendi demolarında, panel ölçütü düşük hacimli ödeme hatasında tutmadı. Metin buna göre yazıldı.
+  3. **Demo süresi:** koddan (`NORMAL_S` 600, `FLAG_S` 600, ajan, geri alma `STABLE_S` 30) "yaklaşık yarım saat" yazıldı. Bilgi: kabul kayıtlarında (git dışı) alarm → geri alma Gemini 11–13 dk, 4B 17 dk.
+  4. Takma ad ölçümü "15 hücre" yerine "15 karşılaştırma" diye yazıldı; P1 bölümüne ham girdinin 8 / 18 boş olduğu not eklendi (`p1_limitations.md`).
+  5. EN özetin sonunda "The rest of this README is in Turkish."
+- **Denetim:**
+  - Göreli bağlantı ve çapa 68, kırık 0 (önceki denetim betiği).
+  - "anlamlı" 0; vaka kimliği 0; Türkçe metinde (model adları, kod ve adresler dışında) ondalık nokta 0.
+  - Kutu Türkçe özetin hemen altında.
+  - `pytest` 965 yeşil; README'deki sekiz `--check` bayt aynı.
+- **Beklenen:** planlama sayıları ve ifadeleri eşler; Eren son okuma; sonra PR.
