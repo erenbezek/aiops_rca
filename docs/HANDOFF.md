@@ -7972,3 +7972,20 @@ Data:
   - Kutu "Asıl bulgu"nun altında.
   - EN özet `<details>` içinde.
 - **Sonra:** planlama yeniden eşler, Eren son okumayı yapar, PR açılır.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: 11 maddelik düzeltme paketi işlendi; 45723c7)
+- **Değişen dosya:** yalnız `README.md` (ve bu kayıt).
+- **Yapılan (madde sırasıyla):**
+  1. P2e "Kısaca" ve okuma: "Gemini'nin daraltma girdili tek çağrısı (bilgi satırı) 25 / 30; B ile 20 ↔ 25 (0 / 5), p = 0,06 → ayırt edilemedi"; "ana soru geçmedi (ayırt edilemedi)". Bölüm başlığı ve B satırı "daraltma girdisiyle başlayan ajan".
+  2. Asıl bulgu ve öne çıkan: Qwen3.5-27B ↔ 4B ilk tahminde fark, ilk 3'te 41 ↔ 38 ayırt edilemedi, tek model çifti, tek koşu; 9B 32, 35B-A3B 29 bilgi notu.
+  3. Modelsiz sıralama ↔ kural ↔ BARO: ilk tahminde 11 ↔ 6 ↔ 6, ilk 3'te 13 ↔ 11 ↔ 8, betimsel; "geliştirilirken pilot ve dev seti görüldü". 4B ↔ sıralama satırına "(betimsel, test yok)".
+  4. Ajan ↔ ham: "dört karşılaştırmadan biri, düzeltmesiz"; ajan maddeleri ve P2 "Kısaca"da "Gemini ajanı (bulut API)".
+  5. Tekrar üretilebilirlik: "her sonuç tablosu bir komutla, kayıtlı puanlardan"; "P2, P2e ve P3'ün ölçütleri koşudan önce; P1 karşılaştırmaları betimsel".
+  6. Sınırlamalar / hata analizi: ilk doğrulama turunun düştüğü (10'da 4), yeniden etiketleme, 2. tur, sonradan düzeltilen okumalar.
+  7. Özet tablosunda 3.6 ve 3.8 "(bilgi)"; altında tam tablo bağlantısı.
+  8. Kutu "Asıl bulgu"nun hemen altında (TR ve EN); eklenen satırlar: vaka sayıları, ana / yan soru, p'de "hangi yönde olursa olsun", Fisher notu.
+  9. "Modelsiz sıralama" ve "daraltma girdisi" özette bir kez tanımlandı (`results/` karşılıkları parantezde); P1 bölümündeki tanım özete bağlandı.
+  10. P1 okuma kuralı → `results/p1_table.md` bağlantısı; P2e'de kırpmalı vaka ve tekrarlanan çağrı açıklandı (`agent_report.summarize`: `dropped` tur ve yinelenen çağrı); demo kabul ve panel ifadeleri düz dile çevrildi.
+  11. EN özet `<details><summary>Summary (English)</summary>` içinde.
+- **Denetim:** göreli bağlantı 74, kırık 0; "anlamlı" 0, vaka kimliği 0, "modelsiz sıralamanın tek çağrısı" 0, "P1 daraltma" 0, "tek komutla" 0; "daraltma referansı" yalnız iki tanım parantezinde (TR, EN); Türkçe metinde ondalık nokta 0; kutu "Asıl bulgu"nun altında; EN `<details>` içinde. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
+- **Beklenen:** planlama eşler, Eren son okuma, PR.
