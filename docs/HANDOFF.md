@@ -7727,3 +7727,15 @@ Data:
   - `LICENSE` MIT.
   - `pytest` yeşil; `--report` `--check`'leri bayt aynı (dokunulmadığının kanıtı).
 - **Akış:** uygulama README taslağını commit'ler; planlama kontrol eder; Eren metni okuyup onaylar; sonra PR. Yeni ad gerekirse önce Eren'e sorulur.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: README taslağı ve MIT lisansı; Eren okuması bekliyor)
+- **README** (yalnız belge; kod, test, sonuç dosyası değişmedi):
+  1. Baştaki "In English" paragrafı yerine **Özet** (Türkçe) ve **Summary (English)**: P1, P2, P2e, P3, P3b birer satır + sınırlar satırı; her sayının yanında `results/*.md` bağlantısı. Olumsuzlar açık: 4B daraltmanın üstüne katkı gösteremedi (top-1 9 ↔ 11, top-3 14 ↔ 13; P1'de karşılaştırma betimsel); P2e geçmedi; 27B'nin daraltmaya katkısı gösterilemedi; 3.6 / 3.8 ayırt edilemedi.
+  2. **Akış:** uzun mermaid çıktı; 7 kutulu sade diyagram (ortam → enjeksiyon → snapshot → yöntemler, kesikli yeniden oynatma yolu → puanlama → `results/`) + `docs/ARCHITECTURE.md` bağlantısı.
+  3. **Sınırlamalar** bölümü (kartın dört maddesi + iki `*limitations*.md` bağlantısı).
+  4. **P3 / P3b** bölümü (P2e'den sonra): birincil, iki ikincil, P3b'nin dört okuması (3.8 ↔ daraltma yalnız "dört bilgi okumasından biri, düzeltmesiz, eşikte"), süre bilgisi.
+  5. **Durum:** P3 ve P3b satırları.
+  6. Kapsamda olmayan iki küçük ek (geri alınabilir): "Tekrar üretme"ye `--report p3` / `p3b --check` satırları; repo haritasında `results/` açıklamasına "P3".
+- **`LICENSE`:** standart MIT, "Copyright (c) 2026 Eren Bezek"; README sonunda Lisans bölümü (`snapshots-v1` aynı lisansla).
+- **Denetim:** README'deki 33 göreli bağlantının (dosya ve başlık çapası) hepsi var olan hedefi gösteriyor (repo dışı tek satırlık Python denetimi; 0 kırık). Vaka kimliği 0. `pytest` 965 yeşil; README'deki sekiz `--check` (P3 / P3b dahil) bayt aynı.
+- **Beklenen:** planlama kontrolü (sayıların `results/*.md` ile tek tek eşlenmesi) ve Eren'le birlikte rötuş; Eren onayından sonra PR.

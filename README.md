@@ -1,6 +1,26 @@
 # aiops_rca
 
-**In English:** This is a root cause analysis (RCA) for microservices. Faults are injected into the OpenTelemetry Demo plus one of our own services, each incident is recorded as a snapshot of logs, metrics and traces, and RCA methods are scored on the same incidents against rule and BARO baselines. Project 1 tests whether a small local model, helped by statistical narrowing, can find the root cause when logs may not leave the machine; Project 2 tests a tool-using agent on the same incidents, both from the recorded files and from a live monitoring stack.
+## Özet
+
+Mikroservis ortamına (OpenTelemetry Demo ve kendi Python servisimiz) bilerek hata enjekte edildi, her vaka log, metrik ve iz snapshot'ı olarak kaydedildi ve kök neden yöntemleri aynı vakalarda puanlandı. Sayılar doğru kök nedeni ilk sırada (top-1) ya da ilk 3'te (top-3) bulan vaka sayısı.
+
+- **P1, küçük yerel model + istatistiksel daraltma (test, 18 vaka):** modelsiz daraltma referansı top-1 11/18; qwen3.5-4b daraltma girdisiyle 9/18 (top-3 14 ↔ 13). Küçük model daraltmanın üstüne katkı gösteremedi (betimsel; [`p1_table.md`](results/p1_table.md)).
+- **P2, araç kullanan ajan (test, 18 vaka):** Gemini ajanı ham girdili P1'e karşı top-3'te önde (14 ↔ 6, p = 0,02); daraltmalı P1'e karşı top-1 10 ↔ 15, ayırt edilemedi. 4B ajanı 4/18 ([`p2d_test.md`](results/p2d_test.md)).
+- **P2e, ajanı daraltma tablosuyla başlatma (yeni 30 vaka):** birincil ölçüt geçmedi (top-1 20 ↔ 17, p = 0,58) ([`p2e.md`](results/p2e.md)).
+- **P3, daha büyük açık model (Kaggle GPU, 48 vaka):** qwen3.5-27b, 4B'yi geçti (top-1 39 ↔ 24, p = 0,0003); modelsiz daraltma referansının (31) üstüne kattığı gösterilemedi (p = 0,077) ([`p3.md`](results/p3.md)).
+- **P3b, yeni nesil 27B'ler (bilgi):** 3.6-27B 37, 3.8-27B 38; ikisi de 3.5-27B'den (39) ayırt edilemedi ([`p3b.md`](results/p3b.md)).
+- Sınırlar: oyuncak ortam, küçük vaka sayısı, her model tek koşu ([Sınırlamalar](#sınırlamalar)).
+
+## Summary (English)
+
+Faults were injected into the OpenTelemetry Demo plus one service of our own; each incident was recorded as a snapshot of logs, metrics and traces, and root cause analysis (RCA) methods were scored on the same incidents. Numbers count incidents where the true root cause is ranked first (top-1) or in the top 3.
+
+- **P1, small local model + statistical narrowing (test, 18 incidents):** the model-free narrowing reference gets top-1 11/18; qwen3.5-4b given the narrowed input gets 9/18 (top-3 14 vs 13). The small model showed no gain over narrowing (descriptive; [`p1_table.md`](results/p1_table.md)).
+- **P2, tool-using agent (test, 18 incidents):** the Gemini agent beats P1 on raw input at top-3 (14 vs 6, p = 0.02); against P1 with narrowing, top-1 10 vs 15, not distinguishable. The 4B agent gets 4/18 ([`p2d_test.md`](results/p2d_test.md)).
+- **P2e, agent started with the narrowing table (30 new incidents):** the primary criterion was not met (top-1 20 vs 17, p = 0.58) ([`p2e.md`](results/p2e.md)).
+- **P3, a larger open model (Kaggle GPU, 48 incidents):** qwen3.5-27b beats 4B (top-1 39 vs 24, p = 0.0003); a gain over the model-free narrowing reference (31) was not shown (p = 0.077) ([`p3.md`](results/p3.md)).
+- **P3b, newer 27B generations (information only):** 3.6-27B 37, 3.8-27B 38; neither is distinguishable from 3.5-27B (39) ([`p3b.md`](results/p3b.md)).
+- Limits: a toy environment, few incidents, one run per model ([Sınırlamalar](#sınırlamalar)).
 
 ## Amaç
 
@@ -12,96 +32,24 @@ Mikroservis ortamına (OpenTelemetry Demo ve kendi Python servisimiz) bilerek ha
 - **Proje 2 bitti:** sabit sorgu araçlarıyla çalışan tek ajan, dosyadan ve canlı izleme sisteminden koşuldu; test raporu, iki test hata analizi ve sınırlamalar `results/` altında (aşağıda).
 - **P2e bitti:** ajana P1 daraltmasının tablosuyla başlatma, 30 yeni vakada denendi; birincil ölçüt geçmedi, donmuş P2 ajanı tek ajan satırı kalır (aşağıda).
 - **Canlı demo bitti:** çalışan yığına hata uygulanır, ajan canlı izleme sisteminden kanıtlı bir rapor ve sonraki adım önerisi verir; komut ve web arayüzü (aşağıda).
+- **P3 bitti:** daha büyük açık model (qwen3.5-27b, Kaggle GPU) P1 hattında, 48 vakada; birincil ölçüt geçti (aşağıda).
+- **P3b bitti:** yeni nesil 27B'ler (Qwen3.6, Qwen3.8) bilgi satırı olarak; 3.5-27B'den ayırt edilemedi (aşağıda).
 - **Snapshot seti yayınlandı:** 108 vakanın model görünümü GitHub Releases'te, [`snapshots-v1`](https://github.com/erenbezek/aiops_rca/releases/tag/snapshots-v1) (0,97 GB arşiv, açılmış 28,8 GB; tekrarlanabilirlik seviye 2). İndirme ve doğrulama aşağıda, "Tekrar üretme"de.
 
 ## Akış
 
-Tam ve güncel hali [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)'de; buradaki kopya zamanla ondan ayrışabilir. Makineye özel yollar genel adlarla yazıldı.
-
 ```mermaid
 flowchart LR
-    subgraph ortam["Demo ortamı (Docker Compose)"]
-        otel["OpenTelemetry Demo"]
-        own["Kendi Python servisim<br/>quote-gateway (shipping → quote-gateway → quote)"]
-        col["OTel collector<br/>(sızıntı süzmesi: filter/sim_world,<br/>transform/scrub)"]
-    end
-
-    inj["Hata enjeksiyonu<br/>(flagd API; altyapı: tc netem (aiops-netem),<br/>docker update --cpus, stop, pause)"]
-    raw[("OTLP dosyası (süzülmüş)<br/>repo dışı telemetri klasörü")]
-    rawu[("süzülmemiş kopya<br/>telemetry/raw/ (sadece --raw)")]
-    mon[("Kalıcı izleme sistemi<br/>Prometheus, Jaeger, OpenSearch<br/>isimli volume, 7 gün, ≤ 40 GB")]
-    cut["Snapshot kesici<br/>scenario_runner.py incidents<br/>(dosyadan, vaka penceresi;<br/>systemd birimi aiops-incidents@liste)"]
-    snap[("snapshot'lar<br/>repo dışı snapshot klasörü<br/>— git dışı, ≤ 30 GB")]
-    labels[("etiketler<br/>incidents/inc-….json — repoda")]
-    ichk["tools/incident_checks.py<br/>(belirti, olay, taban sağlık;<br/>ölçüler src/aiops_rca/signals.py)"]
-    fix[("CI alt kümesi<br/>tests/fixtures/snapshots/")]
-    view["model_view<br/>(= snapshot klasörü: süzülmüş<br/>pencere + window.json; etiketler hariç)"]
-    leak["Sızıntı testi<br/>src/aiops_rca/leakage.py"]
-    ci["CI (GitHub Actions)<br/>.github/workflows/ci.yml"]
-    img["İmajlar (GitHub Actions)<br/>.github/workflows/images.yml"]
-    ghcr[("GHCR<br/>aiops-quote-gateway, aiops-netem<br/>— digest'le sabit")]
-
-    base["baseline<br/>(kural: methods/rule.py;<br/>BARO: methods/baro.py;<br/>daraltma referansı: methods/narrowing.py)"]
-    nar["candidate_narrowing<br/>(narrowing.py, ilk 5)"]
-    inp["Girdi seviyeleri (inputs.py)<br/>ham / özet / daraltma, ≤ 5000 token;<br/>takma ad: alias.py"]
-    llm["LLM (methods/llm.py, llm_client.py)<br/>small_local_model / large_api_model;<br/>onaylı istem, tam mesaj ≤ 6000"]
-    agent["Proje 2 ajanı"]
-    cache[("llm_cache/ — git dışı")]
-    evr[("eval_responses/")]
-    ev["Değerlendirme (evaluate score, scoring.py)<br/>top-1/3, kanıt, kalibrasyon"]
-    tab["Sonuç tablosu<br/>(results.py → results/p1_table.md, .json;<br/>koşu listesi results/p1_runs.json)"]
-
-    inj --> ortam
-    otel --> col
-    own --> col
-    col --> raw
-    col -.->|positive_control| rawu
-    col --> mon
-    raw --> cut --> snap
-    snap --> ichk --> labels
-    cut --> labels
-    snap -.-> fix
-    snap --> view
-    view -->|"0 bulgu şartı"| leak
-    ci -->|"pytest, ekstrasız kurulum"| leak
-    fix -.->|baseline regresyonu| ci
-    img -->|"main'de gönderim"| ghcr
-    ghcr -->|docker pull, digest| ortam
-    ghcr -->|netem imajı| inj
-    view --> base
-    view --> nar --> inp
-    view -->|"WARN+ log, hata span'i, özet"| inp
-    inp --> llm
-    view --> fstore["FileStore (store_file.py)<br/>dosya okuyucusu"]
-    fstore --> qry["Sorgu katmanı (query.py)<br/>list_services, metric_series, search_spans,<br/>get_trace, search_logs, service_dependencies;<br/>ortak hesap, METRIC_NAMES"]
-    qry -->|"araçlar (P2b)"| agent
-    llm -->|"evaluate run --method llm<br/>(duman, denemeler)"| cache
-    llm -->|"evaluate run --method llm"| evr
-    agent --> evr
-    base -->|"evaluate run"| evr
-    evr --> ev
-    ev --> tab
-
-    smoke["tools/api_smoke_test.py"] -.->|model seçimi| llm
-    bench["tools/local_model_bench.sh<br/>+ bench_summary.py"] -.->|hız ölçümü, model boyutu| llm
-    demo_sh["tools/otel_demo.sh<br/>fetch / up / down / config"] -->|"repo dışı klon 3.1.0,<br/>minimal mod"| otel
-    extras["deploy/otel-demo/compose.extras.yaml<br/>(log 5 MB × 2, 3 port 127.0.0.1)"] -->|son compose katmanı| otel
-    runner["tools/scenario_runner.py<br/>(10 dk normal + 10 dk flag, korumalar)"] -->|"flag aç/kapat (flagd-ui API)"| otel
-    runner -->|"incidents (V1): kesim"| cut
-    runner -->|"pencere kopyası (raw + filtered)"| c2runs[("repo dışı C2 koşu klasörü<br/>repo dışı, cevap içerir")]
-    c2runs --> meas["tools/c2_measure.py<br/>(sızıntı, belirti, collector)"]
-    meas -->|positive_control| leak
-    rtest["tools/test_collector_rules.sh<br/>+ tests/fixtures/collector_rules/"] -.->|"kural testi (geçici collector, Docker)"| col
-    c2runs -->|"window/filtered/<br/>(REPLAY_WINDOW)"| replay["tools/storage_check.py replay<br/>+ deploy/replay/ (otel-replay;<br/>collector: yalnız dosya alıcısı)"]
-    replay -->|"orijinal zaman damgası,<br/>zaman sırasıyla"| rmon[("Yeniden oynatma hedefi<br/>Jaeger, Prometheus, OpenSearch<br/>otel-replay_* volume'leri, boş başlar")]
-    snap --> rcase["tools/storage_check.py replay-case<br/>(vaka başına boş yığın, D3 şartları,<br/>örnek reddi 0, sonda down -v)"]
-    rcase -->|"REPLAY_WINDOW = snapshot"| rmon
-    rmon --> lstore["LiveStore (store_live.py)<br/>canlı okuyucu; Jaeger dilimleme,<br/>undo_jaeger_error_tag"]
-    lstore --> qry
-    qcmp["tools/query_compare.py<br/>run / report (LLM'siz)"] -->|"aynı çağrılar iki okuyucuda"| qry
-    qcmp --> rcase
-    qcmp -->|"fark türü kodla"| p2arep[("results/p2a_compare.md / .json")]
+    env["Demo ortamı<br/>OTel Demo + quote-gateway"] --> inj["Hata enjeksiyonu<br/>tools/scenario_runner.py"]
+    inj --> snap[("Snapshot<br/>log, metrik, iz")]
+    snap --> meth["Yöntemler<br/>kural, BARO, daraltma, LLM, ajan"]
+    snap -.-> live["Yeniden oynatma<br/>canlı izleme sistemi"]
+    live -.-> meth
+    meth --> score["Puanlama<br/>src/aiops_rca/evaluate.py"]
+    score --> res[("results/*.md")]
 ```
+
+Ayrıntılı akış ve dosya tablosu: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Proje 1 sonuçları (test seti)
 
@@ -176,6 +124,23 @@ Okumalar (koşudan önce yazıldı):
 - "Geçmedi" "etkisiz" demek değil; 30 vakada yalnız büyük farklar görülebilir.
 - **Teknik bedel (B):** Gemini'de 9 vaka araç çağrısız cevaplandı, kırpmalı vaka 8; 4B B'de kırpmalı vaka 19, tekrarlanan çağrı 33, vaka başı süre 264 → 396 sn. Bir Gemini B koşusu günlük kota dolunca kesildi, puanlanmadı ve ertesi gün baştan koşuldu.
 
+## P3 / P3b: daha büyük açık model (48 vaka)
+
+Kaynak: [`results/p3.md`](results/p3.md), [`results/p3b.md`](results/p3b.md) (komutla üretilir; yalnız toplamlar). P1 hattı birebir (istem, şema, daraltma girdisi, sıcaklık 0); değişen yalnız model ve sunucunun yeri (Kaggle, iki T4 GPU). Vakalar test 18 + p2e 30 = 48. Ölçüt ve rapor kodu koşulardan önce dondu.
+
+- **Birincil (top-1, 27B ↔ 4B, ikisi de Kaggle): geçti.** 39 ↔ 24; yalnız 27B 16, yalnız 4B 1; p = 0,0003.
+- **İkincil (karar vermez):** 27B ↔ daraltma referansı, top-1 39 ↔ 31 (12 / 4), p = 0,077, ayırt edilemedi; 27B ↔ 4B, top-3 41 ↔ 38 (4 / 1), p = 0,375, ayırt edilemedi.
+- **P3b (sonradan eklenen bilgi satırları; karar vermez):** top-1 3.6-27B 37, 3.8-27B 38. 3.6 ↔ 3.5 (1 / 3, p = 0,625) ve 3.8 ↔ 3.5 (3 / 4, p = 1,0) ayırt edilemedi; 3.6 ↔ daraltma referansı (9 / 3, p = 0,146) ayırt edilemedi. 3.8 ↔ daraltma referansı 38 ↔ 31 (8 / 1, p = 0,039): dört bilgi okumasından biri, düzeltmesiz, eşikte.
+- Vaka başına süre (bilgi, Kaggle T4): 27B ~30 sn, 4B ~5 sn; aynı 4B dizüstü CPU'da ~73 sn.
+
+## Sınırlamalar
+
+- **Oyuncak ortam:** OpenTelemetry Demo ve tek kendi servisimiz, tek makine. Hatalar bilerek enjekte edildi; gerçek bir üretim ortamının çeşitliliğini temsil etmez.
+- **Küçük n:** test 18, p2e 30, P3 48 vaka. Yalnız büyük farklar görülebilir; "ayırt edilemedi" "aynı" demek değildir. Her model tek koşu.
+- **Hız:** Kaggle T4 süreleri bir şirket sunucusunu temsil etmez; yalnız bilgi.
+- **Model nesli:** P3'te 27B, o günkü yeni nesiller kontrol edilmeden seçildi. Qwen3.6 ve Qwen3.8 sonradan P3b'de bilgi satırı olarak eklendi; fark görünmedi.
+- Ayrıntılar: [`results/p1_limitations.md`](results/p1_limitations.md), [`results/p2_limitations.md`](results/p2_limitations.md).
+
 ## Canlı demo
 
 `tools/live_demo.py` çalışan demo yığınında bir hata seçer ve uygular. 10 dk sonra Proje 2'nin donmuş ajanı (Gemini ya da yerel qwen3.5-4b) Prometheus, Jaeger ve OpenSearch'ten canlı okur. Sonra hata geri alınır ve doğrulanır, ajanın gördüğü çıktılarda sızıntı taranır. Rapor: üç aday ve kanıt yolları, araç çağrıları, sonraki adım önerisi (1. adayın canlı verisinden sabit kural tablosuyla; ajan uygulamaz), Grafana panosunun pencereye ayarlı bağlantısı ve doğru cevap (ajandan sonra). `serve` aynı akışı tek sayfalık bir web arayüzünden başlatır (yalnız `127.0.0.1`, aynı anda tek demo). Demo gösterimdir, ölçüm değil; isabeti sonuç tablolarına girmez.
@@ -212,6 +177,8 @@ python -m aiops_rca.error_analysis summary --check
 python -m aiops_rca.error_analysis summary --set test --check
 python tools/agent_report.py --report p2d --check
 python tools/agent_report.py --report p2e --check
+python tools/agent_report.py --report p3 --check
+python tools/agent_report.py --report p3b --check
 python tools/agent_error_analysis.py summary --set test --check
 python -m pytest
 ```
@@ -250,7 +217,7 @@ tools/otel_demo.sh down
 | `incidents/` | Vaka etiketleri (doğru cevap ve set) |
 | `incident_lists/` | Gece koşularının vaka listeleri |
 | `eval_responses/` | Resmî koşuların kayıtları |
-| `results/` | Sonuç tabloları, hata analizleri, sınırlamalar, P2 raporları |
+| `results/` | Sonuç tabloları, hata analizleri, sınırlamalar, P2 ve P3 raporları |
 | `deploy/` | Demo katmanları (collector süzmesi, compose, canlı demo katmanı), Grafana panosu, yeniden oynatma yığını, systemd birimi, yardımcı imaj |
 | `services/` | Kendi servisimiz (quote-gateway) |
 | `docs/` | Proje hafızası (aşağıda) |
@@ -266,3 +233,7 @@ tools/otel_demo.sh down
 - [`docs/INCIDENT_CATALOG.md`](docs/INCIDENT_CATALOG.md): hata kataloğu
 - [`docs/OTEL_DEMO.md`](docs/OTEL_DEMO.md): OpenTelemetry Demo kurulumu ve veri akışı
 - [`docs/LOCAL_MODEL_BENCH.md`](docs/LOCAL_MODEL_BENCH.md): yerel model hız ölçümü
+
+## Lisans
+
+MIT ([`LICENSE`](LICENSE)); `snapshots-v1` veri seti de aynı lisansla.
