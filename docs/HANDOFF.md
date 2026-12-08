@@ -7927,3 +7927,48 @@ Data:
   - Kutu Türkçe özetin hemen altında.
   - `pytest` 965 yeşil; README'deki sekiz `--check` bayt aynı.
 - **Beklenen:** planlama sayıları ve ifadeleri eşler; Eren son okuma; sonra PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 taslak kontrolü `d10e8cb`: sayılar doğru; bir olgu hatası ve 11 maddelik düzeltme paketi)
+- **Kontrol:** README'deki bütün sayılar `results/*.md` ile aynı.
+  - 68 göreli bağlantı, 0 kırık.
+  - "anlamlı" 0; vaka kimliği 0; Türkçe metinde ondalık nokta 0.
+  - Altyapı ve demo iddiaları kodla doğrulandı: CI tetikleyicileri, `packetLoss`, SIGTERM davranışı, `live_demo.GRAFANA`, `NORMAL_S` / `FLAG_S`.
+  - CI'ın yeniden puanlamadığı bilgisi `p1_limitations.md` ile tutuyor.
+  - Uygulamanın beş sapması kabul. Demo kabul metni karttan daha doğru.
+- **Değerlendirme:** README üç bakışla ayrıca okundu: Gemini Neon (Eren isteği), istatistik bilmeyen takım lideri, şüpheci ML. Gemini'ye yalnız README, LICENSE ve yedi `results/*.md` kopyası verildi. Aşağıdaki her olgu planlama tarafından `results/` dosyalarında doğrulandı. Eren paketi onayladı.
+- **Düzeltme paketi** (yalnız `README.md`; TR ve EN özete aynen):
+  1. **Olgu hatası (P2e, "Kısaca" ve okuma listesi):** "modelsiz sıralamanın tek çağrısı" yanlış. O satır `p2e.md`'deki "Gemini, P1 daraltma (bilgi)", yani Gemini'nin daraltma girdili tek çağrısı. Doğru metin: "Gemini'nin daraltma girdili tek çağrısı (bilgi satırı) 25 / 30; B ile 20 ↔ 25 (0 / 5), p = 0,06 → ayırt edilemedi." "Ana soruda fark yok" → "ana soru geçmedi (ayırt edilemedi)".
+  2. **27B ↔ 4B genellemesi:** "Model boyutu önemli" ve "büyük açık model küçükten iyi" tek bir model çiftini genelliyor. Bilgi satırları (9B 32, 35B-A3B 29) genellemeyi zayıflatıyor. Yerine: "Qwen3.5-27B, 4B'den ilk tahminde iyi (39 ↔ 24, fark); ilk 3'te 41 ↔ 38, ayırt edilemedi; tek model çifti, tek koşu." Asıl bulgu cümlesi de buna göre.
+  3. **Modelsiz sıralama ↔ kural / BARO:**
+     - İlk 3 de yazılır: ilk tahminde 11 ↔ 6 ↔ 6, ilk 3'te 13 ↔ 11 ↔ 8, "betimsel, test yok".
+     - "Kuralı pilot vakalarda ayarlandı" → "geliştirilirken pilot ve dev seti görüldü" (`p1_limitations.md`).
+     - 4B ↔ sıralama satırına da "(betimsel, test yok)".
+  4. **Ajan ↔ ham:**
+     - "dört karşılaştırmadan biri, düzeltmesiz" eklenir (`p2_limitations.md`).
+     - Ajan maddelerinde model açıkça yazılır: "Gemini ajanı (bulut API)". Başlıktaki "loglar dışarı çıkamaz" sorusu için gerekli.
+  5. **Tekrar üretilebilirlik maddesi:**
+     - "tek komutla" → "her tablo bir komutla, kayıtlı puanlardan".
+     - "ölçütler koşudan önce yazıldı" → "P2, P2e ve P3'ün ölçütleri koşudan önce yazıldı; P1'deki yöntem karşılaştırmaları betimsel".
+  6. **Hata analizi (Sınırlamalar):** "Eren bir örneklemi doğruladı" cümlesine olumsuz eklenir: "iki analizde de ilk doğrulama turu düştü (10 satırın 4'üne katılmadı), yeniden etiketlendi, 2. tur geçti; bazı okumalar sonuçtan sonra düzeltildi" (`p2_limitations.md`).
+  7. **Özet tablosu:** 3.6 ve 3.8 satırlarına "(bilgi)". Altına tek satır: "9B, 35B-A3B ve dizüstü 4B tam tabloda". Tablo 5 satır kalır (Eren kararı).
+  8. **"Nasıl okunur" kutusu:**
+     - Yeri "Asıl bulgu"nun hemen altı; gösterim ilk kullanılmadan önce. EN'de de aynı.
+     - İki satır eklenir:
+       - "Toplam vaka sayısı bölüme göre: test 18, yeni set 30, P3 48."
+       - "Ana soru koşudan önce seçilen tek karardır (geçti / geçmedi). Yan sorular bilgi içindir; çok sayıda yan soru varken tek bir p < 0,05 şansla da çıkabilir."
+     - p satırına "hangi yönde olursa olsun" eklenir.
+     - Bir not: P1 ve P2'deki dev–test okumaları farklı bir testtir (Fisher); "test yalnız ayrışan vakalara bakar" cümlesi onlar için geçerli değil.
+  9. **Bir kavram, bir ad:** "modelsiz sıralama" yöntemin adıdır; "daraltma girdisi" onun modele verilen tablosunun adıdır. Bu eşitlik bir kez yazılır, sonra yalnız bu iki ad kullanılır. "P1 daraltma" ve "daraltma referansı" README metninde geçmez; `results/`'taki karşılığı bir kez parantezde verilir.
+  10. **Küçük düzeltmeler:**
+      - P1'deki "(okuma kuralı tablonun altında)" → `results/p1_table.md` bağlantısı.
+      - P2e'de "kırpmalı vaka" ve "tekrarlanan çağrı" tek cümleyle açılır.
+      - Demoda "kabul koşusu" ve "panel ölçütü" düz dile çevrilir (ör. "önceden yazılı ölçütlerle sekiz deneme", "hatanın Grafana panosunda görünmesi").
+  11. **İngilizce özet:** aynı yerde, `<details><summary>Summary (English)</summary>` içinde katlanır (Eren kararı). İçerik yukarıdaki düzeltmelerle güncellenir.
+- **Alınmayanlar:**
+  - p değerlerini iki haneye yuvarlamak; `results/` ile aynı kalır.
+  - Belgeler listesini kısaltmak.
+- **Bitti sayılması için:** önceki ölçütler aynı. Ek olarak:
+  - README'de "modelsiz sıralamanın tek çağrısı", "P1 daraltma" (parantez dışı) ve "tek komutla" 0.
+  - Kutu "Asıl bulgu"nun altında.
+  - EN özet `<details>` içinde.
+- **Sonra:** planlama yeniden eşler, Eren son okumayı yapar, PR açılır.
