@@ -8109,3 +8109,18 @@ Data:
   - EN özette karşılaştırma "vs" 0.
   - `<details>` 0; `## Summary (English)` başlığı var; üst satırdaki bağlantı çapayla eşleşiyor.
 - **Sonra:** planlama eşler, Eren son okumayı yapar, PR açılır.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: 2. konsey paketi işlendi; 2ca2ceb)
+- **Değişen dosya:** yalnız `README.md` (`aa97cb7`) ve bu kayıt.
+- **Yapılan:**
+  1. "Asıl bulgu", Gösterilemeyenler'deki 27B maddesi, P3 "Kısaca" ve EN karşılıklarında "Qwen3.5-27B". 27B maddesine 3.8 / 3.6 bilgi parantezi (TR, EN; `p3b.md` bağlantısı); yeni nesil maddesi "Qwen3.5-27B'den ayırt edilemedi: 37, 38 ↔ 39"; Sınırlamalar "Model nesli"ne "P3b aynı 48 vakayı yeniden kullandı". 3.8 öne çıkanlarda yok.
+  2. Yeniden puanlama cümlesi aşama listesi ve `docs/HANDOFF.md` bağlantısıyla.
+  3. 4B: Gösterilemeyenler "48 vakada modelsiz sıralamayı geçmedi: ilk tahminde altında …" (TR, EN); P1 "Kısaca" "ilk tahminde onu geçmedi (9 ↔ 11); ilk 3'te 14 ↔ 13 (betimsel)".
+  4. Ezber: "alt sınırı olarak okunur; ad tutarsızlığı farkı iki yönde de bozabilir".
+  5. Sınırlamalar'a "Ajan" (iki model, JSON eylem şeması) ve "Yerel model ayarı" (sıcaklık 0) maddeleri.
+  6. EN özette "vs" → "↔" (kutu örneği dahil); "ana soruda geçmedi" / "did not pass the main question"; dev–test "top-3'te"; BARO "pilot ve dev setlerinin 43 vakasının 16'sında"; 45 / 78 cümlesi; HTTP 429 notu (`p2e.md`: A 2. koşu no_answer 1, 429: 8); demoya ölçüm cümlesi (`p2d_test.md`); Bulut maddesine Kaggle notu (`p3.md`).
+  7. Başlık altında "**English:**" satırı (sayısız) ve `#summary-english` bağlantısı; `<details>` kalktı, açık `## Summary (English)`.
+- **Ölçüt yorumu:** "`<details>` 0" yalnız EN özet için okundu. Demonun yedi maddelik sınır listesi önceki paketin 11. maddesiyle `<details>` içindeydi; o kaldı (README'de `<details>` 1).
+- **Bağlantı denemesi (PR'sız):** GitHub'ın README işlemesi (`gh api …/readme?ref=task/kapanis-3`, HTML) alındı: `id="user-content-summary-english"` var; sayfadaki bütün `href="#…"` çapaları işlenen kimliklerle eşleşiyor (eksik 0).
+- **Denetim:** göreli bağlantı 91, kırık 0. 0 geçenler: "added nothing", "did not hold", "tutmadı", "uygulamanın sayımına", önceki listenin tamamı; EN özette "vs" 0. p < 0,05 her okumada "→ fark" / "→ difference". Türkçe metinde ondalık nokta 0. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
+- **Beklenen:** planlama eşler, Eren son okuma, PR.
