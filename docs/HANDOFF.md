@@ -7989,3 +7989,28 @@ Data:
   11. EN özet `<details><summary>Summary (English)</summary>` içinde.
 - **Denetim:** göreli bağlantı 74, kırık 0; "anlamlı" 0, vaka kimliği 0, "modelsiz sıralamanın tek çağrısı" 0, "P1 daraltma" 0, "tek komutla" 0; "daraltma referansı" yalnız iki tanım parantezinde (TR, EN); Türkçe metinde ondalık nokta 0; kutu "Asıl bulgu"nun altında; EN `<details>` içinde. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
 - **Beklenen:** planlama eşler, Eren son okuma, PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 düzeltme kontrolü `6c90249`: geçti; sırada Eren son okuması, sonra PR)
+- **11 madde:** hepsi işlenmiş; her biri README'de satır satır görüldü, TR ve EN birlikte.
+  - P2e olgu hatası düzeldi; satır artık "Gemini'nin daraltma girdili tek çağrısı … p = 0,06 → ayırt edilemedi".
+  - 27B ↔ 4B tek çifte daraltıldı.
+  - Sıralama ↔ kural / BARO ilk 3 ile birlikte ve betimsel; "pilot ve dev seti görüldü".
+  - Ajan ↔ ham "dört karşılaştırmadan biri, düzeltmesiz"; "Gemini ajanı (bulut API)".
+  - Tekrar üretilebilirlik ve ölçüt kapsamı düzeldi.
+  - Hata analizinde ilk turun düştüğü yazıldı.
+  - Özet tablosunda "(bilgi)" etiketleri ve tam tablo bağlantısı var.
+  - Kutu "Asıl bulgu"nun altında, ekleriyle.
+  - Ad birliği sağlandı; boş gönderme düzeldi.
+  - EN özet `<details>` içinde.
+- **Denetim (kendi betiğim):**
+  - 74 göreli bağlantı, 0 kırık.
+  - 0 geçenler: "anlamlı", "modelsiz sıralamanın tek çağrısı", "P1 daraltma", "tek komutla", vaka kimliği.
+  - "daraltma referansı" yalnız iki tanım parantezinde.
+  - Türkçe metinde ondalık nokta 0.
+  - Sıra: asıl bulgu → kutu → öne çıkanlar.
+- **Yeni tanımlar koddan doğrulandı:**
+  - "Kırpmalı vaka": `methods/agent.py` `DROPPED` ("earlier result dropped to fit the budget").
+  - "Tekrarlanan çağrı": `agent_report.py` `repeated_calls`, aynı çağrının yinelenmesi.
+- **Sayılar:** yeni ve değişen sayıların hepsi önceki kontrolde eşlenen `results/*.md` değerleriyle aynı (11 / 6 / 6, 13 / 11 / 8, 39 / 24, 41 / 38, 9B 32, 35B-A3B 29, 20 / 17, 25 / 30, p 0,06, 4 / 10).
+- **Konsey:** bu tur kullanılmadı. Düzeltmeler mekanik olarak doğrulanabilir; önceki tur zaten üç bakışla okundu.
+- **Sırada:** Eren README'yi dal üzerinde son kez okur. Onaylarsa uygulama PR'ı açar.
