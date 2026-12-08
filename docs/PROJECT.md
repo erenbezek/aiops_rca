@@ -54,7 +54,7 @@ kök neden analizinde ne kadar iş görür?
   - Yeni, bakılmamış vakalarda tek değişiklik; geçme ölçütü koşudan önce yazılır; P2d'nin test sonucu değişmez, P2e ayrı satır
   - Sonuç (2026-11-30, `results/p2e.md`): 30 yeni vakada ajan P1 daraltma tablosuyla başlatıldı; birincil (Gemini top-1, B ↔ A) 20 ↔ 17, p = 0,58 → geçmedi, donmuş P2 ajanı tek ajan satırı kalır. Gürültü tabanı A ↔ A2 8 / 30. İkincil (karar vermez, çoklu karşılaştırma düzeltmesi yok) 4B top-3 24 ↔ 14, p = 0,02. P1 daraltma tek başına top-1 25 / 30.
 - [x] P3 (sunucu modeli): kurum kendi sunucusunda daha büyük açık model çalıştırırsa dizüstündeki 4B'ye göre ne kazanır (Eren kararları, DECISIONS 2026-12-02). Birincil geçti: top-1 27B 39 ↔ 4B 24 / 48, p = 0,0003; 27B ↔ daraltma referansı ayırt edilemedi (DECISIONS 2026-12-05; PR #49)
-- [ ] P3b (yeni nesil 27B, bilgi): Qwen3.6-27B ve Qwen3.8-27B, P3 hattıyla birebir; karar vermez (DECISIONS 2026-12-06)
+- [x] P3b (yeni nesil 27B, bilgi): Qwen3.6-27B ve Qwen3.8-27B, P3 hattıyla birebir; karar vermez (DECISIONS 2026-12-06). Sonuç: top-1 3.6 37, 3.8 38 ↔ 3.5-27B 39 / 48, ayırt edilemedi; 3.8 ↔ daraltma referansı p 0,039 yalnız düzeltmesiz bilgi (DECISIONS 2026-12-07; `results/p3b.md`; PR #50)
   - P1 hattı, yalnız daraltma girdisi; Kaggle 2 × T4'te qwen3.5-4b / 9b / 27b (birincil) / 35b-a3b (bilgi); test 18 + p2e 30 = 48 vaka; ölçüt koşudan önce yazılı, `results/p3.md`
 
 ### DevOps kontrol listesi
@@ -133,3 +133,4 @@ P3 açıldı (`task/p3`, 2026-12-02): sunucu modeli eki; kart HANDOFF 2026-12-02
 P3 sürüyor (`task/p3`, 2026-12-05): altı koşu bitti (Kaggle 27B / 4B / 9B / 35B-A3B, dizüstü 4B, daraltma referansı; teknik kesinti 0), `P3_RUNS` dolduruldu, `results/p3.md` üretildi (CI bayt aynı). Birincil ölçüt geçti: top-1 27B 39 ↔ Kaggle 4B 24 / 48, p = 0,0003; ikincil iki satır ayırt edilemedi. Sıradaki: planlama kontrolü, sonra PR.
 P3 bitti (PR #49, main `3984943`, 2026-12-06). P3b açıldı (`task/p3b`, 2026-12-06): Qwen3.6-27B ve Qwen3.8-27B bilgi satırları; kart HANDOFF 2026-12-06. Sıradaki: uygulamanın planı.
 P3b sürüyor (`task/p3b`, 2026-12-07): iki koşu bitti (3.6-27B, 3.8-27B; teknik kesinti 0), `results/p3b.md` üretildi (CI bayt aynı). Okumalar bilgi: top-1 3.6 37, 3.8 38 ↔ 3.5-27B 39 / 48, ikisi de ayırt edilemedi; daraltma referansına (31) karşı 3.8 eşikte fark (p 0,039), 3.6 ayırt edilemedi. Sıradaki: planlama kontrolü, sonra PR.
+P3b bitti (PR #50, main `a2e4162`, 2026-12-07). Kapanış 3 açıldı (`task/kapanis-3`, 2026-12-07): README özeti (TR + EN), sade diyagram, sınırlamalar, P3 / P3b sonuçları ve MIT lisansı; kart HANDOFF 2026-12-07. Sıradaki: uygulamanın README taslağı.
