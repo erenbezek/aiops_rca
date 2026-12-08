@@ -8135,3 +8135,6 @@ Data:
 - **GitHub çapası:** README'nin GitHub işlemesini (`gh api …/readme?ref=task/kapanis-3`, HTML) kendim aldım. `user-content-summary-english` kimliği var; 32 iç çapanın hepsi işlenen kimliklerle eşleşiyor, eksik 0. Üst satırdaki bağlantı çalışır.
 - **Tek düzeltme:** Sınırlamalar "Ezber riski" maddesinde cümle ortasında büyük harf: "bu yüzden Ölçüm ezber etkisinin…" → "bu yüzden ölçüm…".
 - **Sırada:** yazım düzeltmesi ve Eren'in son okumasından gelen notlar birlikte işlenir, sonra PR. PR açıklaması sade.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: yazım düzeltmesi, Eren onayı, PR)
+- "Ezber riski" maddesinde "bu yüzden Ölçüm" → "bu yüzden ölçüm" (yalnız bu satır). Eren README'yi onayladı ("onaylı, yazım hatası var onu düzeltip pr aç"); başka not yok. PR `task/kapanis-3` → main açılıyor.
