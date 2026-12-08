@@ -8063,3 +8063,49 @@ Data:
 - **108 sayımı (uygulama, `incidents/inc-*.json` `set` alanı):** pilot 25, dev 18, test 18, heldout 13, p2e 34; toplam 108.
 - **Denetim:** göreli bağlantı 82, kırık 0. 0 geçenler: "anlamlı", vaka kimliği, "modelsiz sıralamanın tek çağrısı", "P1 daraltma", "tek komutla", "eşikte", "ikisinden de yüksek", "boyutla düzenli", "açıkça iyi". p < 0,05 olan her okumada "→ fark" (P2 0,02; P2e 0,02; P3 0,0003; P3b 0,039). Türkçe metinde ondalık nokta 0. Kutu "Asıl bulgu"nun altında, EN `<details>` içinde. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
 - **Beklenen:** planlama eşler, Eren son okuma, PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 kontrolü `f139c10` + 2. konsey: son paket; Eren onaylı)
+- **Kontrol:** `db9a8db` paketi eksiksiz işlenmiş.
+  - 82 bağlantı, 0 kırık.
+  - 0 geçenler: "eşikte", "ikisinden de yüksek", "boyutla düzenli", "açıkça iyi", "anlamlı", vaka kimliği.
+  - 108 dökümü planlamanın sayımıyla aynı.
+- **Konsey:** Eren'in isteğiyle `llm-council` adımları elle izlendi (Opus, Sonnet, Haiku, Gemini Neon; başkan Opus). Üyeler yalnız README, LICENSE ve yedi `results/*.md` kopyasını gördü. Planlama her olguyu repoda doğruladı. Başkanın bir bulgusu düzeltildi: P2e, P3 ve P3b de planlama kontrollerinde yeniden puanlanmış (HANDOFF 2026-11-30, 2026-12-05, 2026-12-07). Bu bilgi `results/`'ta yok, ama iddia doğru.
+- **Paket** (yalnız `README.md`; TR ve EN birlikte):
+  1. **3.8 okuması ve "27B" genellemesi:**
+     - Özet "Asıl bulgu", Gösterilemeyenler'deki 27B maddesi, P3 "Kısaca" ve EN karşılıklarında "27B" yerine "Qwen3.5-27B" yazılır.
+     - Gösterilemeyenler'deki 27B maddesine (TR ve EN) bir parantez eklenir: "(bilgi: Qwen3.8-27B ↔ modelsiz 38 ↔ 31 (8 / 1), p = 0,039 → fark; dört bilgi okumasından biri, düzeltmesiz, farklı nicemleme, aynı 48 vaka yeniden okundu; Qwen3.6-27B 37 ↔ 31 ayırt edilemedi)".
+     - Yeni nesil maddesi: "Yeni nesil 27B'ler Qwen3.5-27B'den ayırt edilemedi: 37, 38 ↔ 39".
+     - Sınırlamalar'a "P3b aynı 48 vakayı yeniden kullandı (P3'te de okundu)" (`p3b.md`).
+     - 3.8 sonucu öne çıkanlara girmez.
+  2. **Yeniden puanlama cümlesi** (Sınırlamalar, "CI puanlamayı yeniden yapmaz"): "Puanlamanın kendisi her aşamanın kontrolünde (P1 test, P2, P2e, P3, P3b) ayrıca yeniden yapılıp bayt aynı bulundu; kayıt `docs/HANDOFF.md`". Kapsam daraltılmaz, kaynak eklenir.
+  3. **4B fiilleri:**
+     - Gösterilemeyenler (TR ve EN): "Qwen3.5-4B, 48 vakada modelsiz sıralamayı geçmedi: ilk tahminde altında (test 9 ↔ 11, 48 vakada 24 ↔ 31); ilk 3'te 48 vakada 38 ↔ 39, test setinde 14 ↔ 13 (betimsel, test yok)". "added nothing" kalkar.
+     - P1 "Kısaca": "ilk tahminde onu geçmedi (9 ↔ 11); ilk 3'te 14 ↔ 13 (betimsel)".
+  4. **Ezber çekincesi:** "…ölçüm ezber etkisinin alt sınırı olarak okunur; takma adlarda ad tutarsızlığı farkı iki yönde de bozabilir" (`p1_limitations.md`).
+  5. **Sınırlamalar'a iki madde** (`p2_limitations.md`, `p1_limitations.md`):
+     - "Ajan yalnız gemini-3.5-flash-lite ve Qwen3.5-4B ile, istemdeki katı JSON eylem şemasıyla koştu (sağlayıcının araç çağırma özelliği değil); başka modellere genellenmez."
+     - "Yerel modeller sıcaklık 0 ile koştu; Qwen üretici ayarı denenmedi."
+  6. **Küçük notlar:**
+     - EN özetteki karşılaştırmalarda "vs" yerine "↔" (EN kutusuyla tutarlı).
+     - "Ajan iyileştirmesi tutmadı" / "did not hold" → "Ajan iyileştirmesi ana soruda geçmedi" / "did not pass the main question".
+     - P1 "Okurken": "dev ile test arasındaki fark top-3'te her satırda 'ayırt edilemedi'".
+     - BARO maddesinde "16 / 43 vakada" → "pilot ve dev setlerinin 43 vakasının 16'sında". Kaynak HANDOFF 2026-10 P1a kayıtları; sayı `p1_limitations.md`'de.
+     - "78'i uygulamanın sayımına dayanır" → "78'i bağımsız yeniden kurulamadı (yerel tokenizer sunucusu gerekir); bunlarda koşunun kendi karşılaştırma sayımına dayanıldı".
+     - P2e "Bilgi (sonradan)" altında iki koşu arası oynama satırına: "(2. koşuda 1 vaka HTTP 429 yüzünden cevapsız)" (`p2e.md`).
+     - Canlı demo bölümüne tek cümle: "Ölçümde Gemini canlı kipte ilk tahminde 18 vakanın 5'inde, dosya kipinde 10'unda doğru (test edilmedi); ilk 3'te 12 ↔ 14, ayırt edilemedi" (`p2d_test.md`).
+     - Bulut maddesine: "P3 / P3b modelleri de Kaggle'da koştu; isabet 'bu boyuttaki açık model' diye okunur, kurum içi sunucu koşulunu doğrulamaz" (`p3.md`).
+  7. **İngilizce özetin yeri** (Eren kararı):
+     - Başlığın hemen altına, Teknolojiler satırından önce, sayı içermeyen tek satır: "**English:** a fault-injection testbed that scores root cause analysis methods (rule-based, LLMs, an agent) on the same incidents. [Summary in English](#summary-english); the rest of this README is in Turkish."
+     - `<details>` kalkar. Tam özet bugünkü yerinde (Türkçe özetin hemen altı) açık bir `## Summary (English)` başlığı olur.
+     - Bağlantının GitHub'da çalıştığı PR önizlemesinde denenir ve kayda yazılır.
+- **Elenenler:**
+  - paymentFailure "çelişkisi" (tablo zaten 5. maddeye yönlendiriyor).
+  - "the 35B-A3B's".
+  - "yeni set 30 / 34" (döküm zaten açık).
+  - "belirgin biçimde" gibi ifadeler.
+  - Üst satıra sonuç sayısı koymak.
+- **Bitti sayılması için:** önceki ölçütler aynı. Ek olarak:
+  - "added nothing", "did not hold", "tutmadı", "uygulamanın sayımına" 0.
+  - EN özette karşılaştırma "vs" 0.
+  - `<details>` 0; `## Summary (English)` başlığı var; üst satırdaki bağlantı çapayla eşleşiyor.
+- **Sonra:** planlama eşler, Eren son okumayı yapar, PR açılır.
