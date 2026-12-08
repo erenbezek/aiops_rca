@@ -7871,3 +7871,35 @@ Data:
   - Altyapı maddeleri dosya yoluyla.
   - `pytest` yeşil, `--check`'ler bayt aynı.
 - **Sonra:** planlama kontrol eder, Eren son okumayı yapar, PR açılır.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 paketine düzeltme: gösterim kalır, "Nasıl okunur" kutusu)
+- **Neden:** planlama Eren'in isteğini yanlış okudu. Gösterim kaldırılmayacak; ne anlattığı açıklanacak (DECISIONS 2026-12-08 düzeltme satırı). 9deebf3 paketi geçerli; yalnız aşağıdaki maddeler değişir.
+- **Madde 5'in yerine:**
+  - Gösterim bütün README'de kalır ve `results/` ile aynı biçimdedir: `a ↔ b`, `(x / y)`, `p = …`, "fark", "ayırt edilemedi", top-1 / top-3.
+  - Türkçe metinde ondalık virgül kullanılır (ör. `p = 0.0215` → `p = 0,02`). Sayının kendisi `results/`'takiyle aynı kalır; yalnız yuvarlanır.
+  - "Anlamlı" kullanılmaz.
+  - **"Nasıl okunur" kutusu**, Türkçe özetin hemen altında, gerçek bir satırı çözer (Eren'in onayladığı biçim):
+    ```
+    > P2 ajan ↔ ham, ilk 3: 14 ↔ 6 (9 / 1), p = 0,02 → fark
+    - 14 ↔ 6: ajan 18 vakanın 14'ünde, ham tek çağrı 6'sında doğru kök nedeni buldu.
+    - (9 / 1): iki yöntemin ayrıştığı vakalar; 9'unda yalnız ajan, 1'inde yalnız ham buldu. Test yalnız bunlara bakar.
+    - p: gerçekte fark yoksa en az bu kadar dengesiz bir ayrışmanın şansla çıkma olasılığı. 0,05'ten küçükse "fark".
+    - ayırt edilemedi: bu vaka sayısıyla şanstan ayrılamıyor; "aynı" demek değil.
+    - top-1 / top-3: doğru cevap ilk tahminde / ilk üç tahminde.
+    ```
+    Sayılar `p2d_test.md`'den (ajan 14, ham 6, yalnız ajan 9, yalnız ham 1, p 0.0215).
+  - Summary (English) altında aynı kutunun İngilizcesi ("How to read").
+- **Madde 2–4 (özet):** cümleler düz yazılır. Sayılar gösterimle verilebilir, çünkü kutu hemen altta. "fark gösterildi / gösterilemedi" yerine "fark" / "ayırt edilemedi" kullanılır.
+- **Madde 6 (terimler):** top-1 / top-3 ve "ayırt edilemedi" terim olarak kalır, kutuda açıklanır. Diğer sadeleştirmeler geçerli: "daraltma referansı" ilk geçtiği yerde "modelsiz sıralama" diye açıklanır; P kodlarından önce düz ad gelir; A / B ve birincil / ikincil açıklanır.
+- **Madde 7'nin yerine:**
+  - Okuma listeleri gösterimiyle kalır.
+  - Her sonuç bölümünün başına 1–2 düz cümle "Kısaca" eklenir.
+  - Listelerdeki iç kısaltmalar (A / B, "gürültü tabanı" gibi) açılır.
+  - P1 tablosundan "Dev–test okuması" sütunu yine çıkar.
+- **Bitti ölçütünde değişen:**
+  - "grep sayısı 0" maddesi düştü.
+  - Yerine üç denetim gelir:
+    - Kutu Türkçe özetin hemen altında.
+    - README'deki her gösterim kutudaki tanıma uyuyor.
+    - "anlamlı" 0; Türkçe metinde ondalık nokta 0.
+  - Diğer ölçütler aynı.
