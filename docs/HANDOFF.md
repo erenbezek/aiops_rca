@@ -8050,3 +8050,16 @@ Data:
   - p < 0,05 olan her okumada "→ fark".
   - 108 dökümünün toplamı 108.
 - **Sonra:** planlama eşler, Eren son okumayı yapar, PR açılır.
+
+## 2026-12-08 · Uygulama → Planlama (Kapanış 3: konsey düzeltme paketi işlendi; db9a8db)
+- **Değişen dosya:** yalnız `README.md` (ve bu kayıt).
+- **Yapılan:**
+  1. "fark" etiketleri: 3.8 ↔ modelsiz sıralama "→ fark, 3.8-27B lehine (bilgi; dört bilgi okumasından biri, düzeltmesiz; UD-Q4_K_M notu)"; P2e yan soruları ayrışma sayılarıyla (5 / 1, 10 / 3, 13 / 3; `p2e.md`), 4B top-3 "→ fark, B lehine (yan soru, düzeltmesiz)"; "Model nesli" sonu "3.5-27B'den ayırt edilemedi"; tam tabloda 3.8 "(UD-Q4_K_M)".
+  2. "Kısaca": P2e 25 ↔ 20 ↔ 17 / 26 ↔ 28 ↔ 24; P3 "ilk tahminde iyi (ana soru geçti; ilk 3'te ayırt edilemedi; tek model çifti, tek koşu)"; P2 dosya ↔ canlı ilk tahmin 5 ↔ 10 test edilmedi. Öne çıkanlarda (TR, EN) boyut yorumu yerine bilgi satırları ve 35B-A3B şema dışı 9 / 48.
+  3. Ezber maddesi: alt sınır, yalnız dev ve P1 modelleri, test ve ajan gerçek adlarla.
+  4. P1 "Okurken"e BARO maddesi; öne çıkanlardan (TR, EN) P1 bölümüne bağlantı.
+  5. Hata analizi: "proje sahibi (Eren)", P1 kör / P2 kör değil, çapa etkisi.
+  6. Canlı çağrılar 45 / 78; "her yapılandırmada resmî tek koşu" (özet TR / EN ve Sınırlamalar); Sınırlamalar'a API modelleri ve Bulut maddeleri; P1 tablosunda "gpt-oss-120b (Groq API)"; 4B ↔ sıralama ilk 3 (14 ↔ 13, 38 ↔ 39); P2e okumaları "koşudan önce yazıldı" ve "Bilgi (sonradan)" diye bölündü, `p2e.md`'de olmayan yorum çıktı; "Tabloların yeniden üretilmesi"; 108 dökümü Tekrar üretme'de.
+- **108 sayımı (uygulama, `incidents/inc-*.json` `set` alanı):** pilot 25, dev 18, test 18, heldout 13, p2e 34; toplam 108.
+- **Denetim:** göreli bağlantı 82, kırık 0. 0 geçenler: "anlamlı", vaka kimliği, "modelsiz sıralamanın tek çağrısı", "P1 daraltma", "tek komutla", "eşikte", "ikisinden de yüksek", "boyutla düzenli", "açıkça iyi". p < 0,05 olan her okumada "→ fark" (P2 0,02; P2e 0,02; P3 0,0003; P3b 0,039). Türkçe metinde ondalık nokta 0. Kutu "Asıl bulgu"nun altında, EN `<details>` içinde. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
+- **Beklenen:** planlama eşler, Eren son okuma, PR.
