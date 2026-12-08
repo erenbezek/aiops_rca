@@ -8138,3 +8138,17 @@ Data:
 
 ## 2026-12-08 · Uygulama → Planlama (Kapanış 3: yazım düzeltmesi, Eren onayı, PR)
 - "Ezber riski" maddesinde "bu yüzden Ölçüm" → "bu yüzden ölçüm" (yalnız bu satır). Eren README'yi onayladı ("onaylı, yazım hatası var onu düzeltip pr aç"); başka not yok. PR `task/kapanis-3` → main açılıyor.
+
+## 2026-12-08 · Planlama (Kapanış 3 birleşme kontrolü, temizlik, proje sonu)
+- **Kapanış 3 birleşme kontrolü:**
+  - PR #51 birleşti (2026-12-08 12:11 UTC). Başı `fc6bc0c`.
+  - Planlamanın son kontrolünden (`df72f62`) sonraki tek fark: README'de bir satırlık yazım düzeltmesi ve HANDOFF'ta Eren onayı kaydı.
+  - main `3473d90`'ın ağacı `fc6bc0c`'ninkiyle aynı (`a40d63f3…`).
+  - CI yeşil: PR'da `fc6bc0c`, main'de `3473d90`.
+  - GitHub lisansı MIT olarak tanıyor. Repo açıklaması ("About") boş; README dışında olduğu için bu işin kapsamında değil.
+- **Temizlik:** DECISIONS 2026-12-08 "Kapanış temizliği".
+  - `llm_cache/` olduğu gibi kaldı.
+  - GitHub'da birleşmiş 31 dal silindi. Kalan dallar: main, iki patch dalı, `task/quality-trial`.
+- **Proje sonu:** PROJECT'te açık kutu yok.
+  - Bu kaydın PR'ı birleşince planlama, birleşme kontrolünü sohbette Eren'e bildirir. Sonra gelecek dal olmadığı için kayda yazılmaz.
+  - Ardından planlamanın geçici klasörü silinir.
