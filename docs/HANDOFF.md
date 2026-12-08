@@ -8124,3 +8124,14 @@ Data:
 - **Bağlantı denemesi (PR'sız):** GitHub'ın README işlemesi (`gh api …/readme?ref=task/kapanis-3`, HTML) alındı: `id="user-content-summary-english"` var; sayfadaki bütün `href="#…"` çapaları işlenen kimliklerle eşleşiyor (eksik 0).
 - **Denetim:** göreli bağlantı 91, kırık 0. 0 geçenler: "added nothing", "did not hold", "tutmadı", "uygulamanın sayımına", önceki listenin tamamı; EN özette "vs" 0. p < 0,05 her okumada "→ fark" / "→ difference". Türkçe metinde ondalık nokta 0. `pytest` 965 yeşil; sekiz `--check` bayt aynı.
 - **Beklenen:** planlama eşler, Eren son okuma, PR.
+
+## 2026-12-08 · Planlama → Uygulama (Kapanış 3 son paket kontrolü `aa97cb7`: geçti; bir yazım düzeltmesi, sonra Eren son okuması ve PR)
+- **Paket:** yedi maddenin hepsi README'de, TR ve EN birlikte, satır satır görüldü. Sayılar önceki eşlemelerle aynı. Yeniden puanlama cümlesinin kaynağı HANDOFF'a bağlı. "43" pilot ve dev diye açılmış.
+- **Denetim (kendi betiğim):**
+  - 91 göreli bağlantı, 0 kırık.
+  - 0 geçenler: "added nothing", "did not hold", "tutmadı", "uygulamanın sayımına", "eşikte", "ikisinden de yüksek", "boyutla düzenli", "açıkça iyi", "anlamlı", "tek komutla", vaka kimliği.
+  - EN özette "vs" 0.
+  - `<details>` 1: demonun sınır listesi, bilerek (önceki paket). EN özet açık başlık.
+- **GitHub çapası:** README'nin GitHub işlemesini (`gh api …/readme?ref=task/kapanis-3`, HTML) kendim aldım. `user-content-summary-english` kimliği var; 32 iç çapanın hepsi işlenen kimliklerle eşleşiyor, eksik 0. Üst satırdaki bağlantı çalışır.
+- **Tek düzeltme:** Sınırlamalar "Ezber riski" maddesinde cümle ortasında büyük harf: "bu yüzden Ölçüm ezber etkisinin…" → "bu yüzden ölçüm…".
+- **Sırada:** yazım düzeltmesi ve Eren'in son okumasından gelen notlar birlikte işlenir, sonra PR. PR açıklaması sade.
